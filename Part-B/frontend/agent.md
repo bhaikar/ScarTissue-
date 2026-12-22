@@ -12,7 +12,7 @@ Run `npm ci` for a clean installation in `Part-B/frontend/`. Use `node node_modu
 
 ## Current checkpoint
 
-Phase 1.2 reconciled this directory with the authored files on `origin/main`. Keep Part B independent of the Part A Python path.
+Phase 1.3 excludes local environments, databases, packaging metadata, caches and build output. The only npm project is `Part-B/frontend/`.
 
 The UI uses plain CSS, inline TypeScript types and the Part B fake diagnosis service. Type checking covers the client code. It does not verify the browser-to-API workflow.
 

@@ -12,7 +12,7 @@ From `Part-A/backend/` in its own environment, install `requirements.txt` and ru
 
 ## Current checkpoint
 
-Phase 1.2 moved this folder to `Part-A/backend/`. The Part A code and test inputs are unchanged.
+Phase 1.3 excludes local environments, databases, packaging metadata, caches and build output. The only npm project is `Part-B/frontend/`.
 
 The library has its own contracts, provider clients and offline fakes. The Part B API constructs independent implementations.
 

@@ -76,7 +76,7 @@ Use the team agreement for the **target** and the relevant entry point for **cur
 | [`Part-B/frontend/`](../Part-B/frontend/) | React, TypeScript and Vite application. [`src/`](../Part-B/frontend/src/) contains the entry point, workspace, API helper, CSS and type declarations. |
 | `.claude/`, `.git/`, `.gitignore` files | Local assistant configuration, version-control metadata and exclusions. The root and Part B each have ignore rules. |
 
-Virtual environments, `node_modules/`, `__pycache__/`, `.pytest_cache/`, `*.egg-info/`, `*.tsbuildinfo`, local databases and build output are generated state. The frontend's `package.json` and lockfile live in `Part-B/frontend/`. The small lockfiles in `Part-B/` and `Part-B/backend/` have no corresponding Node application manifests.
+Virtual environments, `node_modules/`, `__pycache__/`, `.pytest_cache/`, `*.egg-info/`, `*.tsbuildinfo`, local databases and build output are generated state. The frontend's `package.json` and lockfile live in `Part-B/frontend/`. Run npm commands only from that directory. Two empty lockfiles outside it were removed from the working tree during Phase 1.
 
 ### Ownership
 

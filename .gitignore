@@ -1,8 +1,42 @@
+# Local credentials and databases in either part
 .env
-.env.local
-backend/.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Python environments, packaging and test output
+.venv/
+.venv-*/
+venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
-.venv/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+.coverage.*
+htmlcov/
+build/
+
+# Frontend dependencies and builds
+node_modules/
+dist/
+*.tsbuildinfo
+npm-debug.log*
+
+# Local reports written by provider scripts
 _smoke_output.json
+_seed_output.json
+_reset_output.json
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

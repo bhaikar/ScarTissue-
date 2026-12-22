@@ -6,6 +6,6 @@
 
 ## Checkpoint
 
-Phase 1.2 moved Part A under `Part-A/` and retained `Part-B/`. Shared documents stay here. The team prompt uses conceptual paths relative to each part.
+Phase 1.3 excludes local environments, databases, packaging metadata, caches and build output. The only npm project is `Part-B/frontend/`.
 
 Check headings, relative links, commands and route descriptions against the implementation. Update affected guides in the same commit, then push and verify the checkpoint.
