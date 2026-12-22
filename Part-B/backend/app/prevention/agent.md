@@ -12,6 +12,8 @@ From `Part-B/backend/`, run `python -m pytest -q tests/test_prevention.py`. Chec
 
 ## Current checkpoint
 
+Phase 1.2 reconciled this directory with the authored files on `origin/main`. Keep Part B independent of the Part A Python path.
+
 The example rule matches retry attempts above five with a missing or null budget. A decision can also be blocked by `needs_review` without any violation.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

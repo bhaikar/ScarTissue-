@@ -12,6 +12,8 @@ Follow the [INC-101 walkthrough](../../../docs/PROJECT_GUIDE.md#follow-inc-101) 
 
 ## Current checkpoint
 
+Phase 1.2 reconciled this directory with the authored files on `origin/main`. Keep Part B independent of the Part A Python path.
+
 Memory on sends two requests in sequence. The resolution form sends fixed retry data. Switching incidents can retain previous learning and deployment state. The client currently omits review details from blocked results.
 
 Update this guide and all affected guides, then commit, push and verify the frontend checkpoint. Follow the [main procedure](../../../agent.md#every-checkpoint) and [frontend guide](../agent.md).

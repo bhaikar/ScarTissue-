@@ -12,6 +12,8 @@ Use the [isolated test setup](../../../../docs/PROJECT_GUIDE.md#part-b-tests) be
 
 ## Current checkpoint
 
+Phase 1.2 reconciled this directory with the authored files on `origin/main`. Keep Part B independent of the Part A Python path.
+
 Learning records use the incident-scoped route. Backtest returns a placeholder. The direct proposal path accepts the rule status supplied by the caller, so approval enforcement is incomplete.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

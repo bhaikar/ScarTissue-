@@ -12,6 +12,8 @@ From `Part-B/backend/`, install `python -m pip install -e ".[test]"` in a dedica
 
 ## Current checkpoint
 
+Phase 1.2 reconciled this directory with the authored files on `origin/main`. Keep Part B independent of the Part A Python path.
+
 Part B creates SQLModel tables on import and startup. The health check reports API liveness only. The workflow suite clears its configured database.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

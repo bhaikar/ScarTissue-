@@ -1,14 +1,14 @@
 # ScarTissue project and codebase guide
 
-Before starting work, follow the [main guide](../agent.md) and the `agent.md` files along the affected path. Work on one part at a time. Update affected guides, commit and push every checkpoint, then confirm the remote commit. Phase 1.1 preserved the Part A backend, test configuration and incomplete evaluation report. Part B remains local until the layout checkpoint.
+Before starting work, follow the [main guide](../agent.md) and the `agent.md` files along the affected path. Work on one part at a time. Update affected guides, commit and push every checkpoint, then confirm the remote commit. Both parts now live in the working branch. Shared guidance stays at the root.
 
 ## Purpose
 
-This folder brings together two parts of a hackathon project for engineers responding to production incidents. **Part A** in [`backend/`](../backend/) builds diagnoses from current evidence and historical memory. **Part B** in [`Part-B/`](../Part-B/) contains the web application, local workflow records and deployment checks. The goal is to help an engineer decide which prior fix applies, recognize one that failed, record what actually worked and turn the lesson into a check for future deployments.
+This folder brings together two parts of a hackathon project for engineers responding to production incidents. **Part A** in [`Part-A/backend/`](../Part-A/backend/) builds diagnoses from current evidence and historical memory. **Part B** in [`Part-B/`](../Part-B/) contains the web application, local workflow records and deployment checks. The goal is to help an engineer decide which prior fix applies, recognize one that failed, record what actually worked and turn the lesson into a check for future deployments.
 
 **The two parts run separately in this checkout.** Starting the web app runs Part B with simulated memory and diagnosis. It does exercise SQLite persistence and the rule evaluator. It cannot demonstrate that Hindsight learned a correction or that Groq improved a later diagnosis. Part A has both provider adapters and no HTTP server.
 
-This guide describes the working tree reviewed on **23 December 2026** on `feat/a-contracts`, based on commit `2defa78`. Most implementation files, the three root design documents and the entire Part B tree were untracked at review time. A checkout of that commit alone will lack much of what is described here. Paths are relative to the repository root unless a section defines a shorter base.
+The 23 December 2026 review began on `feat/a-contracts` from `2defa78`. Phase 1 preserved the local sources and reconciled them with upstream `62169eb`. Paths below start at the repository root unless the section specifies a different base.
 
 | If you want to… | Start here |
 |---|---|
@@ -58,15 +58,15 @@ Use the team agreement for the **target** and the relevant entry point for **cur
 
 | Path | Purpose and relationship to the rest of the project |
 |---|---|
-| [`backend/app/`](../backend/app/) | Part A library. `contracts.py` defines the proposed service boundary. `fixture_schema.py` validates the richer postmortem records used for data preparation. |
-| [`backend/app/integrations/`](../backend/app/integrations/) | Hindsight and Groq adapters. Network behavior and provider-specific response handling belong here. |
-| [`backend/app/services/`](../backend/app/services/) | Assembles evidence, runs diagnosis, checks citations and caps confidence. Also contains independent offline fakes. |
-| [`backend/app/prompts/`](../backend/app/prompts/) and [`rendering/`](../backend/app/rendering/) | Build the model input and human-readable documents for retention, respectively. |
-| [`backend/fixtures/`](../backend/fixtures/) | Synthetic incidents, runbooks with outcomes and the generated scale dataset. |
-| [`backend/scripts/`](../backend/scripts/) | Data generation, provider checks, seeding, reset and staged experiments. Some entry points contact paid services or delete remote state. |
-| [`backend/tests/`](../backend/tests/) | Part A offline tests and network restrictions. [`pytest.ini`](../pytest.ini) at the root adds the current project to the Python path. |
+| [`Part-A/backend/app/`](../Part-A/backend/app/) | Part A library. `contracts.py` defines the proposed service boundary. `fixture_schema.py` validates the richer postmortem records used for data preparation. |
+| [`Part-A/backend/app/integrations/`](../Part-A/backend/app/integrations/) | Hindsight and Groq adapters. Network behavior and provider-specific response handling belong here. |
+| [`Part-A/backend/app/services/`](../Part-A/backend/app/services/) | Assembles evidence, runs diagnosis, checks citations and caps confidence. Also contains independent offline fakes. |
+| [`Part-A/backend/app/prompts/`](../Part-A/backend/app/prompts/) and [`rendering/`](../Part-A/backend/app/rendering/) | Build the model input and human-readable documents for retention, respectively. |
+| [`Part-A/backend/fixtures/`](../Part-A/backend/fixtures/) | Synthetic incidents, runbooks with outcomes and the generated scale dataset. |
+| [`Part-A/backend/scripts/`](../Part-A/backend/scripts/) | Data generation, provider checks, seeding, reset and staged experiments. Some entry points contact paid services or delete remote state. |
+| [`Part-A/backend/tests/`](../Part-A/backend/tests/) | Part A offline tests and network restrictions. [`pytest.ini`](../Part-A/pytest.ini) in Part A adds the current project to the Python path. |
 | [`docs/`](./) | Team agreement and this working-tree guide. |
-| [`eval/results/`](../eval/results/) | Output of staged provider experiments. This directory currently contains one incomplete model comparison. |
+| [`Part-A/eval/results/`](../Part-A/eval/results/) | Output of staged provider experiments. This directory currently contains one incomplete model comparison. |
 | [`Part-B/backend/app/`](../Part-B/backend/app/) | FastAPI entry point, environment settings, SQLModel engine and a second copy of the contracts. |
 | [`Part-B/backend/app/routes/`](../Part-B/backend/app/routes/) | HTTP handlers for incidents, diagnoses, learning, memory, rules, deployment evaluation and demo reset. |
 | [`Part-B/backend/app/services/`](../Part-B/backend/app/services/) | Reads local fixtures, constructs the fake services and implements learning, approval and evaluation persistence. |
@@ -84,7 +84,7 @@ Part A owns memory, diagnosis, prompts, rendering, incident and runbook fixtures
 
 ## Part A memory and diagnosis
 
-The entry point for a diagnosis is [`DiagnosisService.diagnose(incident, mode)`](../backend/app/services/diagnosis_service.py). Its caller supplies a memory service and a diagnosis client. `assemble()` can build a prompt independently. Calling `diagnose()` without a client raises a runtime error. There is no Part A `app.main`, database or route registration.
+The entry point for a diagnosis is [`DiagnosisService.diagnose(incident, mode)`](../Part-A/backend/app/services/diagnosis_service.py). Its caller supplies a memory service and a diagnosis client. `assemble()` can build a prompt independently. Calling `diagnose()` without a client raises a runtime error. There is no Part A `app.main`, database or route registration.
 
 ```text
 Incident + MemoryMode
@@ -108,28 +108,28 @@ The comparison asks whether selective recall adds value over current evidence al
 
 ### Evidence and memory
 
-1. [`build_recall_query`](../backend/app/services/memory_service.py) combines service, environment, up to four symptoms, the deployment change, selected retry/error/lock/TLS/CPU metrics and up to four diagnostic signals. It normalizes whitespace, omits raw logs and truncates to 1,200 characters. This approximates the team’s token budget. It does not count tokens.
-2. [`HindsightMemoryService`](../backend/app/integrations/hindsight_memory.py) requests `world`, `experience` and `observation` facts with budget `mid`, `max_tokens=4096`, source facts requested, and `any_strict` matching over `org:demo`, `service:<service>` and `env:prod`. The adapter maps fact ID, document ID, incident ID, text, type and occurrence times. It first looks for an incident ID in metadata, then parses a `seed:` or `incident:` document ID.
+1. [`build_recall_query`](../Part-A/backend/app/services/memory_service.py) combines service, environment, up to four symptoms, the deployment change, selected retry/error/lock/TLS/CPU metrics and up to four diagnostic signals. It normalizes whitespace, omits raw logs and truncates to 1,200 characters. This approximates the team’s token budget. It does not count tokens.
+2. [`HindsightMemoryService`](../Part-A/backend/app/integrations/hindsight_memory.py) requests `world`, `experience` and `observation` facts with budget `mid`, `max_tokens=4096`, source facts requested, and `any_strict` matching over `org:demo`, `service:<service>` and `env:prod`. The adapter maps fact ID, document ID, incident ID, text, type and occurrence times. It first looks for an incident ID in metadata, then parses a `seed:` or `incident:` document ID.
 3. The mapper accepts list fields named `results`, `facts` or `memories`. A successful empty recall is legitimate. An unrecognized response shape also currently becomes an empty list. The mapper does not expose a separate observation-to-source-fact chain. SDK exceptions become `MemoryUnavailable`.
 4. `retain()` passes a `MemoryDocument` with content, timestamp, stable ID, string metadata and tags to the configured bank with `retain_async=False`. It returns the supplied document ID after the call returns. `list_memories()` passes its optional incident ID directly as a document filter, with a limit of 100. Verify filtering against the full document IDs before relying on it.
 5. The planned baseline bank is `scar-tissue-golden`. The working bank is `scar-tissue-demo`. The adapter's reset deletes the demo target, then clones golden data and configuration without history. These are separate remote operations. A failed clone can leave the demo bank absent.
 
-[`renderers.py`](../backend/app/rendering/renderers.py) turns mappings into deterministic text. A postmortem includes symptoms, root cause, explicitly failed and successful attempts with verification, applicability, contradictions and prevention. Other outcome labels, including `UNKNOWN`, do not enter those two groups. Runbook outcomes are stored separately and are currently absent from rendered postmortems. Corrections and resolutions have separate renderers so the original history can survive later changes.
+[`renderers.py`](../Part-A/backend/app/rendering/renderers.py) turns mappings into deterministic text. A postmortem includes symptoms, root cause, explicitly failed and successful attempts with verification, applicability, contradictions and prevention. Other outcome labels, including `UNKNOWN`, do not enter those two groups. Runbook outcomes are stored separately and are currently absent from rendered postmortems. Corrections and resolutions have separate renderers so the original history can survive later changes.
 
 ### Prompt, model and result validation
 
-- [`prompts/diagnosis.py`](../backend/app/prompts/diagnosis.py) serializes the entire incident into a `CURRENT_EVIDENCE` data block and puts history in `HISTORY_<mode>`. It labels evidence as untrusted, requests competing explanations and missing checks, and forbids claims of execution. The small prompt schema describes the top-level fields.
-- [`GroqDiagnosisClient`](../backend/app/integrations/llm_client.py) uses `LLM_MODEL`, temperature 0.1, a 4,096 completion-token ceiling, a 30-second default timeout and two SDK retries by default. It first requests strict JSON Schema using the Pydantic model. A recognized response-format rejection with HTTP 400 or 422 triggers a JSON-object request to the **same model**. The candidate models are `openai/gpt-oss-120b` and `qwen/qwen3-32b`. Automatic model switching is absent.
-- Transport and provider errors map to `ModelUnavailable`. Truncated, malformed or schema-invalid output raises `ModelOutputInvalid`. [`DiagnosisOutput`](../backend/app/contracts.py) groups summary, low/medium/high confidence, hypotheses, recommended actions, approaches to avoid and missing evidence. Actions require `requires_approval=true`.
-- [`validate_citations`](../backend/app/services/diagnosis_logic.py) compares structured `supporting_incident_ids` with the current incident and available history. It raises `CitationValidationFailed` for unknown IDs. The orchestrator catches validation exceptions and returns `validation_status="validation_failed"` with the output still attached. Consumers need to check the status. Free-text references and whether a source truly supports the claim are outside this check.
+- [`prompts/diagnosis.py`](../Part-A/backend/app/prompts/diagnosis.py) serializes the entire incident into a `CURRENT_EVIDENCE` data block and puts history in `HISTORY_<mode>`. It labels evidence as untrusted, requests competing explanations and missing checks, and forbids claims of execution. The small prompt schema describes the top-level fields.
+- [`GroqDiagnosisClient`](../Part-A/backend/app/integrations/llm_client.py) uses `LLM_MODEL`, temperature 0.1, a 4,096 completion-token ceiling, a 30-second default timeout and two SDK retries by default. It first requests strict JSON Schema using the Pydantic model. A recognized response-format rejection with HTTP 400 or 422 triggers a JSON-object request to the **same model**. The candidate models are `openai/gpt-oss-120b` and `qwen/qwen3-32b`. Automatic model switching is absent.
+- Transport and provider errors map to `ModelUnavailable`. Truncated, malformed or schema-invalid output raises `ModelOutputInvalid`. [`DiagnosisOutput`](../Part-A/backend/app/contracts.py) groups summary, low/medium/high confidence, hypotheses, recommended actions, approaches to avoid and missing evidence. Actions require `requires_approval=true`.
+- [`validate_citations`](../Part-A/backend/app/services/diagnosis_logic.py) compares structured `supporting_incident_ids` with the current incident and available history. It raises `CitationValidationFailed` for unknown IDs. The orchestrator catches validation exceptions and returns `validation_status="validation_failed"` with the output still attached. Consumers need to check the status. Free-text references and whether a source truly supports the claim are outside this check.
 - Confidence is capped at `low` when no unique supporting ID is cited or fewer than two of symptoms, metrics, diagnostic evidence and deployment are populated. The code counts contradictions and history items but does not use those counts in the cap. A cited current ID also counts toward support.
 - `DiagnosisResult` wraps the output, mode, model ID, status, total latency in milliseconds, mapped evidence, recalled fact IDs and source incident IDs. Part A returns the value to its caller. Part B independently stores its own result snapshots.
 
-[`services/fakes.py`](../backend/app/services/fakes.py) provides Part A test doubles with fixed `INC-017` and `INC-024` evidence and a canned retry diagnosis. Its retained-document dictionary is separate from recall. Part B constructs its own fakes in a different file.
+[`services/fakes.py`](../Part-A/backend/app/services/fakes.py) provides Part A test doubles with fixed `INC-017` and `INC-024` evidence and a canned retry diagnosis. Its retained-document dictionary is separate from recall. Part B constructs its own fakes in a different file.
 
 ## Fixtures and contracts
 
-All incident and deployment data are synthetic. The same ID can represent different details in the two backends. Compare [Part A incidents](../backend/fixtures/incidents.json) with [Part B incidents](../Part-B/backend/fixtures/incidents.json) before joining records.
+All incident and deployment data are synthetic. The same ID can represent different details in the two backends. Compare [Part A incidents](../Part-A/backend/fixtures/incidents.json) with [Part B incidents](../Part-B/backend/fixtures/incidents.json) before joining records.
 
 | Incident | Part A scenario | Part B availability |
 |---|---|---|
@@ -144,13 +144,13 @@ All incident and deployment data are synthetic. The same ID can represent differ
 | `INC-103` | Orders retry theory corrected to lock contention | Absent |
 | `INC-104` | Instruction embedded in a log to test that logs remain untrusted | Absent |
 
-Part A has **13** incidents. The staged seed uses the first nine historical IDs listed above and holds out `INC-101` through `INC-104`. Part B has **six** selectable incidents. The [five runbooks](../backend/fixtures/runbooks.json) cover retries, locks, TLS, cache and resource pressure. They associate steps and outcome labels with incident IDs.
+Part A has **13** incidents. The staged seed uses the first nine historical IDs listed above and holds out `INC-101` through `INC-104`. Part B has **six** selectable incidents. The [five runbooks](../Part-A/backend/fixtures/runbooks.json) cover retries, locks, TLS, cache and resource pressure. They associate steps and outcome labels with incident IDs.
 
-The [scale fixture](../backend/fixtures/incidents_scale.json) contains 100 generated cases, `INC-200` through `INC-299`. The generator uses a fixed random seed. Its day counter runs past February 28, 2026. **72 records from `INC-228` onward have invalid calendar timestamps.** The [fixture schema](../backend/app/fixture_schema.py) accepts strings for dates, so structural validation and reproducible generation cannot establish date validity.
+The [scale fixture](../Part-A/backend/fixtures/incidents_scale.json) contains 100 generated cases, `INC-200` through `INC-299`. The generator uses a fixed random seed. Its day counter runs past February 28, 2026. **72 records from `INC-228` onward have invalid calendar timestamps.** The [fixture schema](../Part-A/backend/app/fixture_schema.py) accepts strings for dates, so structural validation and reproducible generation cannot establish date validity.
 
 ### Why the backends cannot be joined by changing an import
 
-| Boundary | [Part A contract](../backend/app/contracts.py) | [Part B contract](../Part-B/backend/app/contracts.py) |
+| Boundary | [Part A contract](../Part-A/backend/app/contracts.py) | [Part B contract](../Part-B/backend/app/contracts.py) |
 |---|---|---|
 | Input file | Object with an `incidents` array | Top-level array |
 | Incident | Severity string, string logs, metric mapping and deployment dictionary with `id` and `change` in the fixtures | `SEV1`–`SEV3`, summary, status, arrays of timed log entries and named metrics, optional typed deployment with `deployment_id` and `change_summary` |
@@ -186,7 +186,7 @@ The resolution payload, approval identity and two deployment inputs are hard-cod
 
 ### API process and storage
 
-[`backend/app/main.py`](../Part-B/backend/app/main.py) registers six routers, configures CORS and initializes tables both on import and startup. [`database.py`](../Part-B/backend/app/database.py) creates the engine from `DATABASE_URL` at import time. Routes use SQLModel sessions directly. The default `sqlite:///./scartissue.db` resolves relative to the server's working directory.
+[`Part-A/backend/app/main.py`](../Part-B/backend/app/main.py) registers six routers, configures CORS and initializes tables both on import and startup. [`database.py`](../Part-B/backend/app/database.py) creates the engine from `DATABASE_URL` at import time. Routes use SQLModel sessions directly. The default `sqlite:///./scartissue.db` resolves relative to the server's working directory.
 
 | Store or [SQLModel table](../Part-B/backend/app/models/database.py) | What is actually saved |
 |---|---|
@@ -276,7 +276,7 @@ The PowerShell examples below each start at the repository root. They describe s
 Use a shell without exported `HINDSIGHT_API_KEY` or `LLM_API_KEY`. The offline test fixture refuses either credential and blocks outbound socket connections except loopback.
 
 ```powershell
-Set-Location backend
+Set-Location Part-A/backend
 $venv = Join-Path $env:TEMP 'scartissue-part-a'
 python -m venv $venv
 $python = Join-Path $venv 'Scripts\python.exe'
@@ -285,7 +285,7 @@ $python = Join-Path $venv 'Scripts\python.exe'
 & $python -B scripts/generate_scale_set.py --check
 ```
 
-[`requirements.txt`](../backend/requirements.txt) pins Groq, hindsight-client, Pydantic, python-dotenv and pytest. Use module invocation from `backend/` for scripts that import `app`, for example `& $python -m scripts.seed`. Review the [script effects](#scripts-and-external-effects) first. The scale check uses only the standard library.
+[`requirements.txt`](../Part-A/backend/requirements.txt) pins Groq, hindsight-client, Pydantic, python-dotenv and pytest. Use module invocation from `Part-A/backend/` for scripts that import `app`, for example `& $python -m scripts.seed`. Review the [script effects](#scripts-and-external-effects) first. The scale check uses only the standard library.
 
 ### Part B API
 
@@ -336,20 +336,20 @@ $env:DATABASE_URL = 'sqlite:///' + $testDb.Replace('\', '/')
 | `DATABASE_URL`, `FRONTEND_ORIGIN` | Part B database engine and allowed browser origin. Set before importing the app. |
 | `VITE_API_URL` | Frontend API base, including `/api`. Only public configuration belongs in the browser. |
 
-Part A's provider scripts refer to `backend/.env`. Part B includes a [configuration template](../Part-B/.env.example), while [its settings](../Part-B/backend/app/config.py) use process environment variables. Keep credentials server-side, out of Git, logs, screenshots and submitted output. Use synthetic data throughout. Treat fixture logs, retrieved memories and model text as untrusted. A recommendation authorizes no remediation. The project agreement requires approval before bulk credit use or bank or document deletion. Routine checkpoint pushes to the working branch are authorized.
+Part A's provider scripts refer to `Part-A/backend/.env`. Part B includes a [configuration template](../Part-B/.env.example), while [its settings](../Part-B/backend/app/config.py) use process environment variables. Keep credentials server-side, out of Git, logs, screenshots and submitted output. Use synthetic data throughout. Treat fixture logs, retrieved memories and model text as untrusted. A recommendation authorizes no remediation. The project agreement requires approval before bulk credit use or bank or document deletion. Routine checkpoint pushes to the working branch are authorized.
 
 ## Scripts and external effects
 
-Paths below are relative to [`backend/scripts/`](../backend/scripts/). A dry run can still write a local report. Live provider calls, remote reset and bulk seeding are unnecessary for the Part B demonstration.
+Paths below are relative to [`Part-A/backend/scripts/`](../Part-A/backend/scripts/). A dry run can still write a local report. Live provider calls, remote reset and bulk seeding are unnecessary for the Part B demonstration.
 
 | Entry point | Behavior to know before running |
 |---|---|
-| [`generate_scale_set.py`](../backend/scripts/generate_scale_set.py) | `--check` compares the generated text with the fixture and prints a checksum. Without it, the script writes the scale file. |
-| [`check_keys.py`](../backend/scripts/check_keys.py) | Makes live Groq model-list and Hindsight bank-list requests when configured. Reports status without key values. It can exit zero even when a provider check fails. |
-| [`hindsight_smoke.py`](../backend/scripts/hindsight_smoke.py) | Live by default. Exercises duplicate writes, preservation of failed outcomes, tag filters, timing and bank instructions on two banks. Writes `_smoke_output.json`. Optional cleanup deletes banks created by this run. |
-| [`seed.py`](../backend/scripts/seed.py) | Defaults to a local plan in `_seed_output.json`. Renders **all 13** incidents with stable IDs. Accepts only the golden bank. Live mode requires a client supplied by a caller. |
-| [`reset_memory.py`](../backend/scripts/reset_memory.py) | Defaults to a local plan in `_reset_output.json`. Live operation needs an injected client and deletion confirmation. Restricts source to golden and target to demo. Deletes demo before cloning. |
-| [`live_gate.py`](../backend/scripts/live_gate.py) | Requires `--stage` with `bake_off`, `smoke`, `seed` or `diagnose`. Defaults to a printed plan with zero provider calls. Live stages write `eval/results/live_gate_<stage>.json`. |
+| [`generate_scale_set.py`](../Part-A/backend/scripts/generate_scale_set.py) | `--check` compares the generated text with the fixture and prints a checksum. Without it, the script writes the scale file. |
+| [`check_keys.py`](../Part-A/backend/scripts/check_keys.py) | Makes live Groq model-list and Hindsight bank-list requests when configured. Reports status without key values. It can exit zero even when a provider check fails. |
+| [`hindsight_smoke.py`](../Part-A/backend/scripts/hindsight_smoke.py) | Live by default. Exercises duplicate writes, preservation of failed outcomes, tag filters, timing and bank instructions on two banks. Writes `_smoke_output.json`. Optional cleanup deletes banks created by this run. |
+| [`seed.py`](../Part-A/backend/scripts/seed.py) | Defaults to a local plan in `_seed_output.json`. Renders **all 13** incidents with stable IDs. Accepts only the golden bank. Live mode requires a client supplied by a caller. |
+| [`reset_memory.py`](../Part-A/backend/scripts/reset_memory.py) | Defaults to a local plan in `_reset_output.json`. Live operation needs an injected client and deletion confirmation. Restricts source to golden and target to demo. Deletes demo before cloning. |
+| [`live_gate.py`](../Part-A/backend/scripts/live_gate.py) | Requires `--stage` with `bake_off`, `smoke`, `seed` or `diagnose`. Defaults to a printed plan with zero provider calls. Live stages write `Part-A/eval/results/live_gate_<stage>.json`. |
 
 The staged seed creates golden, retains nine historical documents and repeats the first two IDs. The staged smoke test uses and deletes `scar-tissue-smoke-test`. The default model experiment plans 10 calls per candidate, compared with 20 per candidate in the team task list. The diagnosis stage assembles prompts for `INC-101` in all three modes and calls Groq directly. It skips the orchestrator's final citation and confidence checks. The script counts wrapped calls, so internal format fallbacks, SDK retries and recall during prompt assembly can make actual network traffic differ from the reported count.
 
@@ -359,7 +359,7 @@ The staged seed creates golden, retains nine historical documents and repeats th
 
 | Suite | Coverage in the source |
 |---|---|
-| [Part A tests](../backend/tests/) | Contracts and fakes, incident and runbook structure, scale size, rendering, query bounds, prompt separation, untrusted log text, citation checks, confidence caps, provider response mapping, model parsing and fallback, staged plans, credential redaction, network guards, simulated billing failure, duplicate seed and repeated reset with fakes. |
+| [Part A tests](../Part-A/backend/tests/) | Contracts and fakes, incident and runbook structure, scale size, rendering, query bounds, prompt separation, untrusted log text, citation checks, confidence caps, provider response mapping, model parsing and fallback, staged plans, credential redaction, network guards, simulated billing failure, duplicate seed and repeated reset with fakes. |
 | [Part B tests](../Part-B/backend/tests/) | Health, incidents and 404s, fake diagnosis and insufficient evidence, rule allowlists, numeric and missing-field handling, proposed versus approved decisions, duplicate resolution keys and repeatable local reset responses. |
 | Frontend | TypeScript configuration and build scripts are present. No browser or component test suite was found. |
 
@@ -369,18 +369,18 @@ The staged seed creates golden, retains nine historical documents and repeats th
 |---|---|
 | Python source inventory and syntax via `ast.parse` | Parsed all 38 Part A and 24 Part B Python sources under app, scripts and tests. Matched 15 declared HTTP routes. This check does not import dependencies. |
 | JSON and incident identity | Parsed both incident sets, runbooks, scale data and deployments. IDs were unique within each set. All six B IDs occur in A. All runbook outcome IDs occur in the main A fixture. |
-| `python -B backend/scripts/generate_scale_set.py --check` | Matched the generator. A separate ISO date check found the 72 invalid records described above. |
+| `python -B Part-A/backend/scripts/generate_scale_set.py --check` | Matched the generator. A separate ISO date check found the 72 invalid records described above. |
 | `node Part-B/frontend/node_modules/typescript/bin/tsc --noEmit --project Part-B/frontend/tsconfig.json` | Exit 0 with TypeScript 7.0.2. This checks types only. |
 | Python test availability | The root interpreter and Part B environment reported `No module named pytest`. The Part A environment reported `No pyvenv.cfg file`. Neither pytest suite ran in this review. |
 | Live services and UI | No provider calls, remote writes, database resets, browser walkthrough or production build were run for this guide. |
 
-The only existing [model comparison result](../eval/results/live_gate_bake_off.json) records one call, `ModelOutputInvalid` and an empty completed-stage list. It cannot establish a winning model, diagnosis quality, retrieval accuracy, a learning curve or a successful live demo. The offline prompt test checks where an injected instruction appears. It cannot establish how a live model will respond.
+The only existing [model comparison result](../Part-A/eval/results/live_gate_bake_off.json) records one call, `ModelOutputInvalid` and an empty completed-stage list. It cannot establish a winning model, diagnosis quality, retrieval accuracy, a learning curve or a successful live demo. The offline prompt test checks where an injected instruction appears. It cannot establish how a live model will respond.
 
 ## Integration priorities
 
 These are suggested next steps based on the observed implementation and the team's acceptance criteria. They describe remaining work.
 
-1. **Establish one reproducible source tree.** Review which untracked files belong in version control. Keep databases, credentials, local environments and generated installation metadata out. Align the incident and service contracts jointly. Preserve the UI's structured evidence and the renderer's outcome fields.
+1. **Review the shared boundary.** The feature branch now preserves both source trees. Align the incident and service contracts jointly. Preserve the UI's structured evidence and the renderer's outcome fields.
 2. **Separate live evidence from evaluation answers.** Use one historical split across seeding and full context, correct invalid dates, and keep expected outcomes out of current prompts. Include the runbook outcomes in the intended retention path.
 3. **Connect real services behind the agreed interfaces.** Wire the Part A clients into Part B, adapt learning payloads to the renderers, distinguish empty retrieval from failure, and preserve failed validation status in the API and UI. Keep a clearly labeled offline path.
 4. **Finish the learning and approval guarantees.** Retry pending or failed writes with the same record and document ID, detect conflicting idempotency keys, enforce proposal state at creation, validate source incidents, implement rejection and record audit events. Coordinate local reset with the intended bank reset.

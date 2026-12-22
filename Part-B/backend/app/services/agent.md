@@ -12,6 +12,8 @@ Use [an isolated database](../../../../docs/PROJECT_GUIDE.md#part-b-tests) for `
 
 ## Current checkpoint
 
+Phase 1.2 reconciled this directory with the authored files on `origin/main`. Keep Part B independent of the Part A Python path.
+
 Returning an existing key prevents a second insert but does not retry a failed write. Fake recall uses fixed evidence positions. A retained item can appear in a listing without influencing diagnosis.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

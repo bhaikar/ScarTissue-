@@ -12,6 +12,8 @@ Follow the [PowerShell test setup](../../../docs/PROJECT_GUIDE.md#part-b-tests) 
 
 ## Current checkpoint
 
+Phase 1.2 reconciled this directory with the authored files on `origin/main`. Keep Part B independent of the Part A Python path.
+
 This suite uses in-process clients and fake memory. It cannot demonstrate durable Hindsight learning. The reviewed environment lacked pytest.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

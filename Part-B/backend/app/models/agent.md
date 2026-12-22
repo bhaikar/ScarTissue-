@@ -12,6 +12,8 @@ Use the [isolated test setup](../../../../docs/PROJECT_GUIDE.md#part-b-tests) an
 
 ## Current checkpoint
 
+Phase 1.2 reconciled this directory with the authored files on `origin/main`. Keep Part B independent of the Part A Python path.
+
 Incidents and their display status come from JSON. The audit table exists but routes do not populate it. `create_all` does not provide a migration history.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

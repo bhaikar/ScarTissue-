@@ -7,14 +7,14 @@ ScarTissue helps engineers diagnose simulated outages, retain verified operation
 ## Before starting
 
 1. Read [AGENTS.md](AGENTS.md), this guide and each folder's `agent.md` along the path you will change. Check the team agreement in [docs/TEAM_PROMPT.md](docs/TEAM_PROMPT.md) and the applicable ownership guidance in [CLAUDE.md](CLAUDE.md).
-2. Inspect the branch, remote and current changes. This checkout has Part A under `backend/` and Part B under `Part-B/`. Other branches can place Part A under `Part-A/`. Confirm the layout before using commands or moving between branches.
+2. Inspect the branch, remote and current changes. Part A lives under `Part-A/` and Part B under `Part-B/`. Confirm the layout before using commands or moving between branches.
 3. Pick **one part** and state the intended result, affected files and verification. Split larger requests into independent, reviewable checkpoints. Finish one before starting the next.
 
 ## Work by part
 
 | Part | Scope | Check before handing off |
 |---|---|---|
-| A · Memory and diagnosis | [backend](backend/agent.md) and [eval](eval/agent.md) | Check fixture validity, prompt evidence, provider boundaries and citations. Distinguish fake results from live results. |
+| A · Memory and diagnosis | [Part A](Part-A/agent.md), [backend](Part-A/backend/agent.md) and [eval](Part-A/eval/agent.md) | Check fixture validity, prompt evidence, provider boundaries and citations. Distinguish fake results from live results. |
 | B · API and prevention | [Part B backend](Part-B/backend/agent.md) | Check persisted state, retry behavior, human approval and safe and risky deployments using an isolated test database. |
 | B · Web workspace | [Part B frontend](Part-B/frontend/agent.md) | Check the API contract, type checking and affected user flows. |
 | Shared documentation or contracts | `docs/`, root guidance and interfaces used by both parts | Check both sides for compatibility. Contract changes need joint review under the team agreement. |
@@ -37,6 +37,4 @@ Use synthetic incidents only. Keep keys in the server environment. Do not read o
 
 ## Current checkpoint
 
-Phase 1.1 preserved the Part A sources, test configuration and existing evaluation report. Next, reconcile the two repository layouts.
-
-Folder guides cover Part A, the Part B backend and the Part B frontend. The [project guide](docs/PROJECT_GUIDE.md) documents the local working tree, including implementation files that are still untracked on this branch. The two Python applications remain independent.
+Phase 1.2 reconciled the two parts with upstream main. Root documentation and working rules are shared. The two Python packages still run separately.

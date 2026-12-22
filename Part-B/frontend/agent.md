@@ -12,6 +12,8 @@ Run `npm ci` for a clean installation in `Part-B/frontend/`. Use `node node_modu
 
 ## Current checkpoint
 
+Phase 1.2 reconciled this directory with the authored files on `origin/main`. Keep Part B independent of the Part A Python path.
+
 The UI uses plain CSS, inline TypeScript types and the Part B fake diagnosis service. Type checking covers the client code. It does not verify the browser-to-API workflow.
 
 Work on the frontend separately. Update all affected guides and commit, push and verify every checkpoint under the [main procedure](../../agent.md#every-checkpoint) and [Part B guide](../agent.md).

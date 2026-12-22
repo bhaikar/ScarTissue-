@@ -12,6 +12,8 @@ Compare registered paths with `/openapi.json` on a running test instance and the
 
 ## Current checkpoint
 
+Phase 1.2 reconciled this directory with the authored files on `origin/main`. Keep Part B independent of the Part A Python path.
+
 All six routers use the local package. Setting `DEMO_MODE` alone does not connect the Part A adapters.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

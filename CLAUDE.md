@@ -9,7 +9,7 @@ ScarTissue is an incident-response agent that learns from past outages using **H
 
 ## Your scope (Part A only)
 
-Own these paths. Do not edit anything else without the human's explicit approval.
+Part A paths below are relative to `Part-A/`. Shared documentation is at the repository root. Own these paths. Do not edit anything else without the human's explicit approval.
 
 - `backend/app/integrations/` (Hindsight adapter, LLM client, cache/replay)
 - `backend/app/services/diagnosis_service.py`, `backend/app/services/memory_service.py`
@@ -63,16 +63,16 @@ Own these paths. Do not edit anything else without the human's explicit approval
 
 ## Environment and commands
 
-Python 3.11+. From `backend/`:
+Python 3.11+. From `Part-A/backend/`
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install fastapi "uvicorn[standard]" pydantic pydantic-settings sqlmodel hindsight-client pytest httpx python-dotenv
+python -m pip install -r requirements.txt
 pytest -q
 ```
 
 `.env` variables (names only): `HINDSIGHT_API_URL`, `HINDSIGHT_API_KEY`, `HINDSIGHT_BANK_ID`, `LLM_API_KEY`, `LLM_MODEL`, `DEMO_MODE`.
-Commands for scripts will be added here as they are created. Keep this section accurate.
+See [script behavior and side effects](docs/PROJECT_GUIDE.md#scripts-and-external-effects).
 
 ## How to work
 
