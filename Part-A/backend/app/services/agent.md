@@ -12,7 +12,7 @@ From `Part-A/backend/`, run `python -m pytest -q tests/test_diagnosis_service.py
 
 ## Current checkpoint
 
-Phase 2.2. Seeding and full context now share nine postmortems with incident-specific runbook outcomes. Unreviewed IDs stay out of the history set.
+Phase 2.3. Prompt and retrieval use only observations available at diagnosis time. Recheck log cutoffs whenever fixture timelines change.
 
 Full context uses reviewed historical documents only and excludes the current incident. Only recall fills the result’s fact IDs. The offline fake does not learn from retained entries.
 

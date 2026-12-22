@@ -12,8 +12,8 @@ From `Part-A/backend/`, run `python -m pytest -q tests/test_prompt.py tests/test
 
 ## Current checkpoint
 
-Phase 1.2 moved this folder to `Part-A/backend/app/prompts/`. The Part A code and test inputs are unchanged.
+Phase 2.3. Prompt and retrieval use only observations available at diagnosis time. Recheck log cutoffs whenever fixture timelines change.
 
-The builder serializes every current incident field. Fixtures containing a known resolution can disclose the expected answer. Prompt structure tests alone cannot verify live injection resistance.
+The evidence projection keeps observation-time fields and reviewed log prefixes. Recheck the cutoff whenever fixture logs change. Prompt structure tests alone cannot verify live injection resistance.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

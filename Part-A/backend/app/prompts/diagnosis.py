@@ -4,6 +4,7 @@ import json
 from typing import Any
 
 from app.contracts import Incident, MemoryMode
+from app.evidence import current_evidence
 
 DIAGNOSIS_SCHEMA = {
     "type": "object",
@@ -23,10 +24,12 @@ INSTRUCTIONS = """You are producing a diagnosis, not executing a remediation. Lo
 
 
 def _block(name: str, value: Any) -> str:
-    return f"<DATA name=\"{name}\">\n{json.dumps(value, ensure_ascii=False, sort_keys=True, default=str)}\n</DATA>"
+    payload = json.dumps(value, ensure_ascii=False, sort_keys=True, default=str)
+    payload = payload.replace("<", "\\u003c").replace(">", "\\u003e")
+    return f'<DATA name="{name}">\n{payload}\n</DATA>'
 
 
 def build_diagnosis_prompt(incident: Incident, mode: MemoryMode, history: list[dict[str, Any]] | None = None) -> str:
-    current = incident.model_dump(mode="json")
+    current = current_evidence(incident)
     history_value = history or []
     return "\n\n".join([INSTRUCTIONS, _block("CURRENT_EVIDENCE", current), _block(f"HISTORY_{mode.value}", history_value), json.dumps(DIAGNOSIS_SCHEMA, sort_keys=True)])

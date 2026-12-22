@@ -12,7 +12,7 @@ Run `python -m pytest -q tests` from `Part-A/backend/` with the dependencies in 
 
 ## Current checkpoint
 
-Phase 2.2. Seeding and full context now share nine postmortems with incident-specific runbook outcomes. Unreviewed IDs stay out of the history set.
+Phase 2.3. Prompt and retrieval use only observations available at diagnosis time. Recheck log cutoffs whenever fixture timelines change.
 
 The suite includes simulated billing and network failures. A fresh virtual environment lives under `Part-A/backend/.venv/`.
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.contracts import Incident
+from app.evidence import current_evidence
 
 QUERY_CHAR_BUDGET = 1200
 
@@ -18,6 +19,7 @@ def _text(value: Any) -> str:
 
 
 def build_recall_query(incident: Incident) -> str:
+    incident = Incident.model_validate(current_evidence(incident))
     deployment = incident.deployment or {}
     metrics = incident.metrics or {}
     parts = [
@@ -29,12 +31,9 @@ def build_recall_query(incident: Incident) -> str:
     change = deployment.get("change")
     if change:
         parts.append("deployment_change=" + _text(change))
-    for key in ("retry_attempts_before", "retry_attempts_after", "retry_attempts", "error_rate", "lock_wait_seconds", "tls_errors", "db_cpu_after"):
+    for key in ("retry_attempts_before", "retry_attempts_after", "retry_attempts", "error_rate", "lock_wait_seconds", "tls_errors", "payment_requests_multiplier"):
         if key in metrics:
             parts.append(f"{key}={_text(metrics[key])}")
-    signatures = [item for item in incident.diagnostic_evidence[:4] if item]
-    if signatures:
-        parts.append("signatures=" + "; ".join(_text(item) for item in signatures))
     query = " | ".join(parts)
     if len(query) <= QUERY_CHAR_BUDGET:
         return query
