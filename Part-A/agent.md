@@ -1,4 +1,4 @@
-# Part A ? Memory and diagnosis
+# Part A - Memory and diagnosis
 
 ## Purpose
 
@@ -6,6 +6,6 @@ The [backend](backend/agent.md) owns memory, prompts, rendering, diagnosis and t
 
 ## Current checkpoint
 
-Phase 1.6 The Part A CI job runs pytest and a scale fixture reproduction check with Python 3.12. Local verification passed all 48 tests. Keep provider secrets out of the environment.
+Phase 2.1. Corrected the 72 invalid scale dates without changing IDs or scenario content. The generator and regression test cover all 100 records.
 
 Verify the affected tests, update this guide and related guides, commit and push each checkpoint using the [main procedure](../agent.md#every-checkpoint).

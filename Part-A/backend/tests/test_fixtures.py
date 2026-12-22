@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from app.fixture_schema import IncidentSet, RunbookSet
 
@@ -23,3 +24,12 @@ def test_scale_set_validates_and_is_sized():
     parsed = IncidentSet.model_validate(load("incidents_scale.json"))
     assert len(parsed.incidents) == 100
     assert all(item.incident_id.startswith("INC-2") for item in parsed.incidents)
+
+
+def test_scale_timestamps_are_daily_utc_and_cross_month_boundaries():
+    start = datetime(2026, 2, 1, 10, tzinfo=timezone.utc)
+    for index, row in enumerate(load("incidents_scale.json")["incidents"]):
+        assert row["incident_id"] == f"INC-{200 + index}"
+        expected = start + timedelta(days=index)
+        assert datetime.fromisoformat(row["started_at"]) == expected
+        assert datetime.fromisoformat(row["resolved_at"]) == expected + timedelta(hours=1)

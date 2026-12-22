@@ -147,7 +147,7 @@ All incident and deployment data are synthetic. The same ID can represent differ
 
 Part A has **13** incidents. The staged seed uses the first nine historical IDs listed above and holds out `INC-101` through `INC-104`. Part B has **six** selectable incidents. The [five runbooks](../Part-A/backend/fixtures/runbooks.json) cover retries, locks, TLS, cache and resource pressure. They associate steps and outcome labels with incident IDs.
 
-The [scale fixture](../Part-A/backend/fixtures/incidents_scale.json) contains 100 generated cases, `INC-200` through `INC-299`. The generator uses a fixed random seed. Its day counter runs past February 28, 2026. **72 records from `INC-228` onward have invalid calendar timestamps.** The [fixture schema](../Part-A/backend/app/fixture_schema.py) accepts strings for dates, so structural validation and reproducible generation cannot establish date validity.
+The [scale fixture](../Part-A/backend/fixtures/incidents_scale.json) contains 100 generated cases, `INC-200` through `INC-299`. The generator uses a fixed random seed. Calendar arithmetic advances one day per incident from February 1 through May 11, 2026. A regression test parses every UTC timestamp and verifies one-hour durations.
 
 ### Why the backends cannot be joined by changing an import
 
@@ -379,7 +379,7 @@ Use the [workflow runs](https://github.com/bhaikar/ScarTissue-/actions/workflows
 |---|---|
 | Python source inventory and syntax via `ast.parse` | Parsed all 38 Part A and 24 Part B Python sources under app, scripts and tests. Matched 15 declared HTTP routes. This check does not import dependencies. |
 | JSON and incident identity | Parsed both incident sets, runbooks, scale data and deployments. IDs were unique within each set. All six B IDs occur in A. All runbook outcome IDs occur in the main A fixture. |
-| `python -B Part-A/backend/scripts/generate_scale_set.py --check` | Matched the generator. A separate ISO date check found the 72 invalid records described above. |
+| `python -B Part-A/backend/scripts/generate_scale_set.py --check` | Matched the generator. The 72 previously invalid dates were corrected in Phase 2.1. |
 | `node Part-B/frontend/node_modules/typescript/bin/tsc --noEmit --project Part-B/frontend/tsconfig.json` | Exit 0 with TypeScript 7.0.2. This checks types only. |
 | Python environment isolation | Part A and Part B each use a separate Python 3.12.10 environment. Both passed `python -m pip check` and imported `app` from their own backend. The installed pytest versions were 9.2.0 and 8.4.2 respectively. |
 | Part A offline tests | `python -m pytest -q tests` with a unique `--basetemp` directory passed all 48 tests in 5.97 seconds. An initial run had five temp-directory permission errors. |
@@ -394,7 +394,7 @@ The only existing [model comparison result](../Part-A/eval/results/live_gate_bak
 These are suggested next steps based on the observed implementation and the team's acceptance criteria. They describe remaining work.
 
 1. **Review the shared boundary.** The feature branch now preserves both source trees. Align the incident and service contracts jointly. Preserve the UI's structured evidence and the renderer's outcome fields.
-2. **Separate live evidence from evaluation answers.** Use one historical split across seeding and full context, correct invalid dates, and keep expected outcomes out of current prompts. Include the runbook outcomes in the intended retention path.
+2. **Separate live evidence from evaluation answers.** Use one historical split across seeding and full context, and keep expected outcomes out of current prompts. Include the runbook outcomes in the intended retention path.
 3. **Connect real services behind the agreed interfaces.** Wire the Part A clients into Part B, adapt learning payloads to the renderers, distinguish empty retrieval from failure, and preserve failed validation status in the API and UI. Keep a clearly labeled offline path.
 4. **Finish the learning and approval guarantees.** Retry pending or failed writes with the same record and document ID, detect conflicting idempotency keys, enforce proposal state at creation, validate source incidents, implement rejection and record audit events. Coordinate local reset with the intended bank reset.
 5. **Demonstrate the result.** Run the same unseen incident before and after a verified correction, independently check the recalled document, and compare all three modes. Verify the lock, TLS, sparse and injected-log controls. Backtest against deployment history, approve the rule and show the new search deployment blocked while the safe control passes.

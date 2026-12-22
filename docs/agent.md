@@ -6,6 +6,6 @@
 
 ## Checkpoint
 
-Phase 1.6 The project guide distinguishes local test results from GitHub Actions jobs and live integration evidence.
+Phase 2.1. Corrected the 72 invalid scale dates without changing IDs or scenario content. The generator and regression test cover all 100 records.
 
 Check headings, relative links, commands and route descriptions against the implementation. Update affected guides in the same commit, then push and verify the checkpoint.

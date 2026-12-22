@@ -12,7 +12,7 @@ From `Part-A/backend/`, use `python -B scripts/generate_scale_set.py --check` fo
 
 ## Current checkpoint
 
-Phase 1.2 moved this folder to `Part-A/backend/scripts/`. The Part A code and test inputs are unchanged.
+Phase 2.1. Corrected the 72 invalid scale dates without changing IDs or scenario content. The generator and regression test cover all 100 records.
 
 The standalone seed includes all 13 cases. The staged seed reserves four cases and retains nine historical incidents before duplicate probes. Reconcile those inputs before evaluating learning.
 

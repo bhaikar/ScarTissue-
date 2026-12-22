@@ -12,7 +12,7 @@ From `Part-A/backend/` in its own environment, install `requirements.txt` and ru
 
 ## Current checkpoint
 
-Phase 1.6 The Part A CI job runs pytest and a scale fixture reproduction check with Python 3.12. Local verification passed all 48 tests. Keep provider secrets out of the environment.
+Phase 2.1. Corrected the 72 invalid scale dates without changing IDs or scenario content. The generator and regression test cover all 100 records.
 
 The library has its own contracts, provider clients and offline fakes. The Part B API constructs independent implementations.
 

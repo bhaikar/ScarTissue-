@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import random
+from datetime import date, timedelta
 from pathlib import Path
 
 
@@ -10,11 +11,12 @@ def generate(count: int = 100) -> dict:
     rng = random.Random(20261114)
     incidents = []
     for number in range(200, 200 + count):
+        day = date(2026, 2, 1) + timedelta(days=number - 200)
         service = rng.choice(["checkout", "orders", "catalog", "identity"])
         retries = rng.choice([2, 3, 5, 8, 20])
         incidents.append({
             "incident_id": f"INC-{number}", "service": service, "environment": "prod", "severity": rng.choice(["low", "medium", "high"]),
-            "started_at": f"2026-02-{(number - 199):02d}T10:00:00Z", "resolved_at": f"2026-02-{(number - 199):02d}T11:00:00Z",
+            "started_at": f"{day}T10:00:00Z", "resolved_at": f"{day}T11:00:00Z",
             "symptoms": ["latency increase", "intermittent errors"], "metrics": {"retry_attempts": retries, "error_rate": rng.randint(1, 12)},
             "deployment": {"id": f"deploy-{number}", "change": "synthetic template"},
             "logs": "\n".join(["synthetic event"] * 8), "diagnostic_evidence": ["synthetic scale evidence"],
