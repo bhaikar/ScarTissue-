@@ -6,6 +6,6 @@
 
 ## Checkpoint
 
-Phase 1.3 excludes local environments, databases, packaging metadata, caches and build output. The only npm project is `Part-B/frontend/`.
+Phase 1.4 verified a separate `.venv` in each backend with Python 3.12.10. Each interpreter imports its own `app`. Both dependency checks passed.
 
 Check headings, relative links, commands and route descriptions against the implementation. Update affected guides in the same commit, then push and verify the checkpoint.

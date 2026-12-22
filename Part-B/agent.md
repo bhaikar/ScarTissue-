@@ -12,7 +12,7 @@ Follow the [local development instructions](../docs/PROJECT_GUIDE.md#local-devel
 
 ## Current checkpoint
 
-Phase 1.3 excludes local environments, databases, packaging metadata, caches and build output. The only npm project is `Part-B/frontend/`.
+Phase 1.4 verified a separate `.venv` in each backend with Python 3.12.10. Each interpreter imports its own `app`. Both dependency checks passed.
 
 The backend uses fake diagnosis and memory, persistent SQLite records and a deterministic evaluator. The frontend guide covers browser setup, the fixed resolution example and verification of the approval flow.
 

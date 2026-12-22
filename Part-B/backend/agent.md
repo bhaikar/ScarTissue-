@@ -12,7 +12,7 @@ From `Part-B/backend/`, install `python -m pip install -e ".[test]"` in a dedica
 
 ## Current checkpoint
 
-Phase 1.3 excludes local environments, databases, packaging metadata, caches and build output. The only npm project is `Part-B/frontend/`.
+Phase 1.4 verified a separate `.venv` in each backend with Python 3.12.10. Each interpreter imports its own `app`. Both dependency checks passed.
 
 Part B creates SQLModel tables on import and startup. The health check reports API liveness only. The workflow suite clears its configured database.
 

@@ -6,6 +6,6 @@ The [backend](backend/agent.md) owns memory, prompts, rendering, diagnosis and t
 
 ## Current checkpoint
 
-Phase 1.3 excludes local environments, databases, packaging metadata, caches and build output. The only npm project is `Part-B/frontend/`.
+Phase 1.4 verified a separate `.venv` in each backend with Python 3.12.10. Each interpreter imports its own `app`. Both dependency checks passed.
 
 Verify the affected tests, update this guide and related guides, commit and push each checkpoint using the [main procedure](../agent.md#every-checkpoint).

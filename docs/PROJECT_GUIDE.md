@@ -269,7 +269,7 @@ The third deployment shows why the lesson can apply across services. The express
 
 Use Python 3.11 or newer and separate environments for the two backends. Part A pins pytest 9.2.0. Part B requests pytest 8.x. Run their suites in separate Python processes so their `app` imports stay isolated. The frontend lockfile's Vite entry requires Node `^20.19.0 || >=22.12.0` and the project uses npm.
 
-The PowerShell examples below each start at the repository root. They describe setup on a development machine. The Python examples use fresh virtual environments outside the checkout because the existing local environments were incomplete at review time.
+The PowerShell examples below each start at the repository root. Create one ignored `.venv` inside each backend. The setup commands below use Python 3.12 and invoke each environment directly. On Linux or macOS use `.venv/bin/python` in place of `.venv\Scripts\python.exe`.
 
 ### Part A offline checks
 
@@ -277,10 +277,11 @@ Use a shell without exported `HINDSIGHT_API_KEY` or `LLM_API_KEY`. The offline t
 
 ```powershell
 Set-Location Part-A/backend
-$venv = Join-Path $env:TEMP 'scartissue-part-a'
+$venv = Join-Path (Get-Location) '.venv'
 python -m venv $venv
 $python = Join-Path $venv 'Scripts\python.exe'
 & $python -m pip install -r requirements.txt
+& $python -m pip check
 & $python -m pytest -q tests
 & $python -B scripts/generate_scale_set.py --check
 ```
@@ -291,10 +292,11 @@ $python = Join-Path $venv 'Scripts\python.exe'
 
 ```powershell
 Set-Location Part-B/backend
-$venv = Join-Path $env:TEMP 'scartissue-part-b'
+$venv = Join-Path (Get-Location) '.venv'
 python -m venv $venv
 $python = Join-Path $venv 'Scripts\python.exe'
 & $python -m pip install -e ".[test]"
+& $python -m pip check
 $env:DATABASE_URL = "sqlite:///./demo-$([guid]::NewGuid()).db"
 & $python -m uvicorn app.main:app --reload --port 8000
 ```
@@ -319,7 +321,7 @@ Open [http://localhost:5173](http://localhost:5173). The browser default and COR
 
 ```powershell
 Set-Location Part-B/backend
-$python = Join-Path $env:TEMP 'scartissue-part-b\Scripts\python.exe'
+$python = Join-Path (Get-Location) '.venv\Scripts\python.exe'
 $testDb = Join-Path $env:TEMP "scartissue-test-$([guid]::NewGuid()).db"
 $env:DATABASE_URL = 'sqlite:///' + $testDb.Replace('\', '/')
 & $python -m pytest -q tests
@@ -371,7 +373,7 @@ The staged seed creates golden, retains nine historical documents and repeats th
 | JSON and incident identity | Parsed both incident sets, runbooks, scale data and deployments. IDs were unique within each set. All six B IDs occur in A. All runbook outcome IDs occur in the main A fixture. |
 | `python -B Part-A/backend/scripts/generate_scale_set.py --check` | Matched the generator. A separate ISO date check found the 72 invalid records described above. |
 | `node Part-B/frontend/node_modules/typescript/bin/tsc --noEmit --project Part-B/frontend/tsconfig.json` | Exit 0 with TypeScript 7.0.2. This checks types only. |
-| Python test availability | The root interpreter and Part B environment reported `No module named pytest`. The Part A environment reported `No pyvenv.cfg file`. Neither pytest suite ran in this review. |
+| Python environment isolation | Part A and Part B each use a separate Python 3.12.10 environment. Both passed `python -m pip check` and imported `app` from their own backend. The installed pytest versions were 9.2.0 and 8.4.2 respectively. |
 | Live services and UI | No provider calls, remote writes, database resets, browser walkthrough or production build were run for this guide. |
 
 The only existing [model comparison result](../Part-A/eval/results/live_gate_bake_off.json) records one call, `ModelOutputInvalid` and an empty completed-stage list. It cannot establish a winning model, diagnosis quality, retrieval accuracy, a learning curve or a successful live demo. The offline prompt test checks where an injected instruction appears. It cannot establish how a live model will respond.
