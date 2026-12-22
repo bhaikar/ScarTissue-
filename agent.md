@@ -14,7 +14,7 @@ ScarTissue helps engineers diagnose simulated outages, retain verified operation
 
 | Part | Scope | Check before handing off |
 |---|---|---|
-| A · Memory and diagnosis | `backend/` and `eval/` | Check fixture validity, prompt evidence, provider boundaries and citations. Distinguish fake results from live results. |
+| A · Memory and diagnosis | [backend](backend/agent.md) and [eval](eval/agent.md) | Check fixture validity, prompt evidence, provider boundaries and citations. Distinguish fake results from live results. |
 | B · API and prevention | `Part-B/backend/` | Check persisted state, retry behavior, human approval and safe and risky deployments using an isolated test database. |
 | B · Web workspace | `Part-B/frontend/` | Check the API contract, type checking and affected user flows. |
 | Shared documentation or contracts | `docs/`, root guidance and interfaces used by both parts | Check both sides for compatibility. Contract changes need joint review under the team agreement. |
@@ -37,4 +37,4 @@ Use synthetic incidents only. Keep keys in the server environment. Do not read o
 
 ## Current checkpoint
 
-Shared workflow established. The persistent instructions live in `AGENTS.md` and the detailed procedure lives here. The project guide records the local source inventory and distinguishes it from the files tracked in Git.
+Part A guidance covers the memory, diagnosis, fixture and experiment paths in this checkout. The [project guide](docs/PROJECT_GUIDE.md) separates the local inventory from the files tracked in Git.
