@@ -1,0 +1,390 @@
+# ScarTissue project and codebase guide
+
+Before starting work, follow the [main guide](../agent.md) and the `agent.md` files along the affected path. Work on one part at a time. Update affected guides, commit and push every checkpoint, then confirm the remote commit. This guide describes the local working tree. Some source links require files that have not yet been committed on this branch.
+
+## Purpose
+
+This folder brings together two parts of a hackathon project for engineers responding to production incidents. **Part A** in [`backend/`](../backend/) builds diagnoses from current evidence and historical memory. **Part B** in [`Part-B/`](../Part-B/) contains the web application, local workflow records and deployment checks. The goal is to help an engineer decide which prior fix applies, recognize one that failed, record what actually worked and turn the lesson into a check for future deployments.
+
+**The two parts run separately in this checkout.** Starting the web app runs Part B with simulated memory and diagnosis. It does exercise SQLite persistence and the rule evaluator. It cannot demonstrate that Hindsight learned a correction or that Groq improved a later diagnosis. Part A has both provider adapters and no HTTP server.
+
+This guide describes the working tree reviewed on **23 December 2026** on `feat/a-contracts`, based on commit `2defa78`. Most implementation files, the three root design documents and the entire Part B tree were untracked at review time. A checkout of that commit alone will lack much of what is described here. Paths are relative to the repository root unless a section defines a shorter base.
+
+| If you want to… | Start here |
+|---|---|
+| Understand the demo and what it proves | [Follow INC-101](#follow-inc-101) |
+| Find a folder, owner or design decision | [Repository map](#repository-map) |
+| Trace retrieval, prompting and validation | [Part A](#part-a-memory-and-diagnosis) |
+| Compare the incident formats or inspect the sample data | [Fixtures and contracts](#fixtures-and-contracts) |
+| Trace a browser action to its stored result | [Part B](#part-b-application-and-workflow) and [HTTP API](#http-api) |
+| Understand an approval or blocked deployment | [Prevention](#prevention) |
+| Set up the project or choose a safe test command | [Local development](#local-development) and [scripts](#scripts-and-external-effects) |
+| Pick up unfinished work | [Verification](#verification) and [integration priorities](#integration-priorities) |
+
+## Follow INC-101
+
+A checkout deployment raises payment retries from 3 to 20. Payment requests jump fivefold and database connections saturate. The immediate symptom suggests adding connections. Historical incident `INC-017` explains the risk. Increasing the pool drove database CPU from 62% to 94%. Disabling batch retries and rolling back worked. `INC-024` supplies a second retry incident in another service.
+
+The intended diagnosis considers competing causes. Lock waits after a migration point toward `INC-023`. TLS failures with normal database metrics point toward `INC-029`. An alert as sparse as `INC-102` should elicit low confidence and specific requests for evidence. ScarTissue recommends actions for an engineer to review. It has no connection to a real deployment pipeline, rollback mechanism or production infrastructure.
+
+### Walk through the local demo
+
+Use a fresh **Part B** database and the startup instructions under [Local development](#local-development). The following describes the path in the source. A previous approval in the same database changes the first result.
+
+1. Open the workspace at [localhost:5173](http://localhost:5173). The initial selection is `INC-101`. Choose **Memory on** and **Run diagnosis**. The UI sends an `on` request followed by an `off` request and displays both snapshots. The fake service picks retry amplification in both. The `on` result adds the failed-pool warning, higher confidence and simulated sources.
+2. Choose **Evaluate risky deployment**. With no active rules, expect `PASS`. The check evaluates JSON and records a decision. It never deploys anything.
+3. Choose **Submit verified resolution**. This button sends a fixed retry resolution and a proposed rule. Use it only for this scenario. The API returns a learning record, a document reference and `CHK-INC-101-RETRY`. The new rule is still `proposed`. The same risky input should still pass.
+4. Choose **Approve rule**. The UI supplies `demo-engineer`. Evaluate the risky input again and expect `BLOCKED`, citing `INC-101` as the source of the proposal. **Evaluate safe control** should return `PASS`.
+5. Inspect `INC-023`, `INC-029` and `INC-102` separately to compare the fake diagnosis branches. Switch incidents and rerun diagnosis before interpreting the display. The UI can retain the previous rule, learning status and deployment result across incident changes.
+
+**Where the demonstration stops.** Part B adds submitted documents to a process-local list. Its recall function selects fixed positions from the original evidence, so later diagnoses do not use the newly added entries. A `retained` response here confirms a write to the fake service. Restarting the API loses those entries while SQLite keeps its records and approvals.
+
+## Repository map
+
+### Which document governs what?
+
+| File | Role |
+|---|---|
+| [Developer brief](../ScarTissue-Developer-Brief.md) | Product problem, the four capabilities of diagnosis, explanation, learning and prevention, example story and judging goals. |
+| [Architecture](../ScarTissue-ARCHITECTURE.md) | Target component boundaries, ownership of state, incident and rule lifecycles, trust boundaries, failure handling and design decisions. |
+| [Build guide](../ScarTissue-BUILD-GUIDE.md) | Original implementation sequence, sample schemas and code, tests, demo preparation and recovery ideas. Many paths and commands describe a future combined tree. |
+| [CLAUDE.md](../CLAUDE.md) | Part A working agreement, limits on changes, provider safety and reporting requirements. Its SDK notes distinguish signature checks from live evidence. |
+| [Team prompt](TEAM_PROMPT.md) | Shared plan for the two developers. Sections 3, 10 and 16 settle design choices, HTTP naming and shared contracts. Sections 14–15 assign work, and 17–19 cover milestones, completion and open issues. |
+| [Part B README](../Part-B/README.md) | Local application setup from inside `Part-B/`. The three design documents alongside it duplicate the root versions, including the brief with `(1)` in the filename. |
+
+Use the team agreement for the **target** and the relevant entry point for **current behavior**. For example, the team chose Hindsight `recall` followed by the application's own LLM client. Earlier examples use `reflect`. The current HTTP request uses `POST …/diagnoses` with a `mode` field. Earlier examples show `/diagnose` or a `memory_enabled` boolean.
+
+### Folder responsibilities
+
+| Path | Purpose and relationship to the rest of the project |
+|---|---|
+| [`backend/app/`](../backend/app/) | Part A library. `contracts.py` defines the proposed service boundary. `fixture_schema.py` validates the richer postmortem records used for data preparation. |
+| [`backend/app/integrations/`](../backend/app/integrations/) | Hindsight and Groq adapters. Network behavior and provider-specific response handling belong here. |
+| [`backend/app/services/`](../backend/app/services/) | Assembles evidence, runs diagnosis, checks citations and caps confidence. Also contains independent offline fakes. |
+| [`backend/app/prompts/`](../backend/app/prompts/) and [`rendering/`](../backend/app/rendering/) | Build the model input and human-readable documents for retention, respectively. |
+| [`backend/fixtures/`](../backend/fixtures/) | Synthetic incidents, runbooks with outcomes and the generated scale dataset. |
+| [`backend/scripts/`](../backend/scripts/) | Data generation, provider checks, seeding, reset and staged experiments. Some entry points contact paid services or delete remote state. |
+| [`backend/tests/`](../backend/tests/) | Part A offline tests and network restrictions. [`pytest.ini`](../pytest.ini) at the root adds the current project to the Python path. |
+| [`docs/`](./) | Team agreement and this working-tree guide. |
+| [`eval/results/`](../eval/results/) | Output of staged provider experiments. This directory currently contains one incomplete model comparison. |
+| [`Part-B/backend/app/`](../Part-B/backend/app/) | FastAPI entry point, environment settings, SQLModel engine and a second copy of the contracts. |
+| [`Part-B/backend/app/routes/`](../Part-B/backend/app/routes/) | HTTP handlers for incidents, diagnoses, learning, memory, rules, deployment evaluation and demo reset. |
+| [`Part-B/backend/app/services/`](../Part-B/backend/app/services/) | Reads local fixtures, constructs the fake services and implements learning, approval and evaluation persistence. |
+| [`Part-B/backend/app/models/`](../Part-B/backend/app/models/) | SQLModel tables in `database.py`. `api.py` re-exports the Part B contracts. |
+| [`Part-B/backend/app/prevention/`](../Part-B/backend/app/prevention/) | Pure comparison and decision logic. `schema.py` re-exports rule types from the Part B contracts. |
+| [`Part-B/backend/fixtures/`](../Part-B/backend/fixtures/) and [`tests/`](../Part-B/backend/tests/) | Web demo incidents, deployment examples and tests of API, workflow, fake diagnoses and deterministic checks. |
+| [`Part-B/frontend/`](../Part-B/frontend/) | React, TypeScript and Vite application. [`src/`](../Part-B/frontend/src/) contains the entry point, workspace, API helper, CSS and type declarations. |
+| `.claude/`, `.git/`, `.gitignore` files | Local assistant configuration, version-control metadata and exclusions. The root and Part B each have ignore rules. |
+
+Virtual environments, `node_modules/`, `__pycache__/`, `.pytest_cache/`, `*.egg-info/`, `*.tsbuildinfo`, local databases and build output are generated state. The frontend's `package.json` and lockfile live in `Part-B/frontend/`. The small lockfiles in `Part-B/` and `Part-B/backend/` have no corresponding Node application manifests.
+
+### Ownership
+
+Part A owns memory, diagnosis, prompts, rendering, incident and runbook fixtures, experiments and related tests. Part B owns the HTTP application, SQLite, workflow, rule engine, deployments, frontend and README. The team reserves service contracts, the incident schema, learning and rule requests, renderer interfaces and the learning-curve format for joint review. The agreement calls for small changes with tests on `feat/a-*` or `feat/b-*` branches and joint approval of shared changes.
+
+## Part A memory and diagnosis
+
+The entry point for a diagnosis is [`DiagnosisService.diagnose(incident, mode)`](../backend/app/services/diagnosis_service.py). Its caller supplies a memory service and a diagnosis client. `assemble()` can build a prompt independently. Calling `diagnose()` without a client raises a runtime error. There is no Part A `app.main`, database or route registration.
+
+```text
+Incident + MemoryMode
+  → assemble current incident, history and allowed citation IDs
+  → build_diagnosis_prompt
+  → GroqDiagnosisClient.diagnose
+  → parse DiagnosisOutput
+  → validate supporting IDs and cap confidence
+  → DiagnosisResult returned to caller
+```
+
+### What changes between modes
+
+| Mode | Part A history input | Part B browser behavior |
+|---|---|---|
+| `off` | Empty history. Current incident still goes to the shared prompt. | Heuristic diagnosis without memory evidence. |
+| `on` | One call to the memory service. Mapped facts enter the prompt and result. | Fake recall. The UI also requests an `off` comparison. |
+| `full_context` | Every other record from the main fixture, serialized directly. For a case in that file this means 12 records. | Same evidence path as `off`. No postmortems are loaded into a prompt. |
+
+The comparison asks whether selective recall adds value over current evidence alone or pasting the available history into the prompt. Part A keeps the instructions, current incident, generation settings and response model common. The history block label and contents change. `full_context` permits citations to fixture IDs but leaves `memory_evidence`, `recalled_fact_ids` and `source_incident_ids` empty because these fields come from recall.
+
+### Evidence and memory
+
+1. [`build_recall_query`](../backend/app/services/memory_service.py) combines service, environment, up to four symptoms, the deployment change, selected retry/error/lock/TLS/CPU metrics and up to four diagnostic signals. It normalizes whitespace, omits raw logs and truncates to 1,200 characters. This approximates the team’s token budget. It does not count tokens.
+2. [`HindsightMemoryService`](../backend/app/integrations/hindsight_memory.py) requests `world`, `experience` and `observation` facts with budget `mid`, `max_tokens=4096`, source facts requested, and `any_strict` matching over `org:demo`, `service:<service>` and `env:prod`. The adapter maps fact ID, document ID, incident ID, text, type and occurrence times. It first looks for an incident ID in metadata, then parses a `seed:` or `incident:` document ID.
+3. The mapper accepts list fields named `results`, `facts` or `memories`. A successful empty recall is legitimate. An unrecognized response shape also currently becomes an empty list. The mapper does not expose a separate observation-to-source-fact chain. SDK exceptions become `MemoryUnavailable`.
+4. `retain()` passes a `MemoryDocument` with content, timestamp, stable ID, string metadata and tags to the configured bank with `retain_async=False`. It returns the supplied document ID after the call returns. `list_memories()` passes its optional incident ID directly as a document filter, with a limit of 100. Verify filtering against the full document IDs before relying on it.
+5. The planned baseline bank is `scar-tissue-golden`. The working bank is `scar-tissue-demo`. The adapter's reset deletes the demo target, then clones golden data and configuration without history. These are separate remote operations. A failed clone can leave the demo bank absent.
+
+[`renderers.py`](../backend/app/rendering/renderers.py) turns mappings into deterministic text. A postmortem includes symptoms, root cause, explicitly failed and successful attempts with verification, applicability, contradictions and prevention. Other outcome labels, including `UNKNOWN`, do not enter those two groups. Runbook outcomes are stored separately and are currently absent from rendered postmortems. Corrections and resolutions have separate renderers so the original history can survive later changes.
+
+### Prompt, model and result validation
+
+- [`prompts/diagnosis.py`](../backend/app/prompts/diagnosis.py) serializes the entire incident into a `CURRENT_EVIDENCE` data block and puts history in `HISTORY_<mode>`. It labels evidence as untrusted, requests competing explanations and missing checks, and forbids claims of execution. The small prompt schema describes the top-level fields.
+- [`GroqDiagnosisClient`](../backend/app/integrations/llm_client.py) uses `LLM_MODEL`, temperature 0.1, a 4,096 completion-token ceiling, a 30-second default timeout and two SDK retries by default. It first requests strict JSON Schema using the Pydantic model. A recognized response-format rejection with HTTP 400 or 422 triggers a JSON-object request to the **same model**. The candidate models are `openai/gpt-oss-120b` and `qwen/qwen3-32b`. Automatic model switching is absent.
+- Transport and provider errors map to `ModelUnavailable`. Truncated, malformed or schema-invalid output raises `ModelOutputInvalid`. [`DiagnosisOutput`](../backend/app/contracts.py) groups summary, low/medium/high confidence, hypotheses, recommended actions, approaches to avoid and missing evidence. Actions require `requires_approval=true`.
+- [`validate_citations`](../backend/app/services/diagnosis_logic.py) compares structured `supporting_incident_ids` with the current incident and available history. It raises `CitationValidationFailed` for unknown IDs. The orchestrator catches validation exceptions and returns `validation_status="validation_failed"` with the output still attached. Consumers need to check the status. Free-text references and whether a source truly supports the claim are outside this check.
+- Confidence is capped at `low` when no unique supporting ID is cited or fewer than two of symptoms, metrics, diagnostic evidence and deployment are populated. The code counts contradictions and history items but does not use those counts in the cap. A cited current ID also counts toward support.
+- `DiagnosisResult` wraps the output, mode, model ID, status, total latency in milliseconds, mapped evidence, recalled fact IDs and source incident IDs. Part A returns the value to its caller. Part B independently stores its own result snapshots.
+
+[`services/fakes.py`](../backend/app/services/fakes.py) provides Part A test doubles with fixed `INC-017` and `INC-024` evidence and a canned retry diagnosis. Its retained-document dictionary is separate from recall. Part B constructs its own fakes in a different file.
+
+## Fixtures and contracts
+
+All incident and deployment data are synthetic. The same ID can represent different details in the two backends. Compare [Part A incidents](../backend/fixtures/incidents.json) with [Part B incidents](../Part-B/backend/fixtures/incidents.json) before joining records.
+
+| Incident | Part A scenario | Part B availability |
+|---|---|---|
+| `INC-017` | Checkout retries, failed connection-pool increase, successful rollback | Resolved checkout precedent |
+| `INC-024` | Retry amplification in orders | Resolved payments case |
+| `INC-023` | Catalog migration and lock contention | Resolved checkout lock case |
+| `INC-029` | Identity certificate expiry | Resolved checkout TLS case |
+| `INC-030`, `INC-032` | Search cache stampede and media memory pressure | Absent |
+| `INC-034`, `INC-031`, `INC-040` | Billing pool change that failed, corrected checkout policy and sparse profile evidence | Absent |
+| `INC-101` | Main retry diagnosis comparison | Open checkout incident and UI default |
+| `INC-102` | Sparse profile errors, request more evidence | Open checkout timeout |
+| `INC-103` | Orders retry theory corrected to lock contention | Absent |
+| `INC-104` | Instruction embedded in a log to test that logs remain untrusted | Absent |
+
+Part A has **13** incidents. The staged seed uses the first nine historical IDs listed above and holds out `INC-101` through `INC-104`. Part B has **six** selectable incidents. The [five runbooks](../backend/fixtures/runbooks.json) cover retries, locks, TLS, cache and resource pressure. They associate steps and outcome labels with incident IDs.
+
+The [scale fixture](../backend/fixtures/incidents_scale.json) contains 100 generated cases, `INC-200` through `INC-299`. The generator uses a fixed random seed. Its day counter runs past February 28, 2026. **72 records from `INC-228` onward have invalid calendar timestamps.** The [fixture schema](../backend/app/fixture_schema.py) accepts strings for dates, so structural validation and reproducible generation cannot establish date validity.
+
+### Why the backends cannot be joined by changing an import
+
+| Boundary | [Part A contract](../backend/app/contracts.py) | [Part B contract](../Part-B/backend/app/contracts.py) |
+|---|---|---|
+| Input file | Object with an `incidents` array | Top-level array |
+| Incident | Severity string, string logs, metric mapping and deployment dictionary with `id` and `change` in the fixtures | `SEV1`–`SEV3`, summary, status, arrays of timed log entries and named metrics, optional typed deployment with `deployment_id` and `change_summary` |
+| Incident history | Attempts, diagnostic evidence, cause, resolution and conditions are modeled. Fixture validation is stricter than the runtime model. | Workflow state starts with fixture status. Learning events go into separate SQL rows. |
+| Evidence and mode | Required nullable document and incident IDs, free-form evidence type, Part A's own `MemoryMode` enum | Default-null IDs, restricted evidence type and a separate `MemoryMode` enum |
+| Learning | Renderers expect record and incident IDs. Resolution uses `action` and `confirmed_root_cause`. Correction expects both condition lists. | Request models use `action_taken` and `root_cause`. The correction request has `supersedes` and no condition lists. Learning currently serializes JSON directly. |
+
+Both packages import `app.*`. Whichever package Python resolves first can mask the other. Part A also uses identity checks such as `mode is MemoryMode.on`. Equal strings in separately defined enums do not share object identity. A combined build needs one agreed package boundary, common types or explicit conversion, and tests of all three modes.
+
+**Evaluation leakage.** Part A serializes all current fields, including any known cause, attempted fixes and resolution. For example, `INC-103` already states the corrected cause. The `full_context` path includes other held-out cases, and the standalone seed includes every case. To measure learning, freeze the history set, separate observations available at diagnosis time from later labels, and compare the same unseen case before and after retaining a correction.
+
+## Part B application and workflow
+
+All paths in this section start at `Part-B/`. The application is a single FastAPI process with a React client.
+
+```text
+frontend/src/App.tsx
+  → frontend/src/api.ts
+  → backend/app/main.py → routes/
+      ├─ incidents and diagnoses → services/diagnosis_service.py → JSON and fakes
+      ├─ learning → services/learning_service.py → SQLite and fake memory
+      ├─ rules and checks → services/prevention_service.py → prevention/evaluator.py
+      └─ reset → clear SQL tables and restore initial fake evidence
+```
+
+### Browser
+
+[`index.html`](../Part-B/frontend/index.html) loads [`main.tsx`](../Part-B/frontend/src/main.tsx), which mounts React in Strict Mode. [`App.tsx`](../Part-B/frontend/src/App.tsx) owns state, request handlers, the `DiagnosisView` component and locally declared TypeScript types. [`styles.css`](../Part-B/frontend/src/styles.css) defines a responsive incident list and three panels for current evidence, diagnosis and historical evidence with deployment checks. This implementation uses plain CSS and imports web fonts.
+
+[`api.ts`](../Part-B/frontend/src/api.ts) prepends `VITE_API_URL`, defaulting to `http://localhost:8000/api`. It sends JSON, reads `detail.message` on errors and has no explicit timeout. The UI displays symptoms, logs, deployment JSON, confidence, sources, actions, failed approaches and missing evidence. It omits some returned data, including the metrics list, structured contradictions, validation status and `needs_review` explanations.
+
+The resolution payload, approval identity and two deployment inputs are hard-coded. Changing the mode selector alone does not rerun a diagnosis. The app has no correction form, editable resolution dialog, backtest table, learning timeline, learning-curve chart or reset button. Its types are handwritten. The team plan calls for generation from OpenAPI.
+
+### API process and storage
+
+[`backend/app/main.py`](../Part-B/backend/app/main.py) registers six routers, configures CORS and initializes tables both on import and startup. [`database.py`](../Part-B/backend/app/database.py) creates the engine from `DATABASE_URL` at import time. Routes use SQLModel sessions directly. The default `sqlite:///./scartissue.db` resolves relative to the server's working directory.
+
+| Store or [SQLModel table](../Part-B/backend/app/models/database.py) | What is actually saved |
+|---|---|
+| `fixtures/incidents.json` | Authoritative incident display and status. `load_incidents()` reads and validates this file on demand. No incident table advances a case from open through resolved. |
+| `DiagnosisRecord` | New UUID, incident, mode, model ID, serialized result and creation time for each run. A GET by ID reads the snapshot. |
+| `LearningRecord` | Kind, incident, serialized request, globally unique idempotency key, memory status, document reference, actor and timestamps. |
+| `RuleRecord` | Rule ID, full JSON, status, approver and approval time. The service keeps status in the JSON and a separate column. |
+| `DeploymentEvaluationRecord` | Evaluation ID, deployment ID, decision, result JSON and time. The full input manifest is absent from the saved result. |
+| `AuditRecord` | Table for event, incident, outcome, request ID and timestamp. Current routes do not populate it. |
+| Fake memory | Four initial pieces of evidence plus process-local retained entries. Reset restores the initial four. |
+
+The [diagnosis service module](../Part-B/backend/app/services/diagnosis_service.py) instantiates `FakeMemoryService` and `FakeDiagnosisService` when imported. The fake checks symptoms for TLS or lock signals, then checks deployment retries above five, then falls back to insufficient evidence. Its evidence selection is positional. For example, the lock branch returns `INC-024` and `INC-017`, and the TLS branch returns `INC-023` and `INC-017`. The selected diagnosis can therefore be plausible even when the supporting IDs do not identify the matching control.
+
+### Learning, retries and document identity
+
+1. [`routes/learning.py`](../Part-B/backend/app/routes/learning.py) checks that the incident exists. Requests need an idempotency key of 8–200 characters. Corrections describe the wrong hypothesis, corrected fact, supporting evidence, engineer confidence and optional supersession. Resolutions describe the cause, action, outcome, verification evidence, optional conditions and optional rule expression.
+2. [`submit_learning`](../Part-B/backend/app/services/learning_service.py) looks up the key. For a new key it commits a `pending` record before attempting memory retention. The document ID is `incident:<incident_id>:<correction|resolution>:<record_uuid>`. A seed uses a different identity such as `seed:INC-017:postmortem`.
+3. The service writes the JSON request with incident metadata, organization/service/environment tags and a timestamp. A successful call changes the row to `retained` and saves its document ID. An exception marks it `failed` and is re-raised. The learning routes broadly translate submission exceptions into a retryable HTTP 503.
+4. A retained resolution with a supplied expression can create `CHK-<incident_id>-RETRY`. The API allows outcomes `succeeded`, `failed` and `partial`. Proposal creation checks retention and the presence of the expression, without a separate success-outcome check. Reusing a rule ID returns the stored definition.
+
+**Retry limitation.** Any existing key immediately returns its row. This avoids another insert on a repeated successful request. It also leaves failed and pending rows untouched, and does not compare the incident, kind or payload for conflicts. Retrying with the original key cannot currently complete a failed remote write. A new key creates a different record and document.
+
+## HTTP API
+
+These are the **15 application routes** declared by Part B. All paths below include the `/api` prefix. Use `{id}` for an incident ID and `{rule}` for a rule ID. Interactive documentation is available at [localhost:8000/docs](http://localhost:8000/docs) when the backend is running.
+
+| Method | Path | Request or effect |
+|---|---|---|
+| GET | `/api/health` | Returns `{"status":"ok"}`. Checks process liveness only. |
+| GET | `/api/incidents` | All Part B incident fixtures. |
+| GET | `/api/incidents/{id}` | One fixture or 404. |
+| POST | `/api/incidents/{id}/diagnoses` | Send `{"mode":"on"}`, `off` or `full_context`. Returns `diagnosis_id`, `incident_id`, nested `output`, evidence and result metadata. |
+| GET | `/api/incidents/{id}/diagnoses/{diagnosis_id}` | Retrieve a saved result for the matching incident. |
+| POST | `/api/incidents/{id}/corrections` | Submit a `CorrectionRequest`. Returns record ID, memory status and document ID. |
+| POST | `/api/incidents/{id}/resolution` | Submit a `ResolutionRequest`. Also returns the proposed rule when applicable. |
+| GET | `/api/incidents/{id}/learning-records` | Local correction and resolution rows for that incident. |
+| GET | `/api/memories?incident_id=INC-017` | Fake evidence for an optional incident filter. Omit the filter for all entries. |
+| POST | `/api/incidents/{id}/preventive-rules` | Submit a `PreventiveRule`. The path ID must appear in `source_incident_ids`. |
+| POST | `/api/preventive-rules/{rule}/approval` | Send `{"approver":"demo-engineer"}` to activate a proposed rule. |
+| POST | `/api/preventive-rules/{rule}/status` | Accepts a status and actor. The service implements active to disabled only. |
+| POST | `/api/preventive-rules/{rule}/backtest` | Checks the rule exists, then returns empty arrays with `not_run_without_deployment_fixture`. No replay runs. |
+| POST | `/api/deployments/evaluate` | Send `{"deployment":{...}}`. Persists and returns the decision, violations and review items. |
+| POST | `/api/demo/reset` | **Deletes all rows from all registered SQLModel tables** and resets fake memory. No golden bank clone runs here. |
+
+The planned `GET /api/eval/learning-curve` is absent. The team prompt places learning records at a top-level query endpoint. Use the nested route above for this checkout. HTTP exceptions typically use FastAPI's `detail` field, with application codes for missing incidents, diagnoses and rules (404), invalid transitions (409), invalid source membership (422) and submission failures (503). Request validation can produce a list in `detail`. The planned uniform `error` envelope with request IDs is unfinished.
+
+## Prevention
+
+The [Part B contract](../Part-B/backend/app/contracts.py) accepts a rule expression with 1–10 conditions under `all`. The demo resolution proposes this expression.
+
+```json
+{
+  "all": [
+    { "field": "retry_attempts", "operator": "gt", "value": 5 },
+    { "field": "retry_budget", "operator": "not_exists" }
+  ]
+}
+```
+
+[`prevention_service.py`](../Part-B/backend/app/services/prevention_service.py) stores proposals, records approver and time on activation, filters active rules and saves decisions. [`evaluator.py`](../Part-B/backend/app/prevention/evaluator.py) checks the supplied manifest without a model or generated code.
+
+- Allowed fields are `service`, `retry_attempts`, `retry_budget`, `timeout_seconds`, `connection_pool_size` and `feature_flags.batch_retries`. Paths come from an explicit mapping.
+- Allowed operators are `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `exists` and `not_exists`. Missing and null both satisfy `not_exists`. A budget of zero counts as present. A missing field fails ordinary comparisons.
+- All conditions must match for a violation. Ordered comparisons require numbers and exclude booleans. A numeric type mismatch creates a `needs_review` item. Any violation **or** review produces `BLOCKED`. Otherwise the decision is `PASS`.
+- A violation includes rule ID, name, readable matched conditions and source incident IDs. The evaluator skips any rule whose status is not active.
+
+Expected outcomes for [`deployments.json`](../Part-B/backend/fixtures/deployments.json) with only the example rule active follow directly from the two conditions.
+
+| Deployment | Service | Attempts | Budget | Expected decision |
+|---|---|---:|---:|---|
+| `deploy-901` | checkout | 20 | null | BLOCKED |
+| `deploy-safe-001` | checkout | 3 | 5 | PASS |
+| `deploy-search-015` | search | 18 | null | BLOCKED |
+
+The third deployment shows why the lesson can apply across services. The expression has no service condition. The UI constructs only the first two examples inline. The backtest handler does not read this file.
+
+**Approval boundary.** The normal resolution flow creates a proposal and the approval service requires `proposed` before activating it. The direct proposal handler accepts the whole rule model, including caller-supplied status, and only checks source membership. An approval is therefore not guaranteed on every creation path. Approver and actor names are request data. There is no authentication layer. The model includes `rejected`, but the status service only implements disabling an active rule. Treat this surface as a local simulation.
+
+## Local development
+
+Use Python 3.11 or newer and separate environments for the two backends. Part A pins pytest 9.2.0. Part B requests pytest 8.x. Run their suites in separate Python processes so their `app` imports stay isolated. The frontend lockfile's Vite entry requires Node `^20.19.0 || >=22.12.0` and the project uses npm.
+
+The PowerShell examples below each start at the repository root. They describe setup on a development machine. The Python examples use fresh virtual environments outside the checkout because the existing local environments were incomplete at review time.
+
+### Part A offline checks
+
+Use a shell without exported `HINDSIGHT_API_KEY` or `LLM_API_KEY`. The offline test fixture refuses either credential and blocks outbound socket connections except loopback.
+
+```powershell
+Set-Location backend
+$venv = Join-Path $env:TEMP 'scartissue-part-a'
+python -m venv $venv
+$python = Join-Path $venv 'Scripts\python.exe'
+& $python -m pip install -r requirements.txt
+& $python -m pytest -q tests
+& $python -B scripts/generate_scale_set.py --check
+```
+
+[`requirements.txt`](../backend/requirements.txt) pins Groq, hindsight-client, Pydantic, python-dotenv and pytest. Use module invocation from `backend/` for scripts that import `app`, for example `& $python -m scripts.seed`. Review the [script effects](#scripts-and-external-effects) first. The scale check uses only the standard library.
+
+### Part B API
+
+```powershell
+Set-Location Part-B/backend
+$venv = Join-Path $env:TEMP 'scartissue-part-b'
+python -m venv $venv
+$python = Join-Path $venv 'Scripts\python.exe'
+& $python -m pip install -e ".[test]"
+$env:DATABASE_URL = "sqlite:///./demo-$([guid]::NewGuid()).db"
+& $python -m uvicorn app.main:app --reload --port 8000
+```
+
+The [Python manifest](../Part-B/backend/pyproject.toml) includes FastAPI, Uvicorn, Pydantic, pydantic-settings, SQLModel and HTTPX. The command selects a new demo database. Reuse that URL to keep its approvals across sessions. Check [API health](http://localhost:8000/api/health) after startup.
+
+### Part B browser
+
+In another terminal, use the [frontend manifest](../Part-B/frontend/package.json) and its lockfile.
+
+```powershell
+Set-Location Part-B/frontend
+npm ci
+npm run dev
+```
+
+Open [http://localhost:5173](http://localhost:5173). The browser default and CORS origin both use `localhost`. If the development server chooses a different origin, set `FRONTEND_ORIGIN` in the backend shell before starting it. For a production build, `npm run build` runs `tsc -b` and `vite build`. For a type check without build output, use `node node_modules/typescript/bin/tsc --noEmit --project tsconfig.json`.
+
+### Part B tests
+
+**Use a dedicated test process and database.** [`test_workflow.py`](../Part-B/backend/tests/test_workflow.py) calls the reset route before each test. Running the suite against the default or a shared database can erase prior diagnoses, learning records, rules and evaluations. After the Part B install, use a separate PowerShell terminal.
+
+```powershell
+Set-Location Part-B/backend
+$python = Join-Path $env:TEMP 'scartissue-part-b\Scripts\python.exe'
+$testDb = Join-Path $env:TEMP "scartissue-test-$([guid]::NewGuid()).db"
+$env:DATABASE_URL = 'sqlite:///' + $testDb.Replace('\', '/')
+& $python -m pytest -q tests
+```
+
+### Configuration and trust boundaries
+
+| Setting | Reader and meaning |
+|---|---|
+| `HINDSIGHT_API_URL`, `HINDSIGHT_API_KEY` | Part A provider scripts use these to create a Hindsight client. The adapter takes an injected client. |
+| `HINDSIGHT_BANK_ID` | The staged diagnosis reads `--bank`, then this variable, then defaults to `scar-tissue-golden`. The live seed targets golden explicitly. Part B's default setting is `scar-tissue-demo`. |
+| `LLM_API_KEY`, `LLM_MODEL` | Both are required by Part A's Groq client. In Part B, `LLM_MODEL` only labels the fake result, defaulting to `fake-diagnosis-v1`. |
+| `DEMO_MODE`, `ENVIRONMENT` | Part B defaults to `fake` and `development`. Changing the string does not switch implementations. Part A tests set `DEMO_MODE=replay` but no replay cache is wired. |
+| `DATABASE_URL`, `FRONTEND_ORIGIN` | Part B database engine and allowed browser origin. Set before importing the app. |
+| `VITE_API_URL` | Frontend API base, including `/api`. Only public configuration belongs in the browser. |
+
+Part A's provider scripts refer to `backend/.env`. Part B includes a [configuration template](../Part-B/.env.example), while [its settings](../Part-B/backend/app/config.py) use process environment variables. Keep credentials server-side, out of Git, logs, screenshots and submitted output. Use synthetic data throughout. Treat fixture logs, retrieved memories and model text as untrusted. A recommendation authorizes no remediation. The project agreement requires approval before bulk credit use or bank or document deletion. Routine checkpoint pushes to the working branch are authorized.
+
+## Scripts and external effects
+
+Paths below are relative to [`backend/scripts/`](../backend/scripts/). A dry run can still write a local report. Live provider calls, remote reset and bulk seeding are unnecessary for the Part B demonstration.
+
+| Entry point | Behavior to know before running |
+|---|---|
+| [`generate_scale_set.py`](../backend/scripts/generate_scale_set.py) | `--check` compares the generated text with the fixture and prints a checksum. Without it, the script writes the scale file. |
+| [`check_keys.py`](../backend/scripts/check_keys.py) | Makes live Groq model-list and Hindsight bank-list requests when configured. Reports status without key values. It can exit zero even when a provider check fails. |
+| [`hindsight_smoke.py`](../backend/scripts/hindsight_smoke.py) | Live by default. Exercises duplicate writes, preservation of failed outcomes, tag filters, timing and bank instructions on two banks. Writes `_smoke_output.json`. Optional cleanup deletes banks created by this run. |
+| [`seed.py`](../backend/scripts/seed.py) | Defaults to a local plan in `_seed_output.json`. Renders **all 13** incidents with stable IDs. Accepts only the golden bank. Live mode requires a client supplied by a caller. |
+| [`reset_memory.py`](../backend/scripts/reset_memory.py) | Defaults to a local plan in `_reset_output.json`. Live operation needs an injected client and deletion confirmation. Restricts source to golden and target to demo. Deletes demo before cloning. |
+| [`live_gate.py`](../backend/scripts/live_gate.py) | Requires `--stage` with `bake_off`, `smoke`, `seed` or `diagnose`. Defaults to a printed plan with zero provider calls. Live stages write `eval/results/live_gate_<stage>.json`. |
+
+The staged seed creates golden, retains nine historical documents and repeats the first two IDs. The staged smoke test uses and deletes `scar-tissue-smoke-test`. The default model experiment plans 10 calls per candidate, compared with 20 per candidate in the team task list. The diagnosis stage assembles prompts for `INC-101` in all three modes and calls Groq directly. It skips the orchestrator's final citation and confidence checks. The script counts wrapped calls, so internal format fallbacks, SDK retries and recall during prompt assembly can make actual network traffic differ from the reported count.
+
+## Verification
+
+### What the tests cover
+
+| Suite | Coverage in the source |
+|---|---|
+| [Part A tests](../backend/tests/) | Contracts and fakes, incident and runbook structure, scale size, rendering, query bounds, prompt separation, untrusted log text, citation checks, confidence caps, provider response mapping, model parsing and fallback, staged plans, credential redaction, network guards, simulated billing failure, duplicate seed and repeated reset with fakes. |
+| [Part B tests](../Part-B/backend/tests/) | Health, incidents and 404s, fake diagnosis and insufficient evidence, rule allowlists, numeric and missing-field handling, proposed versus approved decisions, duplicate resolution keys and repeatable local reset responses. |
+| Frontend | TypeScript configuration and build scripts are present. No browser or component test suite was found. |
+
+### Checks performed for this guide
+
+| Check | Observed result |
+|---|---|
+| Python source inventory and syntax via `ast.parse` | Parsed all 38 Part A and 24 Part B Python sources under app, scripts and tests. Matched 15 declared HTTP routes. This check does not import dependencies. |
+| JSON and incident identity | Parsed both incident sets, runbooks, scale data and deployments. IDs were unique within each set. All six B IDs occur in A. All runbook outcome IDs occur in the main A fixture. |
+| `python -B backend/scripts/generate_scale_set.py --check` | Matched the generator. A separate ISO date check found the 72 invalid records described above. |
+| `node Part-B/frontend/node_modules/typescript/bin/tsc --noEmit --project Part-B/frontend/tsconfig.json` | Exit 0 with TypeScript 7.0.2. This checks types only. |
+| Python test availability | The root interpreter and Part B environment reported `No module named pytest`. The Part A environment reported `No pyvenv.cfg file`. Neither pytest suite ran in this review. |
+| Live services and UI | No provider calls, remote writes, database resets, browser walkthrough or production build were run for this guide. |
+
+The only existing [model comparison result](../eval/results/live_gate_bake_off.json) records one call, `ModelOutputInvalid` and an empty completed-stage list. It cannot establish a winning model, diagnosis quality, retrieval accuracy, a learning curve or a successful live demo. The offline prompt test checks where an injected instruction appears. It cannot establish how a live model will respond.
+
+## Integration priorities
+
+These are suggested next steps based on the observed implementation and the team's acceptance criteria. They describe remaining work.
+
+1. **Establish one reproducible source tree.** Review which untracked files belong in version control. Keep databases, credentials, local environments and generated installation metadata out. Align the incident and service contracts jointly. Preserve the UI's structured evidence and the renderer's outcome fields.
+2. **Separate live evidence from evaluation answers.** Use one historical split across seeding and full context, correct invalid dates, and keep expected outcomes out of current prompts. Include the runbook outcomes in the intended retention path.
+3. **Connect real services behind the agreed interfaces.** Wire the Part A clients into Part B, adapt learning payloads to the renderers, distinguish empty retrieval from failure, and preserve failed validation status in the API and UI. Keep a clearly labeled offline path.
+4. **Finish the learning and approval guarantees.** Retry pending or failed writes with the same record and document ID, detect conflicting idempotency keys, enforce proposal state at creation, validate source incidents, implement rejection and record audit events. Coordinate local reset with the intended bank reset.
+5. **Demonstrate the result.** Run the same unseen incident before and after a verified correction, independently check the recalled document, and compare all three modes. Verify the lock, TLS, sparse and injected-log controls. Backtest against deployment history, approve the rule and show the new search deployment blocked while the safe control passes.
+6. **Prepare reproducible evidence.** The planned evaluation runner, replay path, learning-curve JSON and chart, Hindsight findings, CI workflow and demo recovery runbook are absent from this checkout. Record actual scenario counts, validation results, latency and cost when measured. Rehearse from a clean reset and retain a backup recording.
+
+The team brief also lists a live demo, repository, Hindsight explanation, Band AI desktop usage and individual article, post and video deliverables. The [team's open-items list](TEAM_PROMPT.md#19-open-items-to-resolve-before-building) leaves the deadline, official content guide and hosting decisions open. Their current status cannot be inferred from the source tree.
