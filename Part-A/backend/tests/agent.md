@@ -12,8 +12,8 @@ Run `python -m pytest -q tests` from `Part-A/backend/` with the dependencies in 
 
 ## Current checkpoint
 
-Phase 1.2 moved this folder to `Part-A/backend/tests/`. The Part A code and test inputs are unchanged.
+Phase 1.5 Part A passed all 48 offline tests. The scale fixture matches its generator. Use a unique temporary directory if the operating system restricts the shared pytest directory.
 
-The suite includes simulated billing and network failures. The reviewed local environment lacked `pyvenv.cfg`, so no suite result is claimed here.
+The suite includes simulated billing and network failures. A fresh virtual environment lives under `Part-A/backend/.venv/`.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

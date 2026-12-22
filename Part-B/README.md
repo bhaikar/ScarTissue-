@@ -24,10 +24,16 @@ Open `http://localhost:5173`.
 
 ## Tests
 
-```bash
-cd backend
-pytest -q
+Run the backend tests with an isolated database. The workflow suite resets every table in the configured database. From `Part-B/` in a new PowerShell window after installing the dependencies, run the following commands.
+
+```powershell
+Set-Location backend
+$testDb = Join-Path $env:TEMP "scartissue-test-$([guid]::NewGuid()).db"
+$env:DATABASE_URL = 'sqlite:///' + $testDb.Replace('\', '/')
+.\.venv\Scripts\python.exe -m pytest -q tests
 ```
+
+See the [project guide](../docs/PROJECT_GUIDE.md#part-b-tests) for full environment setup. For a clean frontend build, use `npm ci` and `npm run build` in `Part-B/frontend/`.
 
 Initial Part B build uses fake memory and diagnosis services. Part A replaces these seams with Hindsight and the selected LLM service.
 

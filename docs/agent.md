@@ -6,6 +6,6 @@
 
 ## Checkpoint
 
-Phase 1.4 verified a separate `.venv` in each backend with Python 3.12.10. Each interpreter imports its own `app`. Both dependency checks passed.
+Phase 1.5 Local verification passed for 48 Part A tests, 15 Part B tests with isolated SQLite and the frontend production build. Provider integration and browser behavior remain unverified.
 
 Check headings, relative links, commands and route descriptions against the implementation. Update affected guides in the same commit, then push and verify the checkpoint.

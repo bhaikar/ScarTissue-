@@ -6,6 +6,6 @@ The [backend](backend/agent.md) owns memory, prompts, rendering, diagnosis and t
 
 ## Current checkpoint
 
-Phase 1.4 verified a separate `.venv` in each backend with Python 3.12.10. Each interpreter imports its own `app`. Both dependency checks passed.
+Phase 1.5 Part A passed all 48 offline tests. The scale fixture matches its generator. Use a unique temporary directory if the operating system restricts the shared pytest directory.
 
 Verify the affected tests, update this guide and related guides, commit and push each checkpoint using the [main procedure](../agent.md#every-checkpoint).

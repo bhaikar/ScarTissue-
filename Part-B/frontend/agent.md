@@ -12,7 +12,7 @@ Run `npm ci` for a clean installation in `Part-B/frontend/`. Use `node node_modu
 
 ## Current checkpoint
 
-Phase 1.3 excludes local environments, databases, packaging metadata, caches and build output. The only npm project is `Part-B/frontend/`.
+Phase 1.5 A clean npm install and `npm run build` succeeded with Node 26.13.0 and Vite 8.3.8. Browser behavior remains unverified.
 
 The UI uses plain CSS, inline TypeScript types and the Part B fake diagnosis service. Type checking covers the client code. It does not verify the browser-to-API workflow.
 

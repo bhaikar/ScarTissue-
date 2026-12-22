@@ -282,7 +282,8 @@ python -m venv $venv
 $python = Join-Path $venv 'Scripts\python.exe'
 & $python -m pip install -r requirements.txt
 & $python -m pip check
-& $python -m pytest -q tests
+$testTemp = Join-Path $env:TEMP "scartissue-check-$([guid]::NewGuid())"
+& $python -m pytest -q tests --basetemp $testTemp
 & $python -B scripts/generate_scale_set.py --check
 ```
 
@@ -365,7 +366,7 @@ The staged seed creates golden, retains nine historical documents and repeats th
 | [Part B tests](../Part-B/backend/tests/) | Health, incidents and 404s, fake diagnosis and insufficient evidence, rule allowlists, numeric and missing-field handling, proposed versus approved decisions, duplicate resolution keys and repeatable local reset responses. |
 | Frontend | TypeScript configuration and build scripts are present. No browser or component test suite was found. |
 
-### Checks performed for this guide
+### Local verification through Phase 1.5
 
 | Check | Observed result |
 |---|---|
@@ -374,7 +375,10 @@ The staged seed creates golden, retains nine historical documents and repeats th
 | `python -B Part-A/backend/scripts/generate_scale_set.py --check` | Matched the generator. A separate ISO date check found the 72 invalid records described above. |
 | `node Part-B/frontend/node_modules/typescript/bin/tsc --noEmit --project Part-B/frontend/tsconfig.json` | Exit 0 with TypeScript 7.0.2. This checks types only. |
 | Python environment isolation | Part A and Part B each use a separate Python 3.12.10 environment. Both passed `python -m pip check` and imported `app` from their own backend. The installed pytest versions were 9.2.0 and 8.4.2 respectively. |
-| Live services and UI | No provider calls, remote writes, database resets, browser walkthrough or production build were run for this guide. |
+| Part A offline tests | `python -m pytest -q tests` with a unique `--basetemp` directory passed all 48 tests in 5.97 seconds. An initial run had five temp-directory permission errors. |
+| Part B backend tests | `python -m pytest -q tests` passed all 15 tests in 4.43 seconds against a new SQLite file. Three deprecation warnings concerned the Starlette test client and FastAPI startup hooks. |
+| Production frontend | `npm ci` followed by `npm run build` succeeded with Node 26.13.0 and Vite 8.3.8. The build emitted HTML, CSS and JavaScript under the ignored `dist/` directory. |
+| Live services and UI | No live provider calls or browser walkthrough were run. Test resets targeted a disposable SQLite database. |
 
 The only existing [model comparison result](../Part-A/eval/results/live_gate_bake_off.json) records one call, `ModelOutputInvalid` and an empty completed-stage list. It cannot establish a winning model, diagnosis quality, retrieval accuracy, a learning curve or a successful live demo. The offline prompt test checks where an injected instruction appears. It cannot establish how a live model will respond.
 
