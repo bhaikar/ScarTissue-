@@ -6,6 +6,6 @@
 
 ## Checkpoint
 
-Phase 2.4. Hindsight checks now distinguish empty recall, unconfirmed writes and duplicate documents. See docs/hindsight-findings.md for the extent of verification.
+Phase 2.5. The shared strict JSON schema passed a live INC-101 probe. Invalid or incomplete answers remain explicit errors. The original report lacks enough detail to attribute that old failure.
 
 Check headings, relative links, commands and route descriptions against the implementation. Update affected guides in the same commit, then push and verify the checkpoint.

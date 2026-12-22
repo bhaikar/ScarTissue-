@@ -12,7 +12,7 @@ From `Part-A/backend/` in its own environment, install `requirements.txt` and ru
 
 ## Current checkpoint
 
-Phase 2.4. Hindsight checks now distinguish empty recall, unconfirmed writes and duplicate documents. See docs/hindsight-findings.md for the extent of verification.
+Phase 2.5. The shared strict JSON schema passed a live INC-101 probe. Invalid or incomplete answers remain explicit errors. The original report lacks enough detail to attribute that old failure.
 
 The library has its own contracts, provider clients and offline fakes. The Part B API constructs independent implementations.
 

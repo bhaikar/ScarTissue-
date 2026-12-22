@@ -45,7 +45,7 @@ Part A paths below are relative to `Part-A/`. Shared documentation is at the rep
 
 ## Hindsight facts
 
-**Verified by inspecting the `hindsight-client` package** (signatures only; live behavior still untested):
+**Verified by inspecting the `hindsight-client` package**. See [the live smoke result](docs/hindsight-findings.md) for measured behavior.
 
 - `Hindsight(base_url, api_key, timeout=300.0, max_attempts=3)` — the SDK already retries; do not stack naive retry loops.
 - `retain(bank_id, content, timestamp, context, document_id, metadata, tags, update_mode, retain_async=False, observation_scopes, ...)`

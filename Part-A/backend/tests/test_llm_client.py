@@ -38,3 +38,34 @@ def test_real_groq_transport_and_auth_errors_map_without_details():
         mapped = map_groq_failure(error)
         assert isinstance(mapped, ModelUnavailable)
         assert "secret" not in str(mapped)
+
+
+def test_strict_schema_and_no_default_repairs():
+    from app.prompts import DIAGNOSIS_SCHEMA
+    for shape in [DIAGNOSIS_SCHEMA, *DIAGNOSIS_SCHEMA["$defs"].values()]:
+        assert shape["additionalProperties"] is False
+        assert set(shape["required"]) == set(shape["properties"])
+    payload = json.loads(valid())
+    for bad in [dict(payload, extra=True), dict(payload, hypotheses=[{"cause": "x"}]),
+                dict(payload, recommended_actions=[{"action": "x", "reason": "y"}])]:
+        with pytest.raises(ModelOutputInvalid, match="schema_invalid"):
+            parse_diagnosis_output(json.dumps(bad))
+
+
+def test_format_fallback_caches_capability_and_counts_requests(monkeypatch):
+    from unittest.mock import Mock
+    from app.integrations.llm_client import GroqDiagnosisClient
+    monkeypatch.setenv("LLM_API_KEY", "offline-placeholder")
+    sdk = Mock()
+    monkeypatch.setattr("app.integrations.llm_client.Groq", lambda **kwargs: sdk)
+    client = GroqDiagnosisClient(model="offline", max_retries=0)
+    rejected = RuntimeError("unsupported response_format")
+    rejected.status_code = 422
+    response = Mock(choices=[Mock(finish_reason="stop", message=Mock(content=valid()))])
+    sdk.chat.completions.create.side_effect = [rejected, response, response]
+    for _ in range(2):
+        assert client.diagnose("prompt").response_mode == "json_object"
+    assert client.requests == 3
+    assert [c.kwargs["response_format"]["type"] for c in sdk.chat.completions.create.call_args_list] == [
+        "json_schema", "json_object", "json_object",
+    ]

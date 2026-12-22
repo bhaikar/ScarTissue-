@@ -12,7 +12,7 @@ From `Part-A/backend/`, run `python -m pytest -q tests/test_prompt.py tests/test
 
 ## Current checkpoint
 
-Phase 2.3. Prompt and retrieval use only observations available at diagnosis time. Recheck log cutoffs whenever fixture timelines change.
+Phase 2.5. The shared strict JSON schema passed a live INC-101 probe. Invalid or incomplete answers remain explicit errors. The original report lacks enough detail to attribute that old failure.
 
 The evidence projection keeps observation-time fields and reviewed log prefixes. Recheck the cutoff whenever fixture logs change. Prompt structure tests alone cannot verify live injection resistance.
 

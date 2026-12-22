@@ -12,7 +12,7 @@ From `Part-A/backend/`, run `python -m pytest -q tests/test_hindsight_mapping.py
 
 ## Current checkpoint
 
-Phase 2.4. Hindsight checks now distinguish empty recall, unconfirmed writes and duplicate documents. See docs/hindsight-findings.md for the extent of verification.
+Phase 2.5. The shared strict JSON schema passed a live INC-101 probe. Invalid or incomplete answers remain explicit errors. The original report lacks enough detail to attribute that old failure.
 
 Groq fallback changes the response format on the same model. The Hindsight mapper accepts several response shapes. Live source lineage and filtering need confirmation.
 
