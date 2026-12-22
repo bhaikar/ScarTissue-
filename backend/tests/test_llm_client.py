@@ -1,0 +1,40 @@
+import json
+import pytest
+from groq import APIConnectionError, AuthenticationError, RateLimitError
+from app.contracts import ModelOutputInvalid, ModelUnavailable
+from app.integrations.llm_client import map_groq_failure, parse_diagnosis_output, should_fallback_to_json_object
+
+def valid():
+    return json.dumps({"summary":"x","confidence":"low","hypotheses":[],"recommended_actions":[],"approaches_to_avoid":[],"missing_evidence":[]})
+
+def test_parse_valid_diagnosis():
+    assert parse_diagnosis_output(valid()).confidence == "low"
+
+def test_parse_invalid_maps_schema_error():
+    with pytest.raises(ModelOutputInvalid): parse_diagnosis_output('{"confidence":"bad"}')
+
+def test_truncation_is_distinct():
+    with pytest.raises(ModelOutputInvalid, match="output truncated"):
+        parse_diagnosis_output("{}", finish_reason="length")
+
+
+def test_json_schema_fallback_only_for_format_rejection():
+    schema_error = RuntimeError("response_format json_schema unsupported")
+    schema_error.status_code = 400
+    other_error = RuntimeError("connection failed")
+    other_error.status_code = 500
+    assert should_fallback_to_json_object(schema_error)
+    assert not should_fallback_to_json_object(other_error)
+
+
+def test_real_groq_transport_and_auth_errors_map_without_details():
+    import httpx
+    errors = [
+        APIConnectionError(request=httpx.Request("POST", "https://example.invalid")),
+        AuthenticationError("unauthorized", response=httpx.Response(401, request=httpx.Request("POST", "https://example.invalid")), body={"message": "secret"}),
+        RateLimitError("limited", response=httpx.Response(429, request=httpx.Request("POST", "https://example.invalid")), body={"message": "secret"}),
+    ]
+    for error in errors:
+        mapped = map_groq_failure(error)
+        assert isinstance(mapped, ModelUnavailable)
+        assert "secret" not in str(mapped)

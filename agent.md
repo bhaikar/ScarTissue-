@@ -37,4 +37,6 @@ Use synthetic incidents only. Keep keys in the server environment. Do not read o
 
 ## Current checkpoint
 
+Phase 1.1 preserved the Part A sources, test configuration and existing evaluation report. Next, reconcile the two repository layouts.
+
 Folder guides cover Part A, the Part B backend and the Part B frontend. The [project guide](docs/PROJECT_GUIDE.md) documents the local working tree, including implementation files that are still untracked on this branch. The two Python applications remain independent.

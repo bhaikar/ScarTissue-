@@ -12,6 +12,8 @@ Run `python -m pytest -q tests` from `backend/` with the dependencies in `requir
 
 ## Current checkpoint
 
+Phase 1.1 preserved 18 source or data files directly in this folder. The recovery checkpoint leaves implementation behavior unchanged.
+
 The suite includes simulated billing and network failures. The reviewed local environment lacked `pyvenv.cfg`, so no suite result is claimed here.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

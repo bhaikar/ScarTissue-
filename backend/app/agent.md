@@ -12,6 +12,8 @@ From `backend/`, run `python -m pytest -q tests/test_contracts.py tests/test_fix
 
 ## Current checkpoint
 
+Phase 1.1 preserved 3 source or data files directly in this folder. The recovery checkpoint leaves implementation behavior unchanged.
+
 Part A uses string logs and metric mappings. Part B uses structured lists. Both declare their own enums, which matters for identity checks.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

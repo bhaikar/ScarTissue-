@@ -12,6 +12,8 @@ From `backend/` in its own environment, install `requirements.txt` and run `pyth
 
 ## Current checkpoint
 
+Phase 1.1 preserved 1 source or data files directly in this folder. The recovery checkpoint leaves implementation behavior unchanged.
+
 The library has its own contracts, provider clients and offline fakes. The Part B API constructs independent implementations.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../agent.md#every-checkpoint).

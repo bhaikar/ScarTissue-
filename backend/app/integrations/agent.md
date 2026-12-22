@@ -12,6 +12,8 @@ From `backend/`, run `python -m pytest -q tests/test_hindsight_mapping.py tests/
 
 ## Current checkpoint
 
+Phase 1.1 preserved 2 source or data files directly in this folder. The recovery checkpoint leaves implementation behavior unchanged.
+
 Groq fallback changes the response format on the same model. The Hindsight mapper accepts several response shapes. Live source lineage and filtering need confirmation.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

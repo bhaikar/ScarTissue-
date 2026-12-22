@@ -1,6 +1,6 @@
 # ScarTissue project and codebase guide
 
-Before starting work, follow the [main guide](../agent.md) and the `agent.md` files along the affected path. Work on one part at a time. Update affected guides, commit and push every checkpoint, then confirm the remote commit. This guide describes the local working tree. Some source links require files that have not yet been committed on this branch.
+Before starting work, follow the [main guide](../agent.md) and the `agent.md` files along the affected path. Work on one part at a time. Update affected guides, commit and push every checkpoint, then confirm the remote commit. Phase 1.1 preserved the Part A backend, test configuration and incomplete evaluation report. Part B remains local until the layout checkpoint.
 
 ## Purpose
 

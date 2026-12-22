@@ -12,6 +12,8 @@ From the repository root, use `python -m json.tool eval/results/live_gate_bake_o
 
 ## Current checkpoint
 
+Phase 1.1 added the original failed run to Git without rerunning any live experiment.
+
 The current bake-off file records one call, `ModelOutputInvalid` and no completed stage. It provides no model winner or accuracy estimate.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

@@ -12,6 +12,8 @@ From `backend/`, use `python -B scripts/generate_scale_set.py --check` for a rea
 
 ## Current checkpoint
 
+Phase 1.1 preserved 6 source or data files directly in this folder. The recovery checkpoint leaves implementation behavior unchanged.
+
 The standalone seed includes all 13 cases. The staged seed reserves four cases and retains nine historical incidents before duplicate probes. Reconcile those inputs before evaluating learning.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

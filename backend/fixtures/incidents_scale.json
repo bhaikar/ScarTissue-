@@ -1,0 +1,4004 @@
+{
+  "incidents": [
+    {
+      "incident_id": "INC-200",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-01T10:00:00Z",
+      "resolved_at": "2026-02-01T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 3,
+        "error_rate": 10
+      },
+      "deployment": {
+        "id": "deploy-200",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-201",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-02T10:00:00Z",
+      "resolved_at": "2026-02-02T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 8
+      },
+      "deployment": {
+        "id": "deploy-201",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-202",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-03T10:00:00Z",
+      "resolved_at": "2026-02-03T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 7
+      },
+      "deployment": {
+        "id": "deploy-202",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-203",
+      "service": "orders",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-04T10:00:00Z",
+      "resolved_at": "2026-02-04T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 2,
+        "error_rate": 10
+      },
+      "deployment": {
+        "id": "deploy-203",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-204",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-05T10:00:00Z",
+      "resolved_at": "2026-02-05T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 5
+      },
+      "deployment": {
+        "id": "deploy-204",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-205",
+      "service": "orders",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-06T10:00:00Z",
+      "resolved_at": "2026-02-06T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 3,
+        "error_rate": 3
+      },
+      "deployment": {
+        "id": "deploy-205",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-206",
+      "service": "orders",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-07T10:00:00Z",
+      "resolved_at": "2026-02-07T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 5,
+        "error_rate": 7
+      },
+      "deployment": {
+        "id": "deploy-206",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-207",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-08T10:00:00Z",
+      "resolved_at": "2026-02-08T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 5,
+        "error_rate": 2
+      },
+      "deployment": {
+        "id": "deploy-207",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-208",
+      "service": "orders",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-09T10:00:00Z",
+      "resolved_at": "2026-02-09T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 3
+      },
+      "deployment": {
+        "id": "deploy-208",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-209",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-10T10:00:00Z",
+      "resolved_at": "2026-02-10T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 11
+      },
+      "deployment": {
+        "id": "deploy-209",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-210",
+      "service": "orders",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-11T10:00:00Z",
+      "resolved_at": "2026-02-11T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 4
+      },
+      "deployment": {
+        "id": "deploy-210",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-211",
+      "service": "orders",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-12T10:00:00Z",
+      "resolved_at": "2026-02-12T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 2,
+        "error_rate": 9
+      },
+      "deployment": {
+        "id": "deploy-211",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-212",
+      "service": "orders",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-13T10:00:00Z",
+      "resolved_at": "2026-02-13T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 5,
+        "error_rate": 3
+      },
+      "deployment": {
+        "id": "deploy-212",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-213",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-14T10:00:00Z",
+      "resolved_at": "2026-02-14T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 5,
+        "error_rate": 3
+      },
+      "deployment": {
+        "id": "deploy-213",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-214",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-15T10:00:00Z",
+      "resolved_at": "2026-02-15T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 5,
+        "error_rate": 4
+      },
+      "deployment": {
+        "id": "deploy-214",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-215",
+      "service": "orders",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-16T10:00:00Z",
+      "resolved_at": "2026-02-16T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 2,
+        "error_rate": 7
+      },
+      "deployment": {
+        "id": "deploy-215",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-216",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-17T10:00:00Z",
+      "resolved_at": "2026-02-17T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 6
+      },
+      "deployment": {
+        "id": "deploy-216",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-217",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-18T10:00:00Z",
+      "resolved_at": "2026-02-18T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 6
+      },
+      "deployment": {
+        "id": "deploy-217",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-218",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-19T10:00:00Z",
+      "resolved_at": "2026-02-19T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 9
+      },
+      "deployment": {
+        "id": "deploy-218",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-219",
+      "service": "orders",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-20T10:00:00Z",
+      "resolved_at": "2026-02-20T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 3
+      },
+      "deployment": {
+        "id": "deploy-219",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-220",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-21T10:00:00Z",
+      "resolved_at": "2026-02-21T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 12
+      },
+      "deployment": {
+        "id": "deploy-220",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-221",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-22T10:00:00Z",
+      "resolved_at": "2026-02-22T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 3,
+        "error_rate": 9
+      },
+      "deployment": {
+        "id": "deploy-221",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-222",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-23T10:00:00Z",
+      "resolved_at": "2026-02-23T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 5,
+        "error_rate": 10
+      },
+      "deployment": {
+        "id": "deploy-222",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-223",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-24T10:00:00Z",
+      "resolved_at": "2026-02-24T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 11
+      },
+      "deployment": {
+        "id": "deploy-223",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-224",
+      "service": "orders",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-25T10:00:00Z",
+      "resolved_at": "2026-02-25T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 2,
+        "error_rate": 12
+      },
+      "deployment": {
+        "id": "deploy-224",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-225",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-26T10:00:00Z",
+      "resolved_at": "2026-02-26T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 5,
+        "error_rate": 7
+      },
+      "deployment": {
+        "id": "deploy-225",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-226",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-27T10:00:00Z",
+      "resolved_at": "2026-02-27T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 3,
+        "error_rate": 5
+      },
+      "deployment": {
+        "id": "deploy-226",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-227",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-28T10:00:00Z",
+      "resolved_at": "2026-02-28T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 5,
+        "error_rate": 1
+      },
+      "deployment": {
+        "id": "deploy-227",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-228",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-29T10:00:00Z",
+      "resolved_at": "2026-02-29T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 11
+      },
+      "deployment": {
+        "id": "deploy-228",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-229",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-30T10:00:00Z",
+      "resolved_at": "2026-02-30T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 2
+      },
+      "deployment": {
+        "id": "deploy-229",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-230",
+      "service": "orders",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-31T10:00:00Z",
+      "resolved_at": "2026-02-31T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 9
+      },
+      "deployment": {
+        "id": "deploy-230",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-231",
+      "service": "orders",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-32T10:00:00Z",
+      "resolved_at": "2026-02-32T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 3,
+        "error_rate": 10
+      },
+      "deployment": {
+        "id": "deploy-231",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-232",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-33T10:00:00Z",
+      "resolved_at": "2026-02-33T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 5,
+        "error_rate": 2
+      },
+      "deployment": {
+        "id": "deploy-232",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-233",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-34T10:00:00Z",
+      "resolved_at": "2026-02-34T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 2,
+        "error_rate": 6
+      },
+      "deployment": {
+        "id": "deploy-233",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-234",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-35T10:00:00Z",
+      "resolved_at": "2026-02-35T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 3
+      },
+      "deployment": {
+        "id": "deploy-234",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-235",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-36T10:00:00Z",
+      "resolved_at": "2026-02-36T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 3,
+        "error_rate": 1
+      },
+      "deployment": {
+        "id": "deploy-235",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-236",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-37T10:00:00Z",
+      "resolved_at": "2026-02-37T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 5
+      },
+      "deployment": {
+        "id": "deploy-236",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-237",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-38T10:00:00Z",
+      "resolved_at": "2026-02-38T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 5,
+        "error_rate": 10
+      },
+      "deployment": {
+        "id": "deploy-237",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-238",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-39T10:00:00Z",
+      "resolved_at": "2026-02-39T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 6
+      },
+      "deployment": {
+        "id": "deploy-238",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-239",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-40T10:00:00Z",
+      "resolved_at": "2026-02-40T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 5,
+        "error_rate": 1
+      },
+      "deployment": {
+        "id": "deploy-239",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-240",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-41T10:00:00Z",
+      "resolved_at": "2026-02-41T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 11
+      },
+      "deployment": {
+        "id": "deploy-240",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-241",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-42T10:00:00Z",
+      "resolved_at": "2026-02-42T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 5
+      },
+      "deployment": {
+        "id": "deploy-241",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-242",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-43T10:00:00Z",
+      "resolved_at": "2026-02-43T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 3,
+        "error_rate": 3
+      },
+      "deployment": {
+        "id": "deploy-242",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-243",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-44T10:00:00Z",
+      "resolved_at": "2026-02-44T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 3,
+        "error_rate": 5
+      },
+      "deployment": {
+        "id": "deploy-243",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-244",
+      "service": "orders",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-45T10:00:00Z",
+      "resolved_at": "2026-02-45T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 2,
+        "error_rate": 1
+      },
+      "deployment": {
+        "id": "deploy-244",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-245",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-46T10:00:00Z",
+      "resolved_at": "2026-02-46T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 4
+      },
+      "deployment": {
+        "id": "deploy-245",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-246",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-47T10:00:00Z",
+      "resolved_at": "2026-02-47T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 2,
+        "error_rate": 5
+      },
+      "deployment": {
+        "id": "deploy-246",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-247",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-48T10:00:00Z",
+      "resolved_at": "2026-02-48T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 1
+      },
+      "deployment": {
+        "id": "deploy-247",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-248",
+      "service": "orders",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-49T10:00:00Z",
+      "resolved_at": "2026-02-49T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 6
+      },
+      "deployment": {
+        "id": "deploy-248",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-249",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-50T10:00:00Z",
+      "resolved_at": "2026-02-50T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 5
+      },
+      "deployment": {
+        "id": "deploy-249",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-250",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-51T10:00:00Z",
+      "resolved_at": "2026-02-51T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 10
+      },
+      "deployment": {
+        "id": "deploy-250",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-251",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-52T10:00:00Z",
+      "resolved_at": "2026-02-52T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 5,
+        "error_rate": 5
+      },
+      "deployment": {
+        "id": "deploy-251",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-252",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-53T10:00:00Z",
+      "resolved_at": "2026-02-53T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 9
+      },
+      "deployment": {
+        "id": "deploy-252",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-253",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-54T10:00:00Z",
+      "resolved_at": "2026-02-54T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 3
+      },
+      "deployment": {
+        "id": "deploy-253",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-254",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-55T10:00:00Z",
+      "resolved_at": "2026-02-55T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 2
+      },
+      "deployment": {
+        "id": "deploy-254",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-255",
+      "service": "orders",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-56T10:00:00Z",
+      "resolved_at": "2026-02-56T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 3,
+        "error_rate": 11
+      },
+      "deployment": {
+        "id": "deploy-255",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-256",
+      "service": "orders",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-57T10:00:00Z",
+      "resolved_at": "2026-02-57T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 12
+      },
+      "deployment": {
+        "id": "deploy-256",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-257",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-58T10:00:00Z",
+      "resolved_at": "2026-02-58T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 10
+      },
+      "deployment": {
+        "id": "deploy-257",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-258",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-59T10:00:00Z",
+      "resolved_at": "2026-02-59T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 8
+      },
+      "deployment": {
+        "id": "deploy-258",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-259",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-60T10:00:00Z",
+      "resolved_at": "2026-02-60T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 4
+      },
+      "deployment": {
+        "id": "deploy-259",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-260",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-61T10:00:00Z",
+      "resolved_at": "2026-02-61T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 2,
+        "error_rate": 4
+      },
+      "deployment": {
+        "id": "deploy-260",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-261",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-62T10:00:00Z",
+      "resolved_at": "2026-02-62T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 4
+      },
+      "deployment": {
+        "id": "deploy-261",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-262",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-63T10:00:00Z",
+      "resolved_at": "2026-02-63T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 2,
+        "error_rate": 11
+      },
+      "deployment": {
+        "id": "deploy-262",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-263",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-64T10:00:00Z",
+      "resolved_at": "2026-02-64T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 5,
+        "error_rate": 7
+      },
+      "deployment": {
+        "id": "deploy-263",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-264",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-65T10:00:00Z",
+      "resolved_at": "2026-02-65T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 2,
+        "error_rate": 8
+      },
+      "deployment": {
+        "id": "deploy-264",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-265",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-66T10:00:00Z",
+      "resolved_at": "2026-02-66T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 2,
+        "error_rate": 12
+      },
+      "deployment": {
+        "id": "deploy-265",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-266",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-67T10:00:00Z",
+      "resolved_at": "2026-02-67T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 5,
+        "error_rate": 2
+      },
+      "deployment": {
+        "id": "deploy-266",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-267",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-68T10:00:00Z",
+      "resolved_at": "2026-02-68T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 5,
+        "error_rate": 7
+      },
+      "deployment": {
+        "id": "deploy-267",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-268",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-69T10:00:00Z",
+      "resolved_at": "2026-02-69T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 9
+      },
+      "deployment": {
+        "id": "deploy-268",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-269",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-70T10:00:00Z",
+      "resolved_at": "2026-02-70T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 3,
+        "error_rate": 5
+      },
+      "deployment": {
+        "id": "deploy-269",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-270",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-71T10:00:00Z",
+      "resolved_at": "2026-02-71T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 3,
+        "error_rate": 2
+      },
+      "deployment": {
+        "id": "deploy-270",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-271",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-72T10:00:00Z",
+      "resolved_at": "2026-02-72T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 5,
+        "error_rate": 2
+      },
+      "deployment": {
+        "id": "deploy-271",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-272",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-73T10:00:00Z",
+      "resolved_at": "2026-02-73T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 3,
+        "error_rate": 4
+      },
+      "deployment": {
+        "id": "deploy-272",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-273",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-74T10:00:00Z",
+      "resolved_at": "2026-02-74T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 5,
+        "error_rate": 9
+      },
+      "deployment": {
+        "id": "deploy-273",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-274",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-75T10:00:00Z",
+      "resolved_at": "2026-02-75T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 7
+      },
+      "deployment": {
+        "id": "deploy-274",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-275",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-76T10:00:00Z",
+      "resolved_at": "2026-02-76T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 2,
+        "error_rate": 4
+      },
+      "deployment": {
+        "id": "deploy-275",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-276",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-77T10:00:00Z",
+      "resolved_at": "2026-02-77T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 2,
+        "error_rate": 2
+      },
+      "deployment": {
+        "id": "deploy-276",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-277",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-78T10:00:00Z",
+      "resolved_at": "2026-02-78T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 2,
+        "error_rate": 2
+      },
+      "deployment": {
+        "id": "deploy-277",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-278",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-79T10:00:00Z",
+      "resolved_at": "2026-02-79T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 10
+      },
+      "deployment": {
+        "id": "deploy-278",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-279",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-80T10:00:00Z",
+      "resolved_at": "2026-02-80T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 3,
+        "error_rate": 3
+      },
+      "deployment": {
+        "id": "deploy-279",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-280",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-81T10:00:00Z",
+      "resolved_at": "2026-02-81T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 3
+      },
+      "deployment": {
+        "id": "deploy-280",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-281",
+      "service": "orders",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-82T10:00:00Z",
+      "resolved_at": "2026-02-82T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 8
+      },
+      "deployment": {
+        "id": "deploy-281",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-282",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-83T10:00:00Z",
+      "resolved_at": "2026-02-83T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 11
+      },
+      "deployment": {
+        "id": "deploy-282",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-283",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-84T10:00:00Z",
+      "resolved_at": "2026-02-84T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 3,
+        "error_rate": 12
+      },
+      "deployment": {
+        "id": "deploy-283",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-284",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-85T10:00:00Z",
+      "resolved_at": "2026-02-85T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 11
+      },
+      "deployment": {
+        "id": "deploy-284",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-285",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-86T10:00:00Z",
+      "resolved_at": "2026-02-86T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 3,
+        "error_rate": 2
+      },
+      "deployment": {
+        "id": "deploy-285",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-286",
+      "service": "orders",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-87T10:00:00Z",
+      "resolved_at": "2026-02-87T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 2,
+        "error_rate": 8
+      },
+      "deployment": {
+        "id": "deploy-286",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-287",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-88T10:00:00Z",
+      "resolved_at": "2026-02-88T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 3,
+        "error_rate": 10
+      },
+      "deployment": {
+        "id": "deploy-287",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-288",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-89T10:00:00Z",
+      "resolved_at": "2026-02-89T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 2,
+        "error_rate": 5
+      },
+      "deployment": {
+        "id": "deploy-288",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-289",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-90T10:00:00Z",
+      "resolved_at": "2026-02-90T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 5,
+        "error_rate": 4
+      },
+      "deployment": {
+        "id": "deploy-289",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-290",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-91T10:00:00Z",
+      "resolved_at": "2026-02-91T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 3
+      },
+      "deployment": {
+        "id": "deploy-290",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-291",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-92T10:00:00Z",
+      "resolved_at": "2026-02-92T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 7
+      },
+      "deployment": {
+        "id": "deploy-291",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-292",
+      "service": "catalog",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-93T10:00:00Z",
+      "resolved_at": "2026-02-93T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 5
+      },
+      "deployment": {
+        "id": "deploy-292",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-293",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "high",
+      "started_at": "2026-02-94T10:00:00Z",
+      "resolved_at": "2026-02-94T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 8
+      },
+      "deployment": {
+        "id": "deploy-293",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-294",
+      "service": "orders",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-95T10:00:00Z",
+      "resolved_at": "2026-02-95T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 2,
+        "error_rate": 3
+      },
+      "deployment": {
+        "id": "deploy-294",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-295",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-96T10:00:00Z",
+      "resolved_at": "2026-02-96T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 3,
+        "error_rate": 8
+      },
+      "deployment": {
+        "id": "deploy-295",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-296",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "medium",
+      "started_at": "2026-02-97T10:00:00Z",
+      "resolved_at": "2026-02-97T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 20,
+        "error_rate": 3
+      },
+      "deployment": {
+        "id": "deploy-296",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-297",
+      "service": "checkout",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-98T10:00:00Z",
+      "resolved_at": "2026-02-98T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 3,
+        "error_rate": 2
+      },
+      "deployment": {
+        "id": "deploy-297",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "unknown",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-298",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-99T10:00:00Z",
+      "resolved_at": "2026-02-99T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 4
+      },
+      "deployment": {
+        "id": "deploy-298",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    },
+    {
+      "incident_id": "INC-299",
+      "service": "identity",
+      "environment": "prod",
+      "severity": "low",
+      "started_at": "2026-02-100T10:00:00Z",
+      "resolved_at": "2026-02-100T11:00:00Z",
+      "symptoms": [
+        "latency increase",
+        "intermittent errors"
+      ],
+      "metrics": {
+        "retry_attempts": 8,
+        "error_rate": 12
+      },
+      "deployment": {
+        "id": "deploy-299",
+        "change": "synthetic template"
+      },
+      "logs": "synthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event\nsynthetic event",
+      "diagnostic_evidence": [
+        "synthetic scale evidence"
+      ],
+      "attempts": [
+        {
+          "action": "Collect evidence",
+          "outcome": "SUCCEEDED",
+          "verification": "synthetic verification"
+        }
+      ],
+      "confirmed_root_cause": "retry amplification",
+      "verified_resolution": "synthetic resolution",
+      "applicability_conditions": [
+        "synthetic scale case"
+      ],
+      "contradiction_conditions": [
+        "no matching signal"
+      ],
+      "preventive_action": "synthetic review"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "stage": "bake_off",
+  "completed": [],
+  "calls": 1,
+  "timings_ms": [
+    2549.67
+  ],
+  "response_modes": [],
+  "error_type": "ModelOutputInvalid"
+}

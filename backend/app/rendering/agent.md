@@ -12,6 +12,8 @@ From `backend/`, run `python -m pytest -q tests/test_render.py tests/test_seed_r
 
 ## Current checkpoint
 
+Phase 1.1 preserved 2 source or data files directly in this folder. The recovery checkpoint leaves implementation behavior unchanged.
+
 The postmortem renderer groups `FAILED` and `SUCCEEDED` attempts. Runbook outcomes are separate. Part B currently sends JSON directly.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

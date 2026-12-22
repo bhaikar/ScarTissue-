@@ -12,6 +12,8 @@ From `backend/`, run `python -m pytest -q tests/test_fixtures.py` and `python -B
 
 ## Current checkpoint
 
+Phase 1.1 preserved 3 source or data files directly in this folder. The recovery checkpoint leaves implementation behavior unchanged.
+
 The generator reproduces the fixture, but 72 scale cases starting with `INC-228` have invalid dates. String validation does not catch them.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

@@ -12,6 +12,8 @@ From `backend/`, run `python -m pytest -q tests/test_diagnosis_service.py tests/
 
 ## Current checkpoint
 
+Phase 1.1 preserved 5 source or data files directly in this folder. The recovery checkpoint leaves implementation behavior unchanged.
+
 Full context reads all other main fixture rows. Only recall fills the result’s fact IDs. The offline fake does not learn from retained entries.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).
