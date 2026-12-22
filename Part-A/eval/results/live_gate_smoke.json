@@ -1,0 +1,23 @@
+{
+  "stage": "smoke",
+  "completed": [
+    "smoke"
+  ],
+  "calls": 6,
+  "timings_ms": [
+    2448.35,
+    4989.97,
+    2732.31,
+    1309.16,
+    917.78,
+    1502.0
+  ],
+  "response_modes": [],
+  "result": {
+    "bank": "scar-tissue-smoke-test-714574e033794a4593d5b82fbeeb5df5",
+    "unique_document": true,
+    "linked_facts": 2,
+    "failed_outcome_preserved": true,
+    "verified": true
+  }
+}

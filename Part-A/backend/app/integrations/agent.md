@@ -12,7 +12,7 @@ From `Part-A/backend/`, run `python -m pytest -q tests/test_hindsight_mapping.py
 
 ## Current checkpoint
 
-Phase 1.2 moved this folder to `Part-A/backend/app/integrations/`. The Part A code and test inputs are unchanged.
+Phase 2.4. Hindsight checks now distinguish empty recall, unconfirmed writes and duplicate documents. See docs/hindsight-findings.md for the extent of verification.
 
 Groq fallback changes the response format on the same model. The Hindsight mapper accepts several response shapes. Live source lineage and filtering need confirmation.
 

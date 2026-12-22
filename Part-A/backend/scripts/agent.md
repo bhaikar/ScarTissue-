@@ -12,7 +12,7 @@ From `Part-A/backend/`, use `python -B scripts/generate_scale_set.py --check` fo
 
 ## Current checkpoint
 
-Phase 2.2. Seeding and full context now share nine postmortems with incident-specific runbook outcomes. Unreviewed IDs stay out of the history set.
+Phase 2.4. Hindsight checks now distinguish empty recall, unconfirmed writes and duplicate documents. See docs/hindsight-findings.md for the extent of verification.
 
 Both seed paths read the nine reviewed postmortems from app/history.py. Repeated probes reuse the same tags, metadata and IDs.
 

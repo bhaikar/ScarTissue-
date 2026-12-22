@@ -6,6 +6,6 @@
 
 ## Checkpoint
 
-Phase 2.3. Prompt and retrieval use only observations available at diagnosis time. Recheck log cutoffs whenever fixture timelines change.
+Phase 2.4. Hindsight checks now distinguish empty recall, unconfirmed writes and duplicate documents. See docs/hindsight-findings.md for the extent of verification.
 
 Check headings, relative links, commands and route descriptions against the implementation. Update affected guides in the same commit, then push and verify the checkpoint.

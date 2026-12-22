@@ -37,4 +37,4 @@ Use synthetic incidents only. Keep keys in the server environment. Do not read o
 
 ## Current checkpoint
 
-Phase 2.3. Prompt and retrieval use only observations available at diagnosis time. Recheck log cutoffs whenever fixture timelines change.
+Phase 2.4. Hindsight checks now distinguish empty recall, unconfirmed writes and duplicate documents. See docs/hindsight-findings.md for the extent of verification.

@@ -5,6 +5,8 @@ All live behavior is UNVERIFIED against live Hindsight Cloud/Groq.
 from __future__ import annotations
 
 import argparse
+import asyncio
+import uuid
 import json
 import os
 import sys
@@ -32,7 +34,7 @@ FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "incidents.json"
 MODELS = ["openai/gpt-oss-120b", "qwen/qwen3-32b"]
 MISSION = "Organizational memory for production incident response. Remember what was observed, what was tried, what failed, what succeeded, and under which conditions each lesson applies or does not apply."
 RETAIN_MISSION = "Extract each incident as discrete facts. Keep the outcome attached to every action: record failed remediations explicitly as failed, including the measured worsening, and never merge them into success. Preserve incident ID, service, root cause, applicability conditions and contradicting conditions as separate facts. Do not generalize a lesson beyond its stated conditions."
-DEFAULT_CAPS = {"bake_off": 22, "smoke": 5, "seed": 16, "diagnose": 4}
+DEFAULT_CAPS = {"bake_off": 22, "smoke": 6, "seed": 16, "diagnose": 4}
 BAKE_OFF_CALLS_PER_MODEL = 10
 BAKE_OFF_MODEL_COUNT = 2
 BAKE_OFF_PROBE_RETRIES = 2
@@ -55,8 +57,8 @@ SCENARIO_MAP = {
 
 def plan(stage: str, cap: int, pause: float, bank: str) -> dict[str, Any]:
     if stage == "smoke":
-        bank = SMOKE_BANK
-        calls = {"groq_max": 0, "hindsight_max": 5}
+        bank = SMOKE_BANK + "-<fresh-id>"
+        calls = {"groq_max": 0, "hindsight_max": 6}
     elif stage == "bake_off":
         planned = BAKE_OFF_CALLS_PER_MODEL * BAKE_OFF_MODEL_COUNT
         groq_max = planned + BAKE_OFF_PROBE_RETRIES
@@ -75,7 +77,7 @@ def plan(stage: str, cap: int, pause: float, bank: str) -> dict[str, Any]:
             f"4. Pause {pause} seconds between calls",
         ]
     if stage == "smoke":
-        result["calls"] = ["1. create_bank with mission and retain_mission", "2. retain one document", "3. re-retain same document_id", "4. recall", "5. delete_bank"]
+        result["calls"] = ["1. create_bank with mission and retain_mission", "2. retain one document", "3. re-retain same document_id", "4. list documents", "5. recall", "6. optional cleanup of this fresh bank"]
         result["retain_content"] = SMOKE_CONTENT
     if stage == "seed":
         ids = [x["incident_id"] for x in historical()]
@@ -113,11 +115,44 @@ def require_confirmation(count: int, yes: bool) -> None:
         raise SystemExit("retention not confirmed")
 
 
+def verify_smoke(client, counted, *, cleanup=False) -> dict:
+    # Never reuse or remove an existing named demo, golden or smoke bank.
+    name = f"{SMOKE_BANK}-{uuid.uuid4().hex}"
+    doc = MemoryDocument(
+        document_id=SMOKE_DOCUMENT_ID, content=SMOKE_CONTENT,
+        timestamp="2026-01-01T00:00:00Z", metadata={"incident_id": SMOKE_INCIDENT_ID},
+        tags=["org:demo", "service:checkout", "env:prod"],
+    )
+    counted(lambda: client.create_bank(name, mission=MISSION, retain_mission=RETAIN_MISSION))
+    try:
+        memory = HindsightMemoryService(client, bank_id=name)
+        for _ in range(2):
+            counted(lambda: memory.retain(doc))
+        # Use the same loop as the synchronous SDK's retained HTTP session.
+        listing = counted(lambda: asyncio.get_event_loop().run_until_complete(
+            client.documents.list_documents(name, limit=2)
+        ))
+        unique = listing.total == 1 and [d.id for d in listing.items] == [doc.document_id]
+        current = Incident.model_validate(next(i for i in historical() if i["incident_id"] == "INC-017"))
+        facts = counted(lambda: memory.recall(current))
+        linked = [fact for fact in facts if fact.document_id == doc.document_id]
+        failed = any("pool" in f.text.lower() and any(
+            word in f.text.lower() for word in ("fail", "worse", "worsen")
+        ) for f in linked)
+        return {"bank": name, "unique_document": unique, "linked_facts": len(linked),
+                "failed_outcome_preserved": failed, "verified": unique and failed}
+    finally:
+        if cleanup:
+            validate_delete_bank("smoke", SMOKE_BANK)
+            counted(lambda: client.delete_bank(name))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--stage", choices=["bake_off", "smoke", "seed", "diagnose"], required=True)
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--yes", action="store_true")
+    parser.add_argument("--cleanup", action="store_true", help="Delete only this run's temporary smoke bank")
     parser.add_argument("--cap", type=int)
     parser.add_argument("--pause", type=float, default=3.0)
     parser.add_argument("--bank", default=None)
@@ -187,21 +222,16 @@ def main() -> int:
                     time.sleep(args.pause)
                 output.setdefault("models", {})[model] = {"calls": len(model_records), "records": model_records}
         elif args.stage == "smoke":
-            client = Hindsight(os.environ["HINDSIGHT_API_URL"], os.environ["HINDSIGHT_API_KEY"], timeout=30.0, max_attempts=3)
+            client = Hindsight(os.environ["HINDSIGHT_API_URL"], os.environ["HINDSIGHT_API_KEY"], timeout=30.0, max_attempts=1)
             try:
-                validate_stage_bank("smoke", SMOKE_BANK)
-                counted(lambda: client.create_bank(SMOKE_BANK, mission=MISSION, retain_mission=RETAIN_MISSION))
-                service = HindsightMemoryService(client, bank_id="scar-tissue-smoke-test")
-                doc = MemoryDocument(document_id=SMOKE_DOCUMENT_ID, content=SMOKE_CONTENT, timestamp="2026-01-01T00:00:00Z", metadata={"incident_id": SMOKE_INCIDENT_ID}, tags=["org:demo", "service:checkout", "env:prod"])
                 require_confirmation(2, args.yes)
-                counted(lambda: service.retain(doc)); counted(lambda: service.retain(doc)); recalled = counted(lambda: service.recall(Incident.model_validate(next(x for x in historical() if x["incident_id"] == "INC-017"))))
-                output["result"] = {"duplicate": len(recalled) > 1, "failed_outcome_preserved": any("pool" in x.text.lower() and any(word in x.text.lower() for word in ("failed", "worse", "worsened")) for x in recalled), "document_ids": [x.document_id for x in recalled], "source_facts": bool(recalled)}
-                validate_delete_bank("smoke", SMOKE_BANK)
-                counted(lambda: client.delete_bank(SMOKE_BANK))
+                output["result"] = verify_smoke(client, counted, cleanup=args.cleanup)
+                if not output["result"]["verified"]:
+                    raise RuntimeError("Smoke checks failed")
             finally:
                 client.close()
         elif args.stage == "seed":
-            client = Hindsight(os.environ["HINDSIGHT_API_URL"], os.environ["HINDSIGHT_API_KEY"], timeout=30.0, max_attempts=3)
+            client = Hindsight(os.environ["HINDSIGHT_API_URL"], os.environ["HINDSIGHT_API_KEY"], timeout=30.0, max_attempts=1)
             try:
                 counted(lambda: client.create_bank("scar-tissue-golden", mission=MISSION, retain_mission=RETAIN_MISSION))
                 docs = seed_documents()
@@ -212,7 +242,7 @@ def main() -> int:
             finally:
                 client.close()
         else:
-            client = Hindsight(os.environ["HINDSIGHT_API_URL"], os.environ["HINDSIGHT_API_KEY"], timeout=30.0, max_attempts=3)
+            client = Hindsight(os.environ["HINDSIGHT_API_URL"], os.environ["HINDSIGHT_API_KEY"], timeout=30.0, max_attempts=1)
             try:
                 service = HindsightMemoryService(client, bank_id=bank)
                 target = Incident.model_validate(next(x for x in json.loads(FIXTURES.read_text())["incidents"] if x["incident_id"] == "INC-101"))

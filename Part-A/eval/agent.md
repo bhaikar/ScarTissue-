@@ -12,7 +12,7 @@ Compare each report with its producing script in [backend/scripts](../backend/sc
 
 ## Current checkpoint
 
-Phase 1.2 moved this folder to `Part-A/eval/`. The Part A code and test inputs are unchanged.
+Phase 2.4 verified a live repeated write, one document and two linked facts. The six recorded operations included cleanup of only the temporary bank.
 
 The staged gate produces JSON. A full evaluation runner and learning-curve dataset are pending.
 

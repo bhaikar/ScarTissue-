@@ -12,7 +12,7 @@ From `Part-A/backend/`, run `python -m pytest -q tests/test_contracts.py tests/t
 
 ## Current checkpoint
 
-Phase 2.3. Prompt and retrieval use only observations available at diagnosis time. Recheck log cutoffs whenever fixture timelines change.
+Phase 2.4. Hindsight checks now distinguish empty recall, unconfirmed writes and duplicate documents. See docs/hindsight-findings.md for the extent of verification.
 
 Part A uses string logs and metric mappings. Part B uses structured lists. Both declare their own enums, which matters for identity checks.
 

@@ -12,7 +12,7 @@ From the repository root, use `python -m json.tool Part-A/eval/results/live_gate
 
 ## Current checkpoint
 
-Phase 1.2 moved this folder to `Part-A/eval/results/`. The Part A code and test inputs are unchanged.
+Phase 2.4 verified a live repeated write, one document and two linked facts. The six recorded operations included cleanup of only the temporary bank.
 
 The current bake-off file records one call, `ModelOutputInvalid` and no completed stage. It provides no model winner or accuracy estimate.
 

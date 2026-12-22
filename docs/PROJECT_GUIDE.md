@@ -67,7 +67,7 @@ Use the team agreement for the **target** and the relevant entry point for **cur
 | [`Part-A/backend/tests/`](../Part-A/backend/tests/) | Part A offline tests and network restrictions. [`pytest.ini`](../Part-A/pytest.ini) in Part A adds the current project to the Python path. |
 | [`.github/workflows/`](../.github/workflows/agent.md) | Offline CI checks for project folders, both Python suites and frontend build. |
 | [`docs/`](./) | Team agreement and this working-tree guide. |
-| [`Part-A/eval/results/`](../Part-A/eval/results/) | Output of staged provider experiments. This directory currently contains one incomplete model comparison. |
+| [`Part-A/eval/results/`](../Part-A/eval/results/) | Output of staged provider experiments. It includes a live Hindsight smoke result and the original incomplete model comparison. |
 | [`Part-B/backend/app/`](../Part-B/backend/app/) | FastAPI entry point, environment settings, SQLModel engine and a second copy of the contracts. |
 | [`Part-B/backend/app/routes/`](../Part-B/backend/app/routes/) | HTTP handlers for incidents, diagnoses, learning, memory, rules, deployment evaluation and demo reset. |
 | [`Part-B/backend/app/services/`](../Part-B/backend/app/services/) | Reads local fixtures, constructs the fake services and implements learning, approval and evaluation persistence. |
@@ -110,9 +110,9 @@ The comparison asks whether selective recall adds value over current evidence al
 ### Evidence and memory
 
 1. [`build_recall_query`](../Part-A/backend/app/services/memory_service.py) combines service, environment, up to four symptoms, the deployment change, selected retry/error/lock/TLS/CPU metrics and the payment request multiplier. It normalizes whitespace, omits raw logs and truncates to 1,200 characters. This approximates the team’s token budget. It does not count tokens.
-2. [`HindsightMemoryService`](../Part-A/backend/app/integrations/hindsight_memory.py) requests `world`, `experience` and `observation` facts with budget `mid`, `max_tokens=4096`, source facts requested, and `any_strict` matching over `org:demo`, `service:<service>` and `env:prod`. The adapter maps fact ID, document ID, incident ID, text, type and occurrence times. It first looks for an incident ID in metadata, then parses a `seed:` or `incident:` document ID.
-3. The mapper accepts list fields named `results`, `facts` or `memories`. A successful empty recall is legitimate. An unrecognized response shape also currently becomes an empty list. The mapper does not expose a separate observation-to-source-fact chain. SDK exceptions become `MemoryUnavailable`.
-4. `retain()` passes a `MemoryDocument` with content, timestamp, stable ID, string metadata and tags to the configured bank with `retain_async=False`. It returns the supplied document ID after the call returns. `list_memories()` passes its optional incident ID directly as a document filter, with a limit of 100. Verify filtering against the full document IDs before relying on it.
+2. [`HindsightMemoryService`](../Part-A/backend/app/integrations/hindsight_memory.py) requests `world`, `experience` and `observation` facts with budget `mid`, `max_tokens=4096`, source facts requested, and `all_strict` matching on `org:demo` for cross-service history. The adapter maps fact ID, document ID, incident ID, text, type and occurrence times. It first looks for an incident ID in metadata, then parses a `seed:` or `incident:` document ID.
+3. The mapper accepts results, items, facts or memories. It deduplicates available source facts by ID. A valid empty response is distinct from a malformed response. Unavailable and malformed responses raise `MemoryUnavailable`.
+4. `retain()` passes a `MemoryDocument` with content, timestamp, stable ID, string metadata and tags to the configured bank with `retain_async=False`. It checks success, bank and synchronous completion before returning the ID. Listing paginates and filters by mapped incident ID to include corrections as well as seeds.
 5. The planned baseline bank is `scar-tissue-golden`. The working bank is `scar-tissue-demo`. The adapter's reset deletes the demo target, then clones golden data and configuration without history. These are separate remote operations. A failed clone can leave the demo bank absent.
 
 [`renderers.py`](../Part-A/backend/app/rendering/renderers.py) turns mappings into deterministic text. A postmortem includes symptoms, root cause, explicitly failed and successful attempts with verification, applicability, contradictions and prevention. Other outcome labels, including `UNKNOWN`, do not enter those two groups. The shared corpus builder appends only the runbook outcomes associated with each source incident. Corrections and resolutions have separate renderers so the original history can survive later changes.
@@ -355,9 +355,13 @@ Paths below are relative to [`Part-A/backend/scripts/`](../Part-A/backend/script
 | [`reset_memory.py`](../Part-A/backend/scripts/reset_memory.py) | Defaults to a local plan in `_reset_output.json`. Live operation needs an injected client and deletion confirmation. Restricts source to golden and target to demo. Deletes demo before cloning. |
 | [`live_gate.py`](../Part-A/backend/scripts/live_gate.py) | Requires `--stage` with `bake_off`, `smoke`, `seed` or `diagnose`. Defaults to a printed plan with zero provider calls. Live stages write `Part-A/eval/results/live_gate_<stage>.json`. |
 
-The staged seed creates golden, retains nine historical documents and repeats the first two IDs. The staged smoke test uses and deletes `scar-tissue-smoke-test`. The default model experiment plans 10 calls per candidate, compared with 20 per candidate in the team task list. The diagnosis stage assembles prompts for `INC-101` in all three modes and calls Groq directly. It skips the orchestrator's final citation and confidence checks. The script counts wrapped calls, so internal format fallbacks, SDK retries and recall during prompt assembly can make actual network traffic differ from the reported count.
+The staged seed creates golden, retains nine historical documents and repeats the first two IDs. The staged smoke test creates a fresh bank, checks document count after two writes and checks failed-fix evidence. Deletion requires explicit `--cleanup` authorization. The default model experiment plans 10 calls per candidate, compared with 20 per candidate in the team task list. The diagnosis stage assembles prompts for `INC-101` in all three modes and calls Groq directly. It skips the orchestrator's final citation and confidence checks. The script counts wrapped calls, so internal format fallbacks, SDK retries and recall during prompt assembly can make actual network traffic differ from the reported count.
 
 ## Verification
+
+### Part A provider checks
+
+See the [Hindsight results](hindsight-findings.md) for the six-operation live smoke run.
 
 ### Continuous integration
 
@@ -387,7 +391,7 @@ Use the [workflow runs](https://github.com/bhaikar/ScarTissue-/actions/workflows
 | Production frontend | `npm ci` followed by `npm run build` succeeded with Node 26.13.0 and Vite 8.3.8. The build emitted HTML, CSS and JavaScript under the ignored `dist/` directory. |
 | Live services and UI | No live provider calls or browser walkthrough were run. Test resets targeted a disposable SQLite database. |
 
-The only existing [model comparison result](../Part-A/eval/results/live_gate_bake_off.json) records one call, `ModelOutputInvalid` and an empty completed-stage list. It cannot establish a winning model, diagnosis quality, retrieval accuracy, a learning curve or a successful live demo. The offline prompt test checks where an injected instruction appears. It cannot establish how a live model will respond.
+The first [model comparison result](../Part-A/eval/results/live_gate_bake_off.json) records one call, `ModelOutputInvalid` and an empty completed-stage list. It cannot establish a winning model, diagnosis quality, retrieval accuracy, a learning curve or a successful live demo. The offline prompt test checks where an injected instruction appears. It cannot establish how a live model will respond.
 
 ## Integration priorities
 
