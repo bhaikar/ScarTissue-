@@ -12,7 +12,7 @@ From `Part-A/backend/`, run `python -m pytest -q tests/test_contracts.py tests/t
 
 ## Current checkpoint
 
-Phase 1.2 moved this folder to `Part-A/backend/app/`. The Part A code and test inputs are unchanged.
+Phase 2.2. Seeding and full context now share nine postmortems with incident-specific runbook outcomes. Unreviewed IDs stay out of the history set.
 
 Part A uses string logs and metric mappings. Part B uses structured lists. Both declare their own enums, which matters for identity checks.
 

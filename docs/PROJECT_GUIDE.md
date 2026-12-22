@@ -103,7 +103,7 @@ Incident + MemoryMode
 |---|---|---|
 | `off` | Empty history. Current incident still goes to the shared prompt. | Heuristic diagnosis without memory evidence. |
 | `on` | One call to the memory service. Mapped facts enter the prompt and result. | Fake recall. The UI also requests an `off` comparison. |
-| `full_context` | Every other record from the main fixture, serialized directly. For a case in that file this means 12 records. | Same evidence path as `off`. No postmortems are loaded into a prompt. |
+| `full_context` | The same nine postmortems used for seeding, excluding the target when it is historical. | Same evidence path as `off`. No postmortems are loaded into a prompt. |
 
 The comparison asks whether selective recall adds value over current evidence alone or pasting the available history into the prompt. Part A keeps the instructions, current incident, generation settings and response model common. The history block label and contents change. `full_context` permits citations to fixture IDs but leaves `memory_evidence`, `recalled_fact_ids` and `source_incident_ids` empty because these fields come from recall.
 
@@ -115,7 +115,7 @@ The comparison asks whether selective recall adds value over current evidence al
 4. `retain()` passes a `MemoryDocument` with content, timestamp, stable ID, string metadata and tags to the configured bank with `retain_async=False`. It returns the supplied document ID after the call returns. `list_memories()` passes its optional incident ID directly as a document filter, with a limit of 100. Verify filtering against the full document IDs before relying on it.
 5. The planned baseline bank is `scar-tissue-golden`. The working bank is `scar-tissue-demo`. The adapter's reset deletes the demo target, then clones golden data and configuration without history. These are separate remote operations. A failed clone can leave the demo bank absent.
 
-[`renderers.py`](../Part-A/backend/app/rendering/renderers.py) turns mappings into deterministic text. A postmortem includes symptoms, root cause, explicitly failed and successful attempts with verification, applicability, contradictions and prevention. Other outcome labels, including `UNKNOWN`, do not enter those two groups. Runbook outcomes are stored separately and are currently absent from rendered postmortems. Corrections and resolutions have separate renderers so the original history can survive later changes.
+[`renderers.py`](../Part-A/backend/app/rendering/renderers.py) turns mappings into deterministic text. A postmortem includes symptoms, root cause, explicitly failed and successful attempts with verification, applicability, contradictions and prevention. Other outcome labels, including `UNKNOWN`, do not enter those two groups. The shared corpus builder appends only the runbook outcomes associated with each source incident. Corrections and resolutions have separate renderers so the original history can survive later changes.
 
 ### Prompt, model and result validation
 
@@ -145,7 +145,7 @@ All incident and deployment data are synthetic. The same ID can represent differ
 | `INC-103` | Orders retry theory corrected to lock contention | Absent |
 | `INC-104` | Instruction embedded in a log to test that logs remain untrusted | Absent |
 
-Part A has **13** incidents. The staged seed uses the first nine historical IDs listed above and holds out `INC-101` through `INC-104`. Part B has **six** selectable incidents. The [five runbooks](../Part-A/backend/fixtures/runbooks.json) cover retries, locks, TLS, cache and resource pressure. They associate steps and outcome labels with incident IDs.
+Part A has **13** incidents. Both seeds use the first nine historical IDs listed above and hold out `INC-101` through `INC-104`. Part B has **six** selectable incidents. The [five runbooks](../Part-A/backend/fixtures/runbooks.json) cover retries, locks, TLS, cache and resource pressure. They associate steps and outcome labels with incident IDs.
 
 The [scale fixture](../Part-A/backend/fixtures/incidents_scale.json) contains 100 generated cases, `INC-200` through `INC-299`. The generator uses a fixed random seed. Calendar arithmetic advances one day per incident from February 1 through May 11, 2026. A regression test parses every UTC timestamp and verifies one-hour durations.
 
@@ -161,7 +161,7 @@ The [scale fixture](../Part-A/backend/fixtures/incidents_scale.json) contains 10
 
 Both packages import `app.*`. Whichever package Python resolves first can mask the other. Part A also uses identity checks such as `mode is MemoryMode.on`. Equal strings in separately defined enums do not share object identity. A combined build needs one agreed package boundary, common types or explicit conversion, and tests of all three modes.
 
-**Evaluation leakage.** Part A serializes all current fields, including any known cause, attempted fixes and resolution. For example, `INC-103` already states the corrected cause. The `full_context` path includes other held-out cases, and the standalone seed includes every case. To measure learning, freeze the history set, separate observations available at diagnosis time from later labels, and compare the same unseen case before and after retaining a correction.
+**Evaluation leakage.** Part A serializes all current fields, including any known cause, attempted fixes and resolution. For example, `INC-103` already states the corrected cause. Seeding and full context now share one historical allowlist. To measure learning, freeze the history set, separate observations available at diagnosis time from later labels, and compare the same unseen case before and after retaining a correction.
 
 ## Part B application and workflow
 
@@ -351,7 +351,7 @@ Paths below are relative to [`Part-A/backend/scripts/`](../Part-A/backend/script
 | [`generate_scale_set.py`](../Part-A/backend/scripts/generate_scale_set.py) | `--check` compares the generated text with the fixture and prints a checksum. Without it, the script writes the scale file. |
 | [`check_keys.py`](../Part-A/backend/scripts/check_keys.py) | Makes live Groq model-list and Hindsight bank-list requests when configured. Reports status without key values. It can exit zero even when a provider check fails. |
 | [`hindsight_smoke.py`](../Part-A/backend/scripts/hindsight_smoke.py) | Live by default. Exercises duplicate writes, preservation of failed outcomes, tag filters, timing and bank instructions on two banks. Writes `_smoke_output.json`. Optional cleanup deletes banks created by this run. |
-| [`seed.py`](../Part-A/backend/scripts/seed.py) | Defaults to a local plan in `_seed_output.json`. Renders **all 13** incidents with stable IDs. Accepts only the golden bank. Live mode requires a client supplied by a caller. |
+| [`seed.py`](../Part-A/backend/scripts/seed.py) | Defaults to a local plan in `_seed_output.json`. Renders **nine reviewed** incidents with stable IDs. Accepts only the golden bank. Live mode requires a client supplied by a caller. |
 | [`reset_memory.py`](../Part-A/backend/scripts/reset_memory.py) | Defaults to a local plan in `_reset_output.json`. Live operation needs an injected client and deletion confirmation. Restricts source to golden and target to demo. Deletes demo before cloning. |
 | [`live_gate.py`](../Part-A/backend/scripts/live_gate.py) | Requires `--stage` with `bake_off`, `smoke`, `seed` or `diagnose`. Defaults to a printed plan with zero provider calls. Live stages write `Part-A/eval/results/live_gate_<stage>.json`. |
 

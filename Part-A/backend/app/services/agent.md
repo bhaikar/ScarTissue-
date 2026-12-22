@@ -12,8 +12,8 @@ From `Part-A/backend/`, run `python -m pytest -q tests/test_diagnosis_service.py
 
 ## Current checkpoint
 
-Phase 1.2 moved this folder to `Part-A/backend/app/services/`. The Part A code and test inputs are unchanged.
+Phase 2.2. Seeding and full context now share nine postmortems with incident-specific runbook outcomes. Unreviewed IDs stay out of the history set.
 
-Full context reads all other main fixture rows. Only recall fills the result’s fact IDs. The offline fake does not learn from retained entries.
+Full context uses reviewed historical documents only and excludes the current incident. Only recall fills the result’s fact IDs. The offline fake does not learn from retained entries.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

@@ -12,7 +12,7 @@ From `Part-A/backend/` in its own environment, install `requirements.txt` and ru
 
 ## Current checkpoint
 
-Phase 2.1. Corrected the 72 invalid scale dates without changing IDs or scenario content. The generator and regression test cover all 100 records.
+Phase 2.2. Seeding and full context now share nine postmortems with incident-specific runbook outcomes. Unreviewed IDs stay out of the history set.
 
 The library has its own contracts, provider clients and offline fakes. The Part B API constructs independent implementations.
 

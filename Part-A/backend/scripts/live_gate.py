@@ -25,7 +25,7 @@ from app.contracts import Incident, MemoryDocument, MemoryMode
 from app.integrations.hindsight_memory import HindsightMemoryService
 from app.integrations.llm_client import GroqDiagnosisClient, classify_response_details, should_fallback_to_json_object
 from app.prompts.diagnosis import build_diagnosis_prompt
-from app.rendering import render_postmortem
+from app.history import historical, seed_documents
 
 RESULTS = Path(__file__).resolve().parents[2] / "eval" / "results"
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "incidents.json"
@@ -43,18 +43,14 @@ SMOKE_CONTENT = "Incident INC-SMOKE-001: Increasing the DB pool FAILED and made 
 SCENARIO_MAP = {
     "retry amplification": ["INC-017"],
     "similar retry pattern in another service": ["INC-024"],
-    "lock contention": ["INC-023", "INC-103"],
+    "lock contention": ["INC-023"],
     "certificate expiry": ["INC-029"],
     "cache stampede": ["INC-030"],
     "resource limits": ["INC-032"],
     "fix that looked successful but failed": ["INC-034"],
-    "engineer correction": ["INC-031", "INC-103"],
+    "engineer correction": ["INC-031"],
     "insufficient evidence": ["INC-040"],
 }
-
-
-def historical() -> list[dict[str, Any]]:
-    return [item for item in json.loads(FIXTURES.read_text(encoding="utf-8"))["incidents"] if not item["incident_id"] in {"INC-101", "INC-102", "INC-103", "INC-104"}]
 
 
 def plan(stage: str, cap: int, pause: float, bank: str) -> dict[str, Any]:
@@ -208,14 +204,11 @@ def main() -> int:
             client = Hindsight(os.environ["HINDSIGHT_API_URL"], os.environ["HINDSIGHT_API_KEY"], timeout=30.0, max_attempts=3)
             try:
                 counted(lambda: client.create_bank("scar-tissue-golden", mission=MISSION, retain_mission=RETAIN_MISSION))
-                docs = historical(); assert not any(x["incident_id"] in {"INC-101", "INC-102", "INC-103", "INC-104"} or x["incident_id"].startswith("INC-2") for x in docs)
+                docs = seed_documents()
                 require_confirmation(len(docs) + 2, args.yes)
-                for item in docs:
-                    doc = MemoryDocument(document_id=f"seed:{item['incident_id']}:postmortem", content=render_postmortem(item), timestamp=item["resolved_at"], metadata={"incident_id": item["incident_id"], "service": item["service"], "environment": item["environment"], "record_kind": "postmortem"}, tags=["org:demo", f"service:{item['service']}", "env:prod"])
-                    counted(lambda doc=doc: client.retain("scar-tissue-golden", content=doc.content, timestamp=doc.timestamp, document_id=doc.document_id, metadata=doc.metadata, tags=doc.tags, retain_async=False))
-                for item in docs[:2]:
-                    doc = MemoryDocument(document_id=f"seed:{item['incident_id']}:postmortem", content=render_postmortem(item), timestamp=item["resolved_at"], metadata={"incident_id": item["incident_id"]}, tags=["org:demo"])
-                    counted(lambda doc=doc: client.retain("scar-tissue-golden", content=doc.content, timestamp=doc.timestamp, document_id=doc.document_id, metadata=doc.metadata, tags=doc.tags, retain_async=False))
+                service = HindsightMemoryService(client, bank_id="scar-tissue-golden")
+                for doc in docs + docs[:2]:
+                    counted(lambda doc=doc: service.retain(doc))
             finally:
                 client.close()
         else:

@@ -6,6 +6,6 @@ The [backend](backend/agent.md) owns memory, prompts, rendering, diagnosis and t
 
 ## Current checkpoint
 
-Phase 2.1. Corrected the 72 invalid scale dates without changing IDs or scenario content. The generator and regression test cover all 100 records.
+Phase 2.2. Seeding and full context now share nine postmortems with incident-specific runbook outcomes. Unreviewed IDs stay out of the history set.
 
 Verify the affected tests, update this guide and related guides, commit and push each checkpoint using the [main procedure](../agent.md#every-checkpoint).

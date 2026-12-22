@@ -1,12 +1,12 @@
 """Diagnosis orchestration; live Hindsight/Groq behavior remains unverified."""
 from __future__ import annotations
 
-import json
 import time
 from pathlib import Path
 from typing import Any, Protocol
 
 from app.contracts import DiagnosisResult, DiagnosisOutput, Incident, MemoryEvidence, MemoryMode, MemoryService, MemoryUnavailable
+from app.history import seed_documents
 from app.prompts.diagnosis import build_diagnosis_prompt
 from app.services.diagnosis_logic import cap_confidence, confidence_signals, validate_citations
 
@@ -26,8 +26,11 @@ class DiagnosisService:
             return []
         if mode is MemoryMode.on:
             return [item.model_dump(mode="json") for item in self.memory.recall(incident)]
-        data = json.loads(self.fixtures_path.read_text(encoding="utf-8"))
-        return [item for item in data["incidents"] if item["incident_id"] != incident.incident_id]
+        return [
+            {"incident_id": doc.metadata["incident_id"], "text": doc.content}
+            for doc in seed_documents(self.fixtures_path)
+            if doc.metadata["incident_id"] != incident.incident_id
+        ]
 
     def assemble(self, incident: Incident, mode: MemoryMode) -> tuple[str, list[MemoryEvidence], set[str]]:
         evidence: list[MemoryEvidence] = []

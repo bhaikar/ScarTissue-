@@ -12,8 +12,8 @@ From `Part-A/backend/`, use `python -B scripts/generate_scale_set.py --check` fo
 
 ## Current checkpoint
 
-Phase 2.1. Corrected the 72 invalid scale dates without changing IDs or scenario content. The generator and regression test cover all 100 records.
+Phase 2.2. Seeding and full context now share nine postmortems with incident-specific runbook outcomes. Unreviewed IDs stay out of the history set.
 
-The standalone seed includes all 13 cases. The staged seed reserves four cases and retains nine historical incidents before duplicate probes. Reconcile those inputs before evaluating learning.
+Both seed paths read the nine reviewed postmortems from app/history.py. Repeated probes reuse the same tags, metadata and IDs.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).
