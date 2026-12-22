@@ -37,4 +37,4 @@ Use synthetic incidents only. Keep keys in the server environment. Do not read o
 
 ## Current checkpoint
 
-Phase 1.5 Local verification passed for 48 Part A tests, 15 Part B tests with isolated SQLite and the frontend production build. Provider integration and browser behavior remain unverified.
+Phase 1.6 The [CI workflow](.github/workflows/ci.yml) checks folder guides and each part separately. Local checks passed 48 Part A tests, 15 Part B tests and the production frontend build. The next planned phase covers Part A memory and diagnosis. Wait for the project owner?s Phase 2 approval before starting it.

@@ -12,7 +12,7 @@ Follow the [local development instructions](../docs/PROJECT_GUIDE.md#local-devel
 
 ## Current checkpoint
 
-Phase 1.5 Local verification passed for 48 Part A tests, 15 Part B tests with isolated SQLite and the frontend production build. Provider integration and browser behavior remain unverified.
+Phase 1.6 Independent jobs verify the backend on disposable SQLite and build the frontend from the committed lockfile.
 
 The backend uses fake diagnosis and memory, persistent SQLite records and a deterministic evaluator. The frontend guide covers browser setup, the fixed resolution example and verification of the approval flow.
 

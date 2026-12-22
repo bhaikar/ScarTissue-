@@ -12,7 +12,7 @@ From `Part-B/backend/`, install `python -m pip install -e ".[test]"` in a dedica
 
 ## Current checkpoint
 
-Phase 1.5 All 15 backend tests passed with a disposable SQLite database. Three deprecation warnings concern the Starlette test client and FastAPI startup events.
+Phase 1.6 The backend CI job creates disposable SQLite storage before importing the app. Local verification passed all 15 tests with three deprecation warnings.
 
 Part B creates SQLModel tables on import and startup. The health check reports API liveness only. The workflow suite clears its configured database.
 

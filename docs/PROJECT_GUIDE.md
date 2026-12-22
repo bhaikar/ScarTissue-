@@ -65,6 +65,7 @@ Use the team agreement for the **target** and the relevant entry point for **cur
 | [`Part-A/backend/fixtures/`](../Part-A/backend/fixtures/) | Synthetic incidents, runbooks with outcomes and the generated scale dataset. |
 | [`Part-A/backend/scripts/`](../Part-A/backend/scripts/) | Data generation, provider checks, seeding, reset and staged experiments. Some entry points contact paid services or delete remote state. |
 | [`Part-A/backend/tests/`](../Part-A/backend/tests/) | Part A offline tests and network restrictions. [`pytest.ini`](../Part-A/pytest.ini) in Part A adds the current project to the Python path. |
+| [`.github/workflows/`](../.github/workflows/agent.md) | Offline CI checks for project folders, both Python suites and frontend build. |
 | [`docs/`](./) | Team agreement and this working-tree guide. |
 | [`Part-A/eval/results/`](../Part-A/eval/results/) | Output of staged provider experiments. This directory currently contains one incomplete model comparison. |
 | [`Part-B/backend/app/`](../Part-B/backend/app/) | FastAPI entry point, environment settings, SQLModel engine and a second copy of the contracts. |
@@ -358,6 +359,12 @@ The staged seed creates golden, retains nine historical documents and repeats th
 
 ## Verification
 
+### Continuous integration
+
+[ScarTissue CI](../.github/workflows/ci.yml) runs on pushes, pull requests and manual dispatch. Each job starts from a clean checkout with read-only repository access. The workflow checks that every tracked folder has an `agent.md`, tests Part A with its pinned dependencies and reproducible scale fixture, tests Part B against a fresh SQLite file and builds the frontend from its npm lockfile. The Python jobs use 3.12 in separate environments. The frontend job uses Node 24.
+
+Use the [workflow runs](https://github.com/bhaikar/ScarTissue-/actions/workflows/ci.yml) to check the commit SHA and all four results. The workflow does not access live providers, use a shared database or exercise the browser. A reproducible fixture can still have invalid dates.
+
 ### What the tests cover
 
 | Suite | Coverage in the source |
@@ -391,6 +398,6 @@ These are suggested next steps based on the observed implementation and the team
 3. **Connect real services behind the agreed interfaces.** Wire the Part A clients into Part B, adapt learning payloads to the renderers, distinguish empty retrieval from failure, and preserve failed validation status in the API and UI. Keep a clearly labeled offline path.
 4. **Finish the learning and approval guarantees.** Retry pending or failed writes with the same record and document ID, detect conflicting idempotency keys, enforce proposal state at creation, validate source incidents, implement rejection and record audit events. Coordinate local reset with the intended bank reset.
 5. **Demonstrate the result.** Run the same unseen incident before and after a verified correction, independently check the recalled document, and compare all three modes. Verify the lock, TLS, sparse and injected-log controls. Backtest against deployment history, approve the rule and show the new search deployment blocked while the safe control passes.
-6. **Prepare reproducible evidence.** The planned evaluation runner, replay path, learning-curve JSON and chart, Hindsight findings, CI workflow and demo recovery runbook are absent from this checkout. Record actual scenario counts, validation results, latency and cost when measured. Rehearse from a clean reset and retain a backup recording.
+6. **Prepare reproducible evidence.** The planned evaluation runner, replay path, learning-curve JSON and chart, Hindsight findings and demo recovery runbook are absent from this checkout. Record actual scenario counts, validation results, latency and cost when measured. Rehearse from a clean reset and retain a backup recording.
 
 The team brief also lists a live demo, repository, Hindsight explanation, Band AI desktop usage and individual article, post and video deliverables. The [team's open-items list](TEAM_PROMPT.md#19-open-items-to-resolve-before-building) leaves the deadline, official content guide and hosting decisions open. Their current status cannot be inferred from the source tree.

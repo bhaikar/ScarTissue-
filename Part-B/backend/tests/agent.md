@@ -12,7 +12,7 @@ Follow the [PowerShell test setup](../../../docs/PROJECT_GUIDE.md#part-b-tests) 
 
 ## Current checkpoint
 
-Phase 1.5 All 15 backend tests passed with a disposable SQLite database. Three deprecation warnings concern the Starlette test client and FastAPI startup events.
+Phase 1.6 The backend CI job creates disposable SQLite storage before importing the app. Local verification passed all 15 tests with three deprecation warnings.
 
 This suite uses in-process clients and fake memory. It cannot demonstrate durable Hindsight learning. Use this backend?s own pytest 8.x environment.
 

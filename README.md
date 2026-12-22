@@ -9,4 +9,6 @@ ScarTissue helps engineers learn from synthetic incidents, investigate failed fi
 
 Part B currently uses simulated memory and diagnosis. The [INC-101 walkthrough](docs/PROJECT_GUIDE.md#follow-inc-101) shows how to compare the modes and test approval. The two Python packages each use the name `app`, so run them in separate environments and processes.
 
+The [CI workflow](.github/workflows/ci.yml) checks folder guides, runs the two offline suites in isolated jobs and builds the frontend. See [verification details](docs/PROJECT_GUIDE.md#continuous-integration).
+
 Read the [project guide](docs/PROJECT_GUIDE.md) for current behavior and [team agreement](docs/TEAM_PROMPT.md) for the target design. Follow the [checkpoint procedure](agent.md) for changes. Use synthetic data only and a disposable database for the Part B tests.

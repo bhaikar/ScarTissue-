@@ -12,7 +12,7 @@ Run `python -m pytest -q tests` from `Part-A/backend/` with the dependencies in 
 
 ## Current checkpoint
 
-Phase 1.5 Part A passed all 48 offline tests. The scale fixture matches its generator. Use a unique temporary directory if the operating system restricts the shared pytest directory.
+Phase 1.6 The Part A CI job runs pytest and a scale fixture reproduction check with Python 3.12. Local verification passed all 48 tests. Keep provider secrets out of the environment.
 
 The suite includes simulated billing and network failures. A fresh virtual environment lives under `Part-A/backend/.venv/`.
 

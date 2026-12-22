@@ -6,6 +6,6 @@
 
 ## Checkpoint
 
-Phase 1.5 Local verification passed for 48 Part A tests, 15 Part B tests with isolated SQLite and the frontend production build. Provider integration and browser behavior remain unverified.
+Phase 1.6 The project guide distinguishes local test results from GitHub Actions jobs and live integration evidence.
 
 Check headings, relative links, commands and route descriptions against the implementation. Update affected guides in the same commit, then push and verify the checkpoint.

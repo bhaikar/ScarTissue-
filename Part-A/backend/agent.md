@@ -12,7 +12,7 @@ From `Part-A/backend/` in its own environment, install `requirements.txt` and ru
 
 ## Current checkpoint
 
-Phase 1.5 Part A passed all 48 offline tests. The scale fixture matches its generator. Use a unique temporary directory if the operating system restricts the shared pytest directory.
+Phase 1.6 The Part A CI job runs pytest and a scale fixture reproduction check with Python 3.12. Local verification passed all 48 tests. Keep provider secrets out of the environment.
 
 The library has its own contracts, provider clients and offline fakes. The Part B API constructs independent implementations.
 

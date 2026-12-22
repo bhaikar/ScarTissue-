@@ -1,0 +1,112 @@
+name: ScarTissue CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scar-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  guides:
+    name: Project folder guides
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check maintained folders in the Git tree
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          from pathlib import PurePosixPath
+
+          paths = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
+          files = {PurePosixPath(path) for path in paths if path}
+          folders = {folder for path in files for folder in path.parents}
+          missing = sorted(str(folder / "agent.md") for folder in folders
+                           if folder / "agent.md" not in files)
+          if missing:
+              raise SystemExit("Missing folder guides: " + ", ".join(missing))
+          print(f"Checked {len(folders)} project folders")
+          PY
+
+  part-a:
+    name: Part A offline tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Part-A/backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: Part-A/backend/requirements.txt
+      - name: Install backend and test dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
+          .venv/bin/python -m pip check
+      - name: Test without provider credentials
+        run: .venv/bin/python -m pytest -q tests
+      - name: Check scale fixture reproducibility
+        run: .venv/bin/python -B scripts/generate_scale_set.py --check
+
+  part-b:
+    name: Part B workflow and prevention tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Part-B/backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: Part-B/backend/pyproject.toml
+      - name: Install backend and test dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install '.[test]'
+          .venv/bin/python -m pip check
+      - name: Test against a disposable SQLite database
+        run: |
+          db_dir="$(mktemp -d "$RUNNER_TEMP/scartissue.XXXXXXXX")"
+          export DATABASE_URL="sqlite:///$db_dir/test.db"
+          .venv/bin/python -m pytest -q tests
+          test -s "$db_dir/test.db"
+
+  frontend:
+    name: Part B frontend build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Part-B/frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: Part-B/frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: test -s dist/index.html
