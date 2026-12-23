@@ -1,0 +1,29 @@
+{
+  "stage": "disposable_reset",
+  "operations": [
+    "create_temporary_source",
+    "retain_batch",
+    "list_documents",
+    "clone_bank",
+    "get_operation_status",
+    "list_documents",
+    "retain_marker",
+    "list_documents",
+    "delete_temporary_copy",
+    "clone_bank",
+    "delete_temporary_source"
+  ],
+  "verified_clones": 1,
+  "baseline_documents": 9,
+  "statuses": [
+    "completed"
+  ],
+  "elapsed_ms": [
+    7500
+  ],
+  "modified_documents": 10,
+  "error_type": "BadRequestException",
+  "provider_status": 400,
+  "cleanup_complete": true,
+  "calls": 11
+}

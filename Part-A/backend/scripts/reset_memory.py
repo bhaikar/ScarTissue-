@@ -21,8 +21,9 @@ def run(client=None, *, target: str = "scar-tissue-demo", golden: str = "scar-ti
     if live:
         if client is None:
             raise ValueError("live mode requires an injected client")
-        client.delete_bank(target)
-        client.clone_bank(golden, target, include_data=True, include_bank_config=True, include_history=False)
+        from app.integrations.bank_reset import reset_demo
+        reset_demo(client, golden=golden, target=target, confirmed=yes_delete)
+        result["verified"] = True
     result["elapsed_ms"] = round((time.perf_counter() - started) * 1000, 2)
     RESULTS.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print("DRY RUN: would delete scar-tissue-demo and clone scar-tissue-golden" if not live else "reset complete")

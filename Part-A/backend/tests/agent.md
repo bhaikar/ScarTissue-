@@ -12,8 +12,8 @@ Run `python -m pytest -q tests` from `Part-A/backend/` with the dependencies in 
 
 ## Current checkpoint
 
-Phase 2.7. INC-101 passed citation checks in all three live modes. Memory supplied 26 facts from seven sources. The repeated seed left nine documents. Both temporary diagnosis banks were removed.
+Phase 2.8. All three INC-101 modes replay offline. The first temporary clone verified nine document hashes. Immediate reuse returned HTTP 400. A second live reset remains unverified. See docs/hindsight-findings.md.
 
-The suite includes simulated billing and network failures. A fresh virtual environment lives under `Part-A/backend/.venv/`.
+test_replay.py checks all three recorded modes. test_seed_reset.py checks the source manifest, delayed clone, failures and cleanup using test doubles. The suite includes simulated billing and network failures. A fresh virtual environment lives under `Part-A/backend/.venv/`.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

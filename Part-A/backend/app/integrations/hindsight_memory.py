@@ -8,6 +8,7 @@ from hindsight_client import Hindsight
 
 from app.contracts import Incident, MemoryDocument, MemoryEvidence, MemoryUnavailable
 from app.services.memory_service import build_recall_query
+from app.integrations.bank_reset import reset_demo
 
 
 def _data(value: Any) -> dict:
@@ -17,11 +18,13 @@ def _data(value: Any) -> dict:
 class HindsightMemoryService:
     def __init__(self, client: Hindsight, *, bank_id: str,
                  golden_bank_id: str = "scar-tissue-golden",
-                 demo_bank_id: str = "scar-tissue-demo") -> None:
+                 demo_bank_id: str = "scar-tissue-demo",
+                 allow_demo_reset: bool = False) -> None:
         self.client = client
         self.bank_id = bank_id
         self.golden_bank_id = golden_bank_id
         self.demo_bank_id = demo_bank_id
+        self.allow_demo_reset = allow_demo_reset
 
     @staticmethod
     def _incident_id(document_id: str | None, metadata: dict[str, Any]) -> str | None:
@@ -120,11 +123,5 @@ class HindsightMemoryService:
         self.client.close()
 
     def reset(self) -> None:
-        if self.golden_bank_id == self.demo_bank_id or self.demo_bank_id == "scar-tissue-golden":
-            raise MemoryUnavailable("refusing to delete or overwrite golden bank")
-        try:
-            self.client.delete_bank(self.demo_bank_id)
-            self.client.clone_bank(self.golden_bank_id, self.demo_bank_id,
-                                   include_data=True, include_bank_config=True, include_history=False)
-        except Exception as exc:
-            raise MemoryUnavailable("Hindsight reset failed") from exc
+        reset_demo(self.client, golden=self.golden_bank_id, target=self.demo_bank_id,
+                   confirmed=self.allow_demo_reset and self.bank_id == self.demo_bank_id)

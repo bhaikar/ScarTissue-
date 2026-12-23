@@ -4,6 +4,8 @@
 
 `hindsight_memory.py` wraps recall, retention, listing and bank reset. `llm_client.py` requests and validates structured Groq responses.
 
+Use replay.py for offline INC-101 recordings. bank_reset.py checks the golden seed IDs before an explicitly confirmed deletion and compares the clone against its source. Live repetition remains unverified.
+
 Preserve document IDs, source IDs, tag scope and failed outcomes. Separate empty recall from provider failure. Verify SDK signatures before changes. Avoid stacking retries or exposing credentials. Bank deletion and bulk calls need explicit authorization.
 
 ## Verification
@@ -12,7 +14,7 @@ From `Part-A/backend/`, run `python -m pytest -q tests/test_hindsight_mapping.py
 
 ## Current checkpoint
 
-Phase 2.6. The comparison returned 12/20 usable GPT-OSS answers and 9/20 Qwen answers. All 21 responses passed schema validation. The other 19 attempts were rate-limited. See the project guide for the fallback override.
+Phase 2.8. All three INC-101 modes replay offline. The first temporary clone verified nine document hashes. Immediate reuse returned HTTP 400. A second live reset remains unverified. See docs/hindsight-findings.md.
 
 A format rejection can change response format on the same model. Use FallbackDiagnosisClient.configured() only for ordinary diagnoses. Its secondary is configurable with LLM_FALLBACK_MODEL.
 

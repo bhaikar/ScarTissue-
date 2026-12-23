@@ -54,13 +54,17 @@ Part A paths below are relative to `Part-A/`. Shared documentation is at the rep
 - `create_bank(mission, retain_mission, retain_custom_instructions, retain_extraction_mode, ...)`, `clone_bank(bank_id, target_bank_id, include_data=True, include_bank_config=True, include_history=False)`, `delete_bank(bank_id)`
 - Document deletion exists at `DocumentsApi.delete_document`; **exact call signature unverified**.
 
-**Still to test (record answers in `docs/hindsight-findings.md`):**
+**Measured so far**
 
-1. Do recalled facts keep the *failed* outcome (negation), or lose it?
+The smoke and INC-101 checks preserved failed outcomes. The first temporary clone matched nine document hashes. Immediate reuse of the deleted ID returned HTTP 400. Check [the findings](docs/hindsight-findings.md) before any live reset. Use `DEMO_MODE=replay` and `python -m scripts.diagnose --mode on` from Part A for a provider-free demonstration.
+
+**Still to test**
+
+1. How reliably do other incidents preserve failed outcomes?
 2. Does tagging by service fragment observations across services (`observation_scopes`)?
 3. Retain and recall latency; does a 30s timeout suffice?
 4. Does a bank `retain_mission` / directive help preserve failure outcomes?
-5. Does clone_bank work quickly enough for demo reset, and does the clone start from a clean "before" state?
+5. Can a delayed second clone reuse the same ID and restore the original document hashes?
 
 ## Environment and commands
 

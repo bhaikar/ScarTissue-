@@ -3,6 +3,13 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
+
+import pytest
+from app.contracts import MemoryUnavailable
+from app.integrations.bank_reset import DEMO, GOLDEN, wait_for_clone
+from app.integrations.hindsight_memory import HindsightMemoryService
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,6 +39,7 @@ class FakeClient:
     def delete_bank(self, bank):
         self.calls.append(("delete_bank", bank))
         self.state["demo"] = []
+        return SimpleNamespace(success=True)
 
     def clone_bank(self, source, target, **kwargs):
         self.calls.append(("clone_bank", source, target))
@@ -91,17 +99,31 @@ def test_seed_twice_has_no_duplicate_document_ids(tmp_path):
     assert len(fake.state["golden"]) == len(set(fake.state["golden"]))
 
 
-def test_reset_twice_has_same_state(tmp_path):
+def test_reset_twice_has_same_state(tmp_path, monkeypatch):
+    monkeypatch.setattr("app.integrations.bank_reset.time.sleep", lambda _: None)
     seed = load("seed_for_reset", "seed.py")
     reset = load("reset_twice", "reset_memory.py")
     seed.RESULTS = tmp_path / "seed.json"
     reset.RESULTS = tmp_path / "reset.json"
     fake = FakeClient()
     seed.run(fake, live=True)
+    async def listing(bank, **kwargs):
+        docs = fake.state["golden" if bank == GOLDEN else "demo"]
+        return SimpleNamespace(total=len(docs), items=[
+            SimpleNamespace(id=key, content_hash="hash-" + key) for key in docs
+        ])
+
+    fake.documents = SimpleNamespace(list_documents=listing)
+    status = AsyncMock(return_value=SimpleNamespace(status="completed"))
+    fake.operations = SimpleNamespace(get_operation_status=status)
     reset.run(fake, live=True, yes_delete=True)
     first_state = list(fake.state["demo"])
+    fake.state["demo"].append("test-marker")
     reset.run(fake, live=True, yes_delete=True)
     assert fake.state["demo"] == first_state
+    assert len(first_state) == 9
+    assert status.await_count == 2 and status.await_args.args[0] == GOLDEN
+    assert json.loads(reset.RESULTS.read_text())["verified"] is True
 
 
 def test_output_json_excludes_environment_values(tmp_path, monkeypatch):
@@ -118,3 +140,98 @@ def test_output_json_excludes_environment_values(tmp_path, monkeypatch):
     text = seed.RESULTS.read_text(encoding="utf-8") + reset.RESULTS.read_text(encoding="utf-8")
     for value in secrets.values():
         assert value not in text
+
+
+def test_adapter_requires_confirmation_and_exact_banks_before_delete():
+    client = Mock()
+    for config in (dict(bank_id=DEMO), dict(bank_id=GOLDEN, allow_demo_reset=True),
+                   dict(bank_id="other", demo_bank_id="other", allow_demo_reset=True),
+                   dict(bank_id=DEMO, golden_bank_id="other", allow_demo_reset=True)):
+        with pytest.raises(MemoryUnavailable):
+            HindsightMemoryService(client, **config).reset()
+    client.delete_bank.assert_not_called()
+    client.documents.list_documents = AsyncMock(return_value=SimpleNamespace(total=0, items=[]))
+    with pytest.raises(MemoryUnavailable):
+        HindsightMemoryService(client, bank_id=DEMO, allow_demo_reset=True).reset()
+    client.delete_bank.assert_not_called()
+
+
+@pytest.mark.parametrize("status", ["failed", "pending", "completed"])
+def test_reset_fails_on_error_timeout_or_content_drift(status):
+    client = Mock()
+    client.operations.get_operation_status = AsyncMock(return_value=SimpleNamespace(status=status))
+    client.documents.list_documents = AsyncMock(return_value=SimpleNamespace(
+        total=1, items=[SimpleNamespace(id="doc", content_hash="changed")]
+    ))
+    with pytest.raises(MemoryUnavailable):
+        wait_for_clone(client, GOLDEN, DEMO, "operation", {"doc": "original"}, polls=2, interval=0)
+    assert client.operations.get_operation_status.await_count == (2 if status == "pending" else 1)
+
+
+def test_clone_requires_confirmed_deletion(monkeypatch):
+    monkeypatch.setattr("app.integrations.bank_reset.baseline", lambda *args: {"x": "hash"})
+    client = Mock()
+    client.delete_bank.return_value.success = False
+    with pytest.raises(MemoryUnavailable, match="deletion"):
+        HindsightMemoryService(client, bank_id=DEMO, allow_demo_reset=True).reset()
+    client.clone_bank.assert_not_called()
+
+
+def test_clone_failure_after_delete_stays_visible(monkeypatch):
+    monkeypatch.setattr("app.integrations.bank_reset.baseline", lambda *args: {"x": "hash"})
+    wait = Mock()
+    monkeypatch.setattr("app.integrations.bank_reset.time.sleep", wait)
+    client = Mock()
+    client.delete_bank.return_value.success = True
+    client.clone_bank.side_effect = RuntimeError("rejected")
+    with pytest.raises(MemoryUnavailable, match="reset failed"):
+        HindsightMemoryService(client, bank_id=DEMO, allow_demo_reset=True).reset()
+    wait.assert_called_once_with(15)
+    client.delete_bank.assert_called_once_with(DEMO)
+    client.clone_bank.assert_called_once_with(
+        GOLDEN, DEMO, include_data=True, include_bank_config=True, include_history=False
+    )
+
+
+@pytest.mark.parametrize("reuse_rejected", [True, False])
+def test_disposable_reset_count_and_cleanup(monkeypatch, reuse_rejected):
+    from scripts.reset_check import MAX_OPERATIONS, verify_reset
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    client, banks, report = Mock(), {}, {}
+    client.retain_batch.side_effect = lambda bank, items, **kw: (
+        banks.update({bank: {d["document_id"]: "hash" for d in items}})
+        or SimpleNamespace(success=True, bank_id=bank, items_count=len(items))
+    )
+
+    async def listing(bank, **kwargs):
+        return SimpleNamespace(total=len(banks[bank]), items=[
+            SimpleNamespace(id=k, content_hash=v) for k, v in banks[bank].items()
+        ])
+
+    def clone(source, target, **kwargs):
+        if reuse_rejected and report["verified_clones"]:
+            raise RuntimeError("reuse rejected")
+        assert target not in banks
+        banks[target] = dict(banks[source])
+        return "operation"
+
+    client.clone_bank.side_effect = clone
+    client.documents.list_documents = listing
+    client.operations.get_operation_status = AsyncMock(side_effect=[
+        SimpleNamespace(status=s) for s in ["pending", "completed"] * 2
+    ])
+    client.retain.side_effect = lambda bank, document_id, **kw: (
+        banks[bank].update({document_id: "marker"}) or SimpleNamespace(success=True, bank_id=bank)
+    )
+    client.delete_bank.side_effect = lambda bank: SimpleNamespace(success=bool(banks.pop(bank)))
+    if reuse_rejected:
+        with pytest.raises(RuntimeError, match="reuse rejected"):
+            verify_reset(client, report)
+        assert report["verified_clones"] == 1
+    else:
+        verify_reset(client, report)
+        assert report["verified_clones"] == 2
+        assert report["calls"] == MAX_OPERATIONS
+    assert report["cleanup_complete"] and not banks
+    assert all(call.args[0].startswith("scar-tissue-phase2-")
+               for call in client.delete_bank.call_args_list)

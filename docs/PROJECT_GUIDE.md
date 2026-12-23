@@ -113,7 +113,7 @@ The comparison asks whether selective recall adds value over current evidence al
 2. [`HindsightMemoryService`](../Part-A/backend/app/integrations/hindsight_memory.py) requests `world`, `experience` and `observation` facts with budget `mid`, `max_tokens=4096`, source facts requested, and `all_strict` matching on `org:demo` for cross-service history. The adapter maps fact ID, document ID, incident ID, text, type and occurrence times. It first looks for an incident ID in metadata, then parses a `seed:` or `incident:` document ID.
 3. The mapper accepts results, items, facts or memories. It deduplicates available source facts by ID. A valid empty response is distinct from a malformed response. Unavailable and malformed responses raise `MemoryUnavailable`.
 4. `retain()` passes a `MemoryDocument` with content, timestamp, stable ID, string metadata and tags to the configured bank with `retain_async=False`. It checks success, bank and synchronous completion before returning the ID. Listing paginates and filters by mapped incident ID to include corrections as well as seeds.
-5. The planned baseline bank is `scar-tissue-golden`. The working bank is `scar-tissue-demo`. The adapter's reset deletes the demo target, then clones golden data and configuration without history. These are separate remote operations. A failed clone can leave the demo bank absent.
+5. [Bank reset](../Part-A/backend/app/integrations/bank_reset.py) checks the nine seed IDs and content hashes before deleting demo. The adapter requires `bank_id=scar-tissue-demo` and explicit `allow_demo_reset=True`. It waits after confirmed deletion, clones data and configuration without history, polls the source operation and verifies target hashes. A failed clone may leave demo absent. See [reset limitations](hindsight-findings.md#disposable-reset).
 
 [`renderers.py`](../Part-A/backend/app/rendering/renderers.py) turns mappings into deterministic text. A postmortem includes symptoms, root cause, explicitly failed and successful attempts with verification, applicability, contradictions and prevention. Other outcome labels, including `UNKNOWN`, do not enter those two groups. The shared corpus builder appends only the runbook outcomes associated with each source incident. Corrections and resolutions have separate renderers so the original history can survive later changes.
 
@@ -337,7 +337,7 @@ $env:DATABASE_URL = 'sqlite:///' + $testDb.Replace('\', '/')
 | `HINDSIGHT_BANK_ID` | The staged diagnosis reads `--bank`, then this variable, then defaults to `scar-tissue-golden`. The live seed targets golden explicitly. Part B's default setting is `scar-tissue-demo`. |
 | `LLM_FALLBACK_MODEL` | Sets the optional secondary for Part A. The agreed `qwen/qwen3-32b` was missing from the account listing. Set an available ID explicitly for failover. |
 | `LLM_API_KEY`, `LLM_MODEL` | Both are required by Part A's Groq client. In Part B, `LLM_MODEL` only labels the fake result, defaulting to `fake-diagnosis-v1`. |
-| `DEMO_MODE`, `ENVIRONMENT` | Part B defaults to `fake` and `development`. Changing the string does not switch implementations. Part A tests set `DEMO_MODE=replay` but no replay cache is wired. |
+| `DEMO_MODE`, `ENVIRONMENT` | Part B defaults to fake and development. Part A's diagnose CLI reads DEMO_MODE from the process and defaults to replay. A live request requires both DEMO_MODE=live and the explicit --live flag. |
 | `DATABASE_URL`, `FRONTEND_ORIGIN` | Part B database engine and allowed browser origin. Set before importing the app. |
 | `VITE_API_URL` | Frontend API base, including `/api`. Only public configuration belongs in the browser. |
 
@@ -353,8 +353,10 @@ Paths below are relative to [`Part-A/backend/scripts/`](../Part-A/backend/script
 | [`check_keys.py`](../Part-A/backend/scripts/check_keys.py) | Makes live Groq model-list and Hindsight bank-list requests when configured. Reports status without key values. It can exit zero even when a provider check fails. |
 | [`hindsight_smoke.py`](../Part-A/backend/scripts/hindsight_smoke.py) | Live by default. Exercises duplicate writes, preservation of failed outcomes, tag filters, timing and bank instructions on two banks. Writes `_smoke_output.json`. Optional cleanup deletes banks created by this run. |
 | [`seed.py`](../Part-A/backend/scripts/seed.py) | Defaults to a local plan in `_seed_output.json`. Renders **nine reviewed** incidents with stable IDs. Accepts only the golden bank. Live mode requires a client supplied by a caller. |
+| [`diagnose.py`](../Part-A/backend/scripts/diagnose.py) | Replays a recorded INC-101 mode by default. Explicit live use enables the fallback client and reads Hindsight only in memory-on mode. |
+| [`reset_check.py`](../Part-A/backend/scripts/reset_check.py) | Prints a plan by default. With separate approval, checks two clones, a test marker and cleanup in disposable banks. Up to 16 operations. |
 | [`reset_memory.py`](../Part-A/backend/scripts/reset_memory.py) | Defaults to a local plan in `_reset_output.json`. Live operation needs an injected client and deletion confirmation. Restricts source to golden and target to demo. Deletes demo before cloning. |
-| [`live_gate.py`](../Part-A/backend/scripts/live_gate.py) | Requires `--stage` with `bake_off`, `smoke`, `seed` or `diagnose`. Defaults to a printed plan with zero provider calls. Live stages write `Part-A/eval/results/live_gate_<stage>.json`. |
+| [`live_gate.py`](../Part-A/backend/scripts/live_gate.py) | Requires `--stage` with `bake_off`, `smoke`, `seed` or `diagnose`. Defaults to a printed plan with zero provider calls. Live stages write to `Part-A/eval/results/`. The smoke and seed reports use `live_gate_<stage>.json`. |
 
 The staged seed creates golden, retains nine historical documents and repeats the first two IDs. The staged smoke test creates a fresh bank, checks document count after two writes and checks failed-fix evidence. Deletion requires explicit `--cleanup` authorization. The [model comparison](../Part-A/backend/scripts/model_comparison.py) rotates INC-101 through INC-104 in memory-off mode for 20 attempts per model. The 42-request ceiling includes at most one format switch per candidate. Run `python -m scripts.live_gate --stage bake_off --models openai/gpt-oss-120b qwen/qwen3.8-27b --pause 1` to inspect the plan. A live comparison writes `model_comparison.json` separately from the original failure. The [diagnosis check](../Part-A/backend/scripts/diagnosis_check.py) runs INC-101 through DiagnosisService in three modes, with a pinned model and no SDK retries. Preview the disposable-bank run with `python -m scripts.live_gate --stage diagnose --temporary --cap 10 --pause 36`. Live use needs provider and deletion approval. This option creates a fresh bank, seeds twice by batch, checks document IDs, recalls once and cleans up. Omitting `--temporary` reads the configured bank without modifying it.
 
@@ -415,6 +417,29 @@ The [first attempt](../Part-A/eval/results/phase2_diagnose_413.json) retained tw
 
 All three passed ID membership checks. The memory-on answer described historical similarity as confirmation, which overstates the evidence. Review proposed actions and verify the current cause independently. One example cannot establish a general improvement.
 
+### Replay and reset
+
+From `Part-A/backend/` with its virtual environment active, use the following PowerShell commands for the offline demonstration.
+
+```powershell
+$env:DEMO_MODE = "replay"
+python -m scripts.diagnose --mode off
+python -m scripts.diagnose --mode on
+python -m scripts.diagnose --mode full_context
+```
+
+[ReplayService](../Part-A/backend/app/integrations/replay.py) reconstructs each recorded prompt, checks its SHA-256 fingerprint, validates the saved model response and reruns citation and confidence checks. The displayed latency belongs to the original capture. A changed input, unsupported incident or mismatched model fails locally without provider access. This path demonstrates the recorded INC-101 scenario only. It does not measure new learning.
+
+At Phase 2.8, `python -B -m pytest -p no:cacheprovider -q tests` with an isolated temporary directory passed 96 tests. All three replay commands returned valid results. Dependency and scale fixture checks passed. The [live reset experiment](hindsight-findings.md#disposable-reset) verified one clone. Immediate reuse failed with HTTP 400. Repeated reset passed only with offline doubles. No shared bank was changed.
+
+| Phase 2 provider use | Groq requests | Hindsight operations |
+|---|---:|---:|
+| Smoke, schema probe and model listing | 2 | 6 |
+| Two candidate runs | 40 | 0 |
+| Initial and bounded three-mode comparisons | 5 | 12 |
+| First disposable reset experiment | 0 | 11 |
+| Total | 47 | 29 |
+
 ## Integration priorities
 
 These are suggested next steps based on the observed implementation and the team's acceptance criteria. They describe remaining work.
@@ -424,6 +449,6 @@ These are suggested next steps based on the observed implementation and the team
 3. **Connect real services behind the agreed interfaces.** Wire the Part A clients into Part B, adapt learning payloads to the renderers, distinguish empty retrieval from failure, and preserve failed validation status in the API and UI. Keep a clearly labeled offline path.
 4. **Finish the learning and approval guarantees.** Retry pending or failed writes with the same record and document ID, detect conflicting idempotency keys, enforce proposal state at creation, validate source incidents, implement rejection and record audit events. Coordinate local reset with the intended bank reset.
 5. **Demonstrate the result.** Run the same unseen incident before and after a verified correction, independently check the recalled document, and compare all three modes. Verify the lock, TLS, sparse and injected-log controls. Backtest against deployment history, approve the rule and show the new search deployment blocked while the safe control passes.
-6. **Prepare reproducible evidence.** The planned evaluation runner, replay path, learning-curve JSON and chart, Hindsight findings and demo recovery runbook are absent from this checkout. Record actual scenario counts, validation results, latency and cost when measured. Rehearse from a clean reset and retain a backup recording.
+6. **Prepare reproducible evidence.** Extend the recorded INC-101 replay to evaluation scenarios, build the learning-curve dataset and chart, and verify the live reset recovery procedure. Record actual scenario counts, validation results, latency and cost when measured. Rehearse from a clean reset and retain a backup recording.
 
 The team brief also lists a live demo, repository, Hindsight explanation, Band AI desktop usage and individual article, post and video deliverables. The [team's open-items list](TEAM_PROMPT.md#19-open-items-to-resolve-before-building) leaves the deadline, official content guide and hosting decisions open. Their current status cannot be inferred from the source tree.
