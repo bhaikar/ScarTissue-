@@ -12,8 +12,8 @@ From `Part-A/backend/`, run `python -m pytest -q tests/test_hindsight_mapping.py
 
 ## Current checkpoint
 
-Phase 2.5. The shared strict JSON schema passed a live INC-101 probe. Invalid or incomplete answers remain explicit errors. The original report lacks enough detail to attribute that old failure.
+Phase 2.6. The comparison returned 12/20 usable GPT-OSS answers and 9/20 Qwen answers. All 21 responses passed schema validation. The other 19 attempts were rate-limited. See the project guide for the fallback override.
 
-Groq fallback changes the response format on the same model. The Hindsight mapper accepts several response shapes. Live source lineage and filtering need confirmation.
+A format rejection can change response format on the same model. Use FallbackDiagnosisClient.configured() only for ordinary diagnoses. Its secondary is configurable with LLM_FALLBACK_MODEL.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

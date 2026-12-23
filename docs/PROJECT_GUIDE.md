@@ -120,7 +120,7 @@ The comparison asks whether selective recall adds value over current evidence al
 ### Prompt, model and result validation
 
 - [`prompts/diagnosis.py`](../Part-A/backend/app/prompts/diagnosis.py) serializes observation-time fields only into a `CURRENT_EVIDENCE` data block and puts history in `HISTORY_<mode>`. It labels evidence as untrusted, requests competing explanations and missing checks, and forbids claims of execution. The prompt and provider use one nested schema derived from DiagnosisOutput. All fields must be present and unknown keys are rejected.
-- [`GroqDiagnosisClient`](../Part-A/backend/app/integrations/llm_client.py) uses `LLM_MODEL`, temperature 0.1, a 4,096 completion-token ceiling, a 30-second default timeout and two SDK retries by default. It first requests strict JSON Schema using the Pydantic model. A recognized response-format rejection with HTTP 400 or 422 triggers a JSON-object request to the **same model**. The candidate models are `openai/gpt-oss-120b` and `qwen/qwen3-32b`. Automatic model switching is absent.
+- [`GroqDiagnosisClient`](../Part-A/backend/app/integrations/llm_client.py) uses `LLM_MODEL`, temperature 0.1, a 4,096 completion-token ceiling, a 30-second default timeout and two SDK retries by default. It first requests strict JSON Schema using the Pydantic model. A recognized response-format rejection with HTTP 400 or 422 triggers a JSON-object request to the **same model**. For ordinary diagnoses, `FallbackDiagnosisClient.configured()` allows a single model switch on invalid output, timeout, unavailable model, rate limit or server failure. It disables SDK retries. Billing, authentication and permission failures propagate. Comparisons pin one model per run.
 - Transport and provider errors map to `ModelUnavailable`. Truncated, empty, malformed or schema-invalid output raises `ModelOutputInvalid`. [`DiagnosisOutput`](../Part-A/backend/app/contracts.py) groups summary, low/medium/high confidence, hypotheses, recommended actions, approaches to avoid and missing evidence. Actions require `requires_approval=true`.
 - [`validate_citations`](../Part-A/backend/app/services/diagnosis_logic.py) compares structured `supporting_incident_ids` with the current incident and available history. It raises `CitationValidationFailed` for unknown IDs. The orchestrator catches validation exceptions and returns `validation_status="validation_failed"` with the output still attached. Consumers need to check the status. Free-text references and whether a source truly supports the claim are outside this check.
 - Confidence is capped at `low` when no unique supporting ID is cited or fewer than two of symptoms, metrics, diagnostic evidence and deployment are populated. The code counts contradictions and history items but does not use those counts in the cap. A cited current ID also counts toward support.
@@ -335,6 +335,7 @@ $env:DATABASE_URL = 'sqlite:///' + $testDb.Replace('\', '/')
 |---|---|
 | `HINDSIGHT_API_URL`, `HINDSIGHT_API_KEY` | Part A provider scripts use these to create a Hindsight client. The adapter takes an injected client. |
 | `HINDSIGHT_BANK_ID` | The staged diagnosis reads `--bank`, then this variable, then defaults to `scar-tissue-golden`. The live seed targets golden explicitly. Part B's default setting is `scar-tissue-demo`. |
+| `LLM_FALLBACK_MODEL` | Sets the optional secondary for Part A. The agreed `qwen/qwen3-32b` was missing from the account listing. Set an available ID explicitly for failover. |
 | `LLM_API_KEY`, `LLM_MODEL` | Both are required by Part A's Groq client. In Part B, `LLM_MODEL` only labels the fake result, defaulting to `fake-diagnosis-v1`. |
 | `DEMO_MODE`, `ENVIRONMENT` | Part B defaults to `fake` and `development`. Changing the string does not switch implementations. Part A tests set `DEMO_MODE=replay` but no replay cache is wired. |
 | `DATABASE_URL`, `FRONTEND_ORIGIN` | Part B database engine and allowed browser origin. Set before importing the app. |
@@ -355,7 +356,7 @@ Paths below are relative to [`Part-A/backend/scripts/`](../Part-A/backend/script
 | [`reset_memory.py`](../Part-A/backend/scripts/reset_memory.py) | Defaults to a local plan in `_reset_output.json`. Live operation needs an injected client and deletion confirmation. Restricts source to golden and target to demo. Deletes demo before cloning. |
 | [`live_gate.py`](../Part-A/backend/scripts/live_gate.py) | Requires `--stage` with `bake_off`, `smoke`, `seed` or `diagnose`. Defaults to a printed plan with zero provider calls. Live stages write `Part-A/eval/results/live_gate_<stage>.json`. |
 
-The staged seed creates golden, retains nine historical documents and repeats the first two IDs. The staged smoke test creates a fresh bank, checks document count after two writes and checks failed-fix evidence. Deletion requires explicit `--cleanup` authorization. The default model experiment plans 10 calls per candidate, compared with 20 per candidate in the team task list. The diagnosis stage assembles prompts for `INC-101` in all three modes and calls Groq directly. It skips the orchestrator's final citation and confidence checks. The script counts wrapped calls, so internal format fallbacks, SDK retries and recall during prompt assembly can make actual network traffic differ from the reported count.
+The staged seed creates golden, retains nine historical documents and repeats the first two IDs. The staged smoke test creates a fresh bank, checks document count after two writes and checks failed-fix evidence. Deletion requires explicit `--cleanup` authorization. The [model comparison](../Part-A/backend/scripts/model_comparison.py) rotates INC-101 through INC-104 in memory-off mode for 20 attempts per model. The 42-request ceiling includes at most one format switch per candidate. Run `python -m scripts.live_gate --stage bake_off --models openai/gpt-oss-120b qwen/qwen3.8-27b --pause 1` to inspect the plan. A live comparison writes `model_comparison.json` separately from the original failure. The diagnosis stage assembles prompts for `INC-101` in all three modes and calls Groq directly. It skips the orchestrator's final citation and confidence checks. The script counts wrapped calls, so internal format fallbacks, SDK retries and recall during prompt assembly can make actual network traffic differ from the reported count.
 
 ## Verification
 
@@ -392,6 +393,15 @@ Use the [workflow runs](https://github.com/bhaikar/ScarTissue-/actions/workflows
 | Live services and UI | No live provider calls or browser walkthrough were run. Test resets targeted a disposable SQLite database. |
 
 The corrected [strict output format](https://console.groq.com/docs/structured-outputs) was accepted by `openai/gpt-oss-120b` in one live memory-off INC-101 probe (1,730 ms). That confirms parsing for this call only. The first [model comparison result](../Part-A/eval/results/live_gate_bake_off.json) records one call, `ModelOutputInvalid` and an empty completed-stage list. It cannot establish a winning model, diagnosis quality, retrieval accuracy, a learning curve or a successful live demo. The offline prompt test checks where an injected instruction appears. It cannot establish how a live model will respond.
+
+### Phase 2 model comparison
+
+| Candidate | Schema-valid responses | Usable attempts | HTTP 429 | Median successful latency |
+|---|---:|---:|---:|---:|
+| [openai/gpt-oss-120b](../Part-A/eval/results/phase2_primary.json) | 12/12 | 12/20 | 8 | 1,884.5 ms |
+| [qwen/qwen3.8-27b](../Part-A/eval/results/phase2_fallback.json) | 9/9 | 9/20 | 11 | 1,268 ms |
+
+Both runs used strict JSON Schema, disabled retries and a one-second pause with 15 seconds of additional backoff on HTTP 429. The runs overlapped on one account. Schema validity tied and the primary delivered more usable responses in this sample. Keep GPT-OSS 120B as primary. Quotas and scheduling limit comparisons of availability. These figures say nothing about diagnostic correctness. The listed Qwen candidate was tested because the locked fallback was absent from the account listing. Its use requires an explicit override.
 
 ## Integration priorities
 

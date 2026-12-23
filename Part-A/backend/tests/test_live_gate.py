@@ -7,10 +7,10 @@ def test_default_cap_covers_worst_case(stage):
 
 def test_bake_off_plan_numbers():
     result = plan("bake_off", DEFAULT_CAPS["bake_off"], 3.0, "scar-tissue-golden")
-    assert result["groq_planned"] == 20
-    assert result["groq_worst_case"] == 22
-    assert result["call_cap"] == 22
-    assert result["estimated_worst_case"] == 22
+    assert result["groq_planned"] == 40
+    assert result["groq_worst_case"] == 42
+    assert result["call_cap"] == 42
+    assert result["estimated_worst_case"] == 42
 
 def test_smoke_rejects_protected_banks():
     with pytest.raises(ValueError): validate_stage_bank("smoke", "scar-tissue-golden")

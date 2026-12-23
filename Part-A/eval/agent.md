@@ -12,7 +12,7 @@ Compare each report with its producing script in [backend/scripts](../backend/sc
 
 ## Current checkpoint
 
-Phase 2.4 verified a live repeated write, one document and two linked facts. The six recorded operations included cleanup of only the temporary bank.
+Phase 2.6. The comparison returned 12/20 usable GPT-OSS answers and 9/20 Qwen answers. All 21 responses passed schema validation. The other 19 attempts were rate-limited. See the project guide for the fallback override.
 
 The staged gate produces JSON. A full evaluation runner and learning-curve dataset are pending.
 

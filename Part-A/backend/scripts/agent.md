@@ -12,8 +12,8 @@ From `Part-A/backend/`, use `python -B scripts/generate_scale_set.py --check` fo
 
 ## Current checkpoint
 
-Phase 2.4. Hindsight checks now distinguish empty recall, unconfirmed writes and duplicate documents. See docs/hindsight-findings.md for the extent of verification.
+Phase 2.6. The comparison returned 12/20 usable GPT-OSS answers and 9/20 Qwen answers. All 21 responses passed schema validation. The other 19 attempts were rate-limited. See the project guide for the fallback override.
 
-Both seed paths read the nine reviewed postmortems from app/history.py. Repeated probes reuse the same tags, metadata and IDs.
+Use model_comparison.py through live_gate.py for schema checks. Count HTTP attempts and returned responses separately. Both seed paths read the nine reviewed postmortems from app/history.py. Repeated probes reuse the same tags, metadata and IDs.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

@@ -12,7 +12,7 @@ From `Part-A/backend/`, run `python -m pytest -q tests/test_contracts.py tests/t
 
 ## Current checkpoint
 
-Phase 2.5. The shared strict JSON schema passed a live INC-101 probe. Invalid or incomplete answers remain explicit errors. The original report lacks enough detail to attribute that old failure.
+Phase 2.6. The comparison returned 12/20 usable GPT-OSS answers and 9/20 Qwen answers. All 21 responses passed schema validation. The other 19 attempts were rate-limited. See the project guide for the fallback override.
 
 Part A uses string logs and metric mappings. Part B uses structured lists. Both declare their own enums, which matters for identity checks.
 

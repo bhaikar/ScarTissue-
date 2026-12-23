@@ -1,0 +1,142 @@
+{
+  "model_id": "openai/gpt-oss-120b",
+  "mode": "off",
+  "requested": 20,
+  "attempts": 20,
+  "requests": 20,
+  "valid": 12,
+  "valid_rate": 0.6,
+  "median_valid_ms": 1884.5,
+  "records": [
+    {
+      "incident_id": "INC-101",
+      "failure_kind": "ok",
+      "latency_ms": 2599,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-102",
+      "failure_kind": "ok",
+      "latency_ms": 1802,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-103",
+      "failure_kind": "ok",
+      "latency_ms": 1539,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-104",
+      "failure_kind": "provider_error",
+      "status": 429,
+      "latency_ms": 71,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-101",
+      "failure_kind": "ok",
+      "latency_ms": 1864,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-102",
+      "failure_kind": "provider_error",
+      "status": 429,
+      "latency_ms": 90,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-103",
+      "failure_kind": "ok",
+      "latency_ms": 2169,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-104",
+      "failure_kind": "ok",
+      "latency_ms": 1634,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-101",
+      "failure_kind": "provider_error",
+      "status": 429,
+      "latency_ms": 79,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-102",
+      "failure_kind": "ok",
+      "latency_ms": 1554,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-103",
+      "failure_kind": "provider_error",
+      "status": 429,
+      "latency_ms": 74,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-104",
+      "failure_kind": "ok",
+      "latency_ms": 2501,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-101",
+      "failure_kind": "provider_error",
+      "status": 429,
+      "latency_ms": 82,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-102",
+      "failure_kind": "ok",
+      "latency_ms": 1797,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-103",
+      "failure_kind": "provider_error",
+      "status": 429,
+      "latency_ms": 76,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-104",
+      "failure_kind": "ok",
+      "latency_ms": 2439,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-101",
+      "failure_kind": "ok",
+      "latency_ms": 1905,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-102",
+      "failure_kind": "provider_error",
+      "status": 429,
+      "latency_ms": 82,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-103",
+      "failure_kind": "ok",
+      "latency_ms": 1969,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-104",
+      "failure_kind": "provider_error",
+      "status": 429,
+      "latency_ms": 87,
+      "response_mode": "json_schema"
+    }
+  ],
+  "responses": 12,
+  "schema_valid_rate": 1.0
+}

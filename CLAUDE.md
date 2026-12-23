@@ -38,6 +38,7 @@ Part A paths below are relative to `Part-A/`. Shared documentation is at the rep
 - Memory-on diagnosis = Hindsight `recall` → **our own LLM** (not `reflect`) with the shared prompt and schema.
 - Three modes: `off`, `on`, `full_context`. Same model, settings, prompt, and schema; only the history input differs.
 - LLM: Groq `openai/gpt-oss-120b`, fallback `qwen/qwen3-32b`, chosen by measured schema-valid rate (bake-off), not assumption.
+- The account listing lacked the planned fallback. See [measured candidates](docs/PROJECT_GUIDE.md#verification) before enabling failover. Keep model switching disabled during comparisons.
 - Live bank `scar-tissue-demo` is cloned from golden bank `scar-tissue-golden` on every reset.
 - Document IDs: `seed:INC-017:postmortem`, `incident:INC-031:correction:001`, `incident:INC-101:resolution:001`.
 - Tags `org:demo`, `service:<name>`, `env:prod`. Metadata values are strings only.
@@ -71,7 +72,7 @@ python -m pip install -r requirements.txt
 pytest -q
 ```
 
-`.env` variables (names only): `HINDSIGHT_API_URL`, `HINDSIGHT_API_KEY`, `HINDSIGHT_BANK_ID`, `LLM_API_KEY`, `LLM_MODEL`, `DEMO_MODE`.
+`.env` variables (names only): `HINDSIGHT_API_URL`, `HINDSIGHT_API_KEY`, `HINDSIGHT_BANK_ID`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_FALLBACK_MODEL` (optional override), `DEMO_MODE`.
 See [script behavior and side effects](docs/PROJECT_GUIDE.md#scripts-and-external-effects).
 
 ## How to work

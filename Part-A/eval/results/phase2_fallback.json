@@ -1,0 +1,145 @@
+{
+  "model_id": "qwen/qwen3.8-27b",
+  "mode": "off",
+  "requested": 20,
+  "attempts": 20,
+  "requests": 20,
+  "valid": 9,
+  "valid_rate": 0.45,
+  "median_valid_ms": 1268,
+  "records": [
+    {
+      "incident_id": "INC-101",
+      "failure_kind": "ok",
+      "latency_ms": 1191,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-102",
+      "failure_kind": "provider_error",
+      "status": 429,
+      "latency_ms": 74,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-103",
+      "failure_kind": "ok",
+      "latency_ms": 2394,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-104",
+      "failure_kind": "ok",
+      "latency_ms": 1024,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-101",
+      "failure_kind": "provider_error",
+      "status": 429,
+      "latency_ms": 81,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-102",
+      "failure_kind": "provider_error",
+      "status": 429,
+      "latency_ms": 240,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-103",
+      "failure_kind": "ok",
+      "latency_ms": 1181,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-104",
+      "failure_kind": "provider_error",
+      "status": 429,
+      "latency_ms": 77,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-101",
+      "failure_kind": "ok",
+      "latency_ms": 1658,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-102",
+      "failure_kind": "provider_error",
+      "status": 429,
+      "latency_ms": 93,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-103",
+      "failure_kind": "ok",
+      "latency_ms": 1268,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-104",
+      "failure_kind": "provider_error",
+      "status": 429,
+      "latency_ms": 79,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-101",
+      "failure_kind": "ok",
+      "latency_ms": 1227,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-102",
+      "failure_kind": "provider_error",
+      "status": 429,
+      "latency_ms": 86,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-103",
+      "failure_kind": "provider_error",
+      "status": 429,
+      "latency_ms": 186,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-104",
+      "failure_kind": "ok",
+      "latency_ms": 2055,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-101",
+      "failure_kind": "provider_error",
+      "status": 429,
+      "latency_ms": 84,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-102",
+      "failure_kind": "ok",
+      "latency_ms": 3427,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-103",
+      "failure_kind": "provider_error",
+      "status": 429,
+      "latency_ms": 65,
+      "response_mode": "json_schema"
+    },
+    {
+      "incident_id": "INC-104",
+      "failure_kind": "provider_error",
+      "status": 429,
+      "latency_ms": 186,
+      "response_mode": "json_schema"
+    }
+  ],
+  "responses": 9,
+  "schema_valid_rate": 1.0
+}

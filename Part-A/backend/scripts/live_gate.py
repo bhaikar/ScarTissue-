@@ -1,7 +1,4 @@
-"""Staged live gate. Default is dry-run; never run live from this agent.
-
-All live behavior is UNVERIFIED against live Hindsight Cloud/Groq.
-"""
+"""Staged provider checks. Print a zero-call plan unless --live is explicit."""
 from __future__ import annotations
 
 import argparse
@@ -25,7 +22,8 @@ from hindsight_client import Hindsight
 
 from app.contracts import Incident, MemoryDocument, MemoryMode
 from app.integrations.hindsight_memory import HindsightMemoryService
-from app.integrations.llm_client import GroqDiagnosisClient, classify_response_details, should_fallback_to_json_object
+from app.integrations.llm_client import GroqDiagnosisClient
+from scripts.model_comparison import run_model, rank_models
 from app.prompts.diagnosis import build_diagnosis_prompt
 from app.history import historical, seed_documents
 
@@ -34,10 +32,8 @@ FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "incidents.json"
 MODELS = ["openai/gpt-oss-120b", "qwen/qwen3-32b"]
 MISSION = "Organizational memory for production incident response. Remember what was observed, what was tried, what failed, what succeeded, and under which conditions each lesson applies or does not apply."
 RETAIN_MISSION = "Extract each incident as discrete facts. Keep the outcome attached to every action: record failed remediations explicitly as failed, including the measured worsening, and never merge them into success. Preserve incident ID, service, root cause, applicability conditions and contradicting conditions as separate facts. Do not generalize a lesson beyond its stated conditions."
-DEFAULT_CAPS = {"bake_off": 22, "smoke": 6, "seed": 16, "diagnose": 4}
-BAKE_OFF_CALLS_PER_MODEL = 10
-BAKE_OFF_MODEL_COUNT = 2
-BAKE_OFF_PROBE_RETRIES = 2
+DEFAULT_CAPS = {"bake_off": 42, "smoke": 6, "seed": 16, "diagnose": 4}
+BAKE_OFF_CALLS_PER_MODEL = 20
 SMOKE_BANK = "scar-tissue-smoke-test"
 SMOKE_INCIDENT_ID = "INC-SMOKE-001"
 SMOKE_DOCUMENT_ID = "smoke:INC-SMOKE-001:postmortem"
@@ -55,13 +51,17 @@ SCENARIO_MAP = {
 }
 
 
-def plan(stage: str, cap: int, pause: float, bank: str) -> dict[str, Any]:
+def plan(stage: str, cap: int, pause: float, bank: str, *,
+         models=None, samples=BAKE_OFF_CALLS_PER_MODEL) -> dict[str, Any]:
     if stage == "smoke":
         bank = SMOKE_BANK + "-<fresh-id>"
         calls = {"groq_max": 0, "hindsight_max": 6}
     elif stage == "bake_off":
-        planned = BAKE_OFF_CALLS_PER_MODEL * BAKE_OFF_MODEL_COUNT
-        groq_max = planned + BAKE_OFF_PROBE_RETRIES
+        models = MODELS if models is None else models
+        if not models or len(set(models)) != len(models) or samples < 1 or pause < 0:
+            raise ValueError("Provide distinct models, positive sample count and nonnegative pause")
+        planned = samples * len(models)
+        groq_max = planned + len(models)
         calls = {"groq_planned": planned, "groq_max": groq_max, "groq_worst_case": groq_max, "hindsight_max": 0}
     elif stage == "seed":
         calls = {"groq_max": 0, "hindsight_max": 16}
@@ -70,12 +70,11 @@ def plan(stage: str, cap: int, pause: float, bank: str) -> dict[str, Any]:
     result = {"stage": stage, "live_required": True, "call_cap": cap, "pause_seconds": pause, "bank": bank, **calls}
     result["estimated_worst_case"] = calls.get("groq_worst_case", calls.get("groq_max", 0)) + calls.get("hindsight_max", 0)
     if stage == "bake_off":
-        result["numbered_plan"] = [
-            "1. For each of 2 models, make one json_schema capability probe counted within 10 calls",
-            "2. Run the remaining calls to reach 10 calls per model",
-            "3. If a probe is rejected, retry that probe once with json_object",
-            f"4. Pause {pause} seconds between calls",
-        ]
+        result.update(models=models, calls_per_model=samples, numbered_plan=[
+            f"1. Run {samples} memory-off samples per model on the same rotating cases",
+            "2. Allow one format change per model after a schema capability rejection",
+            f"3. Pause {pause} seconds between samples and rank completed runs",
+        ])
     if stage == "smoke":
         result["calls"] = ["1. create_bank with mission and retain_mission", "2. retain one document", "3. re-retain same document_id", "4. list documents", "5. recall", "6. optional cleanup of this fresh bank"]
         result["retain_content"] = SMOKE_CONTENT
@@ -156,7 +155,7 @@ def main() -> int:
     parser.add_argument("--cap", type=int)
     parser.add_argument("--pause", type=float, default=3.0)
     parser.add_argument("--bank", default=None)
-    parser.add_argument("--calls-per-model", type=int, default=10)
+    parser.add_argument("--calls-per-model", type=int, default=BAKE_OFF_CALLS_PER_MODEL)
     parser.add_argument("--models", nargs="+", default=MODELS)
     args = parser.parse_args()
     load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
@@ -175,8 +174,8 @@ def main() -> int:
         cap = args.cap if args.cap is not None else worst_case
         if cap < worst_case:
             raise SystemExit("call cap cannot be below printed worst-case estimate")
-        specification = plan(args.stage, cap, args.pause, bank)
-        specification.update({"models": args.models, "calls_per_model": args.calls_per_model, "groq_planned": planned, "groq_worst_case": worst_case, "groq_max": worst_case, "estimated_worst_case": worst_case, "call_cap": cap})
+        specification = plan(args.stage, cap, args.pause, bank,
+                             models=args.models, samples=args.calls_per_model)
     else:
         cap = args.cap if args.cap is not None else DEFAULT_CAPS[args.stage]
         if cap < plan(args.stage, cap, args.pause, bank)["estimated_worst_case"]:
@@ -205,22 +204,19 @@ def main() -> int:
 
     try:
         if args.stage == "bake_off":
+            reports = []
+            output = {"stage": args.stage, "completed": [], "calls": 0, "models": reports}
             for model in args.models:
                 client = construct_bakeoff_client()
                 client.model = model
-                model_records = []
-                mode = "json_schema"
-                for call_index in range(args.calls_per_model):
-                    started = time.perf_counter()
-                    try:
-                        result = counted(lambda: client.diagnose(build_diagnosis_prompt(Incident.model_validate(next(x for x in historical() if x["incident_id"] == "INC-017")), MemoryMode.off, [])))
-                        record = {"model_id": model, "response_mode_attempted": result.response_mode, "latency_ms": result.latency_ms, "failure_kind": "ok"}
-                    except Exception as exc:
-                        record = {"model_id": model, "response_mode_attempted": mode, "latency_ms": round((time.perf_counter() - started) * 1000), "failure_kind": "invalid_json", "exception_class": type(exc).__name__}
-                    model_records.append(record)
-                    output.setdefault("calls_detail", []).append(record)
-                    time.sleep(args.pause)
-                output.setdefault("models", {})[model] = {"calls": len(model_records), "records": model_records}
+                try:
+                    reports.append(run_model(client, args.calls_per_model, args.pause))
+                finally:
+                    output["calls"] += client.requests
+                    client.client.close()
+            output["ranking"] = rank_models(reports)
+            if any(r["attempts"] < r["requested"] or not r["valid"] for r in reports):
+                raise RuntimeError("Incomplete or unusable comparison")
         elif args.stage == "smoke":
             client = Hindsight(os.environ["HINDSIGHT_API_URL"], os.environ["HINDSIGHT_API_KEY"], timeout=30.0, max_attempts=1)
             try:
@@ -255,10 +251,10 @@ def main() -> int:
         return_code = 0
     except Exception as exc:
         output["error_type"] = type(exc).__name__
-        output["completed"] = output["completed"]
         return_code = 2
     finally:
-        (RESULTS / f"live_gate_{args.stage}.json").write_text(json.dumps(output, indent=2), encoding="utf-8")
+        name = "model_comparison.json" if args.stage == "bake_off" else f"live_gate_{args.stage}.json"
+        (RESULTS / name).write_text(json.dumps(output, indent=2), encoding="utf-8")
     print(json.dumps(output, indent=2))
     return return_code
 

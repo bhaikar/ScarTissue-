@@ -124,3 +124,37 @@ class GroqDiagnosisClient:
         output = parse_diagnosis_output(choice.message.content or "", finish_reason=choice.finish_reason)
         return DiagnosisResponse(output, self.model, round((time.perf_counter() - started) * 1000),
                                  self.response_mode)
+
+
+class FallbackDiagnosisClient:
+    """Use once for ordinary diagnoses. Experiments always pin a single model."""
+
+    def __init__(self, primary: GroqDiagnosisClient, fallback: GroqDiagnosisClient):
+        if primary.model == fallback.model:
+            raise ValueError("Fallback must be a different model")
+        self.primary = primary
+        self.fallback = fallback
+
+    @classmethod
+    def configured(cls):
+        return cls(
+            GroqDiagnosisClient(max_retries=0),
+            GroqDiagnosisClient(model=os.environ.get("LLM_FALLBACK_MODEL", "qwen/qwen3-32b"),
+                                max_retries=0),
+        )
+
+    def diagnose(self, prompt: str) -> DiagnosisResponse:
+        try:
+            return self.primary.diagnose(prompt)
+        except ModelUnavailable as exc:
+            status = getattr(exc.__cause__, "status_code", None)
+            if status is not None and status < 500 and status not in {404, 408, 429}:
+                raise
+        except InvalidCompletion:
+            # A schema-invalid answer never reaches the caller as a diagnosis.
+            pass
+        return self.fallback.diagnose(prompt)
+
+    def close(self):
+        self.primary.client.close()
+        self.fallback.client.close()

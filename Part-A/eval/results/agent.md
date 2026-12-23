@@ -12,8 +12,8 @@ From the repository root, use `python -m json.tool Part-A/eval/results/live_gate
 
 ## Current checkpoint
 
-Phase 2.4 verified a live repeated write, one document and two linked facts. The six recorded operations included cleanup of only the temporary bank.
+Phase 2.6. The comparison returned 12/20 usable GPT-OSS answers and 9/20 Qwen answers. All 21 responses passed schema validation. The other 19 attempts were rate-limited. See the project guide for the fallback override.
 
-The current bake-off file records one call, `ModelOutputInvalid` and no completed stage. It provides no model winner or accuracy estimate.
+The original live_gate_bake_off.json file records one call, `ModelOutputInvalid` and no completed stage. It provides no model winner or accuracy estimate.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).
