@@ -1,0 +1,532 @@
+{
+  "stage": "diagnose",
+  "completed": [
+    "diagnose"
+  ],
+  "calls": 9,
+  "seed": {
+    "passes": 2,
+    "unique_documents": 9
+  },
+  "incident_id": "INC-101",
+  "records": [
+    {
+      "prompt_sha256": "4ae374eab1cfcdb92922483242370e2cbf3cab8e8a251aaa142758eba26631a1",
+      "response_mode": "json_schema",
+      "original_confidence": "low",
+      "result": {
+        "output": {
+          "summary": "The high\u2011severity incident is driven by a sudden five\u2011fold increase in payment requests that saturated the checkout database, causing a rise in retry attempts from 3 to 20 and elevated connection wait times. No lock or TLS errors were observed, indicating the issue is likely resource saturation rather than contention or security problems.",
+          "confidence": "low",
+          "hypotheses": [
+            {
+              "cause": "Database resource saturation due to increased payment request volume",
+              "current_evidence": [
+                "payment volume rose",
+                "retry attempts rose from 3 to 20",
+                "database CPU rose",
+                "connection waits rose",
+                "no lock errors observed",
+                "no TLS errors observed",
+                "payment_requests_multiplier = 5",
+                "retry_attempts = 20",
+                "lock_wait_seconds = 0",
+                "tls_errors = 0"
+              ],
+              "supporting_incident_ids": [],
+              "contradicting_evidence": [
+                "lock_wait_seconds = 0 indicates no lock contention",
+                "no lock errors observed in logs",
+                "no TLS errors observed in logs"
+              ]
+            },
+            {
+              "cause": "Excessive retry policy amplifying load on the database",
+              "current_evidence": [
+                "batch retries changed from 3 to 20",
+                "retry attempts rose from 3 to 20",
+                "connection waits rose"
+              ],
+              "supporting_incident_ids": [],
+              "contradicting_evidence": [
+                "no lock errors observed",
+                "lock_wait_seconds = 0"
+              ]
+            }
+          ],
+          "recommended_actions": [
+            {
+              "action": "Scale up the checkout database (CPU/memory) or add read replicas",
+              "reason": "To provide sufficient capacity for the five\u2011fold increase in payment traffic and reduce connection wait times",
+              "requires_approval": true
+            },
+            {
+              "action": "Implement rate limiting or back\u2011pressure on incoming payment requests",
+              "reason": "To prevent the service from being overwhelmed by sudden spikes in traffic",
+              "requires_approval": true
+            },
+            {
+              "action": "Review and adjust the retry policy to a lower maximum (e.g., back to 3) and add exponential back\u2011off",
+              "reason": "High retry counts increase load on the database and may exacerbate saturation",
+              "requires_approval": true
+            }
+          ],
+          "approaches_to_avoid": [
+            {
+              "approach": "Increase retry limit without addressing underlying load",
+              "reason": "Raises database pressure and can worsen saturation"
+            }
+          ],
+          "missing_evidence": [
+            "Detailed database CPU, memory, and I/O utilization metrics",
+            "Query latency and slow\u2011query logs",
+            "Network latency to payment gateway",
+            "Payment gateway response time metrics",
+            "Application thread pool usage"
+          ]
+        },
+        "memory_evidence": [],
+        "recalled_fact_ids": [],
+        "source_incident_ids": [],
+        "mode": "off",
+        "model_id": "openai/gpt-oss-120b",
+        "validation_status": "valid",
+        "latency_ms": 1763
+      }
+    },
+    {
+      "prompt_sha256": "57e1772d9365f73adeebbf5db4237f03697ce7cc661e9f5f6ceb94c29f957ced",
+      "response_mode": "json_schema",
+      "original_confidence": "high",
+      "result": {
+        "output": {
+          "summary": "The high\u2011severity incident is caused by retry amplification after increasing batch retries from 3 to 20, leading to a five\u2011fold rise in payment requests and database saturation. Historical incidents with the same root cause confirm this diagnosis.",
+          "confidence": "high",
+          "hypotheses": [
+            {
+              "cause": "retry amplification",
+              "current_evidence": [
+                "batch retries increased from 3 to 20",
+                "payment requests increased fivefold",
+                "retry attempts rose to 20",
+                "database CPU rose",
+                "connection waits rose",
+                "no lock errors observed",
+                "no TLS errors observed"
+              ],
+              "supporting_incident_ids": [
+                "INC-017",
+                "INC-024",
+                "INC-031"
+              ],
+              "contradicting_evidence": []
+            }
+          ],
+          "recommended_actions": [
+            {
+              "action": "Cap batch retries to a safe maximum (e.g., 5)",
+              "reason": "Prevents retry storms that overload the database",
+              "requires_approval": true
+            },
+            {
+              "action": "Enforce a retry budget that limits total retry attempts per request",
+              "reason": "Ensures retries cannot amplify beyond acceptable load",
+              "requires_approval": true
+            },
+            {
+              "action": "Add monitoring alerts for sudden spikes in retry attempts and database CPU",
+              "reason": "Detects early signs of retry amplification for rapid response",
+              "requires_approval": true
+            }
+          ],
+          "approaches_to_avoid": [
+            {
+              "approach": "Increase database connection pool size",
+              "reason": "Previous attempts (INC-017, INC-034) increased CPU load and failed to resolve the issue"
+            },
+            {
+              "approach": "Raise database pool size without addressing retries",
+              "reason": "Historical remediation (INC-031) worsened load and failed"
+            }
+          ],
+          "missing_evidence": [
+            "historical lock wait metrics",
+            "retry budget configuration details",
+            "database pool size settings"
+          ]
+        },
+        "memory_evidence": [
+          {
+            "fact_id": "83adc7d1-0d9a-4b13-88a4-454c5d38d03f",
+            "document_id": "seed:INC-017:postmortem",
+            "incident_id": "INC-017",
+            "text": "Incident INC-017 occurred in the checkout service in prod, characterized by increased payment retries and database saturation. | When: 2026-01-01T11:00:00+00:00 | Where: prod",
+            "type": "world",
+            "occurred_start": "2026-01-01T11:00:00+00:00",
+            "occurred_end": "2026-01-01T11:00:00+00:00"
+          },
+          {
+            "fact_id": "9c18d50a-f1c4-4364-876a-e697ff3a9d58",
+            "document_id": "seed:INC-024:postmortem",
+            "incident_id": "INC-024",
+            "text": "The confirmed root cause for incident INC-024 was retry amplification. | When: 2026-01-02 | Where: prod",
+            "type": "world",
+            "occurred_start": null,
+            "occurred_end": null
+          },
+          {
+            "fact_id": "2848ab4f-957b-4448-9414-b6e009445edf",
+            "document_id": "seed:INC-031:postmortem",
+            "incident_id": "INC-031",
+            "text": "The confirmed root cause for incident INC-031 was retry amplification. | When: 2026-01-08 | Where: prod",
+            "type": "world",
+            "occurred_start": "2026-01-08T11:00:00.010000+00:00",
+            "occurred_end": "2026-01-08T11:00:00.010000+00:00"
+          },
+          {
+            "fact_id": "cab9e1e7-546e-47ab-9774-146085cc3061",
+            "document_id": "seed:INC-017:postmortem",
+            "incident_id": "INC-017",
+            "text": "The confirmed root cause for INC-017 was retry amplification. | When: 2026-01-01T11:00:00+00:00 | Where: prod",
+            "type": "world",
+            "occurred_start": "2026-01-01T11:00:00.010000+00:00",
+            "occurred_end": "2026-01-01T11:00:00.010000+00:00"
+          },
+          {
+            "fact_id": "4f55332f-a02c-4799-b3a1-0669573603a3",
+            "document_id": "seed:INC-031:postmortem",
+            "incident_id": "INC-031",
+            "text": "Incident INC-031 occurred in the checkout service in prod, characterized by retries and timeouts. | When: 2026-01-08 | Where: prod",
+            "type": "world",
+            "occurred_start": "2026-01-08T11:00:00+00:00",
+            "occurred_end": "2026-01-08T11:00:00+00:00"
+          },
+          {
+            "fact_id": "8e2be1e6-1e41-459e-8359-71a63646db80",
+            "document_id": "seed:INC-023:postmortem",
+            "incident_id": "INC-023",
+            "text": "Applicability condition for the remediation is the presence of lock waits; contradiction condition is retry amplification.",
+            "type": "world",
+            "occurred_start": null,
+            "occurred_end": null
+          },
+          {
+            "fact_id": "7a5de968-9957-4d4d-9fbd-85ac061dc8cb",
+            "document_id": "seed:INC-034:postmortem",
+            "incident_id": "INC-034",
+            "text": "Applicability conditions for the root cause of INC-034 include high database load, while contradiction conditions include low database load.",
+            "type": "world",
+            "occurred_start": null,
+            "occurred_end": null
+          },
+          {
+            "fact_id": "4323e8b0-f456-4578-8f74-084ca155f0d8",
+            "document_id": "seed:INC-024:postmortem",
+            "incident_id": "INC-024",
+            "text": "The remediation of disabling retries is applicable under conditions of a retry storm, but is contradicted by lock waits.",
+            "type": "world",
+            "occurred_start": null,
+            "occurred_end": null
+          },
+          {
+            "fact_id": "5dba3c6f-62f8-4abc-88f5-972ee404b2b9",
+            "document_id": "seed:INC-024:postmortem",
+            "incident_id": "INC-024",
+            "text": "Disabling retries succeeded in resolving incident INC-024, as verified by the recovery of the queue. | When: 2026-01-02 | Where: prod",
+            "type": "experience",
+            "occurred_start": "2026-01-02T11:00:00.020000+00:00",
+            "occurred_end": "2026-01-02T11:00:00.020000+00:00"
+          },
+          {
+            "fact_id": "dd624884-833f-4baa-b19f-3b8d28b81cf4",
+            "document_id": "seed:INC-024:postmortem",
+            "incident_id": "INC-024",
+            "text": "Preventive action for incident INC-024 is to cap retries, and runbook RB-RETRY was successful in responding to retry amplification.",
+            "type": "world",
+            "occurred_start": null,
+            "occurred_end": null
+          },
+          {
+            "fact_id": "a8a2081e-f53a-4a85-b9c8-a5e0c2608649",
+            "document_id": "seed:INC-017:postmortem",
+            "incident_id": "INC-017",
+            "text": "The remediation attempt to disable batch retries and rollback succeeded, returning CPU and retries to baseline. | When: 2026-01-01T11:00:00+00:00 | Where: prod",
+            "type": "experience",
+            "occurred_start": "2026-01-01T11:00:00.030000+00:00",
+            "occurred_end": "2026-01-01T11:00:00.030000+00:00"
+          },
+          {
+            "fact_id": "9fa1f8e8-6212-4eb7-8ff8-4289d643397b",
+            "document_id": "seed:INC-024:postmortem",
+            "incident_id": "INC-024",
+            "text": "Incident INC-024 occurred in the orders service in prod, characterized by a retry storm and slow writes. | When: 2026-01-02 | Where: prod",
+            "type": "world",
+            "occurred_start": "2026-01-02T11:00:00+00:00",
+            "occurred_end": "2026-01-02T11:00:00+00:00"
+          },
+          {
+            "fact_id": "68b2b230-bf0e-4735-b234-de3ee7293093",
+            "document_id": "seed:INC-034:postmortem",
+            "incident_id": "INC-034",
+            "text": "Incident INC-034 occurred in the production billing service, characterized by timeouts and high database load. | When: 2026-01-07 | Where: prod",
+            "type": "world",
+            "occurred_start": "2026-01-07T11:00:00+00:00",
+            "occurred_end": "2026-01-07T11:00:00+00:00"
+          },
+          {
+            "fact_id": "9da18297-046f-49b5-83e5-301760be5c44",
+            "document_id": "seed:INC-023:postmortem",
+            "incident_id": "INC-023",
+            "text": "The confirmed root cause for incident INC-023 was lock contention. | When: 2026-01-03 | Where: prod",
+            "type": "world",
+            "occurred_start": null,
+            "occurred_end": null
+          },
+          {
+            "fact_id": "6ace18ab-3945-4834-8ace-07e5ad3a5606",
+            "document_id": "seed:INC-031:postmortem",
+            "incident_id": "INC-031",
+            "text": "The preventive action for INC-031 is to review the retry budget.",
+            "type": "world",
+            "occurred_start": null,
+            "occurred_end": null
+          },
+          {
+            "fact_id": "e0a5b091-325a-44f3-8dfd-beb13eb8bb3c",
+            "document_id": "seed:INC-031:postmortem",
+            "incident_id": "INC-031",
+            "text": "The remediation of disabling retries is applicable under conditions of retry growth and contradicted by conditions of no retry growth.",
+            "type": "world",
+            "occurred_start": null,
+            "occurred_end": null
+          },
+          {
+            "fact_id": "c83831f3-f12e-455f-8af9-6ee1bb71a008",
+            "document_id": "seed:INC-031:postmortem",
+            "incident_id": "INC-031",
+            "text": "The attempt to raise the pool as a remediation for INC-031 failed, resulting in worsened load. | When: 2026-01-08 | Where: prod",
+            "type": "experience",
+            "occurred_start": "2026-01-08T11:00:00.020000+00:00",
+            "occurred_end": "2026-01-08T11:00:00.020000+00:00"
+          },
+          {
+            "fact_id": "1bf80818-8ce8-4f31-9d23-73153c2c6b41",
+            "document_id": "seed:INC-023:postmortem",
+            "incident_id": "INC-023",
+            "text": "Rollback migration succeeded in resolving incident INC-023, verified by the clearing of lock waits. | When: 2026-01-03 | Where: prod",
+            "type": "experience",
+            "occurred_start": "2026-01-03T11:00:00.020000+00:00",
+            "occurred_end": "2026-01-03T11:00:00.020000+00:00"
+          },
+          {
+            "fact_id": "d301bccc-4df2-4a90-8034-db9cf620a492",
+            "document_id": "seed:INC-023:postmortem",
+            "incident_id": "INC-023",
+            "text": "Preventive action for INC-023 is to check lock waits before applying retry changes; Runbook RB-LOCK was successful.",
+            "type": "world",
+            "occurred_start": null,
+            "occurred_end": null
+          },
+          {
+            "fact_id": "d12f7c7a-bcf5-471c-abc1-132d58209ef7",
+            "document_id": "seed:INC-017:postmortem",
+            "incident_id": "INC-017",
+            "text": "The remediation attempt to increase the DB pool failed, causing DB CPU to rise from 62% to 94%. | When: 2026-01-01T11:00:00+00:00 | Where: prod",
+            "type": "experience",
+            "occurred_start": "2026-01-01T11:00:00.020000+00:00",
+            "occurred_end": "2026-01-01T11:00:00.020000+00:00"
+          },
+          {
+            "fact_id": "a7c2e504-1637-47ba-93b1-0a745d640b5a",
+            "document_id": "seed:INC-017:postmortem",
+            "incident_id": "INC-017",
+            "text": "Applicability conditions for INC-017 remediation are high retries and no retry budget.",
+            "type": "world",
+            "occurred_start": null,
+            "occurred_end": null
+          },
+          {
+            "fact_id": "252d7ab2-1eb1-4447-884d-cd3fc77d3419",
+            "document_id": "seed:INC-017:postmortem",
+            "incident_id": "INC-017",
+            "text": "Preventive action for INC-017 is to require a retry budget above five attempts, and runbook RB-RETRY was successful.",
+            "type": "world",
+            "occurred_start": null,
+            "occurred_end": null
+          },
+          {
+            "fact_id": "2809f9e7-9f0e-4f5c-997e-0dfd5f36f835",
+            "document_id": "seed:INC-032:postmortem",
+            "incident_id": "INC-032",
+            "text": "The confirmed root cause for incident INC-032 was resource limits. | When: 2026-01-06 | Where: prod",
+            "type": "world",
+            "occurred_start": "2026-01-06T11:00:00.010000+00:00",
+            "occurred_end": "2026-01-06T11:00:00.010000+00:00"
+          },
+          {
+            "fact_id": "daeaac17-d918-420e-bb7b-b3bd33159b6c",
+            "document_id": "seed:INC-034:postmortem",
+            "incident_id": "INC-034",
+            "text": "The runbook RB-RESOURCE (Resource pressure response) failed to resolve incident INC-034. | When: 2026-01-07 | Where: prod",
+            "type": "experience",
+            "occurred_start": "2026-01-07T11:00:00.030000+00:00",
+            "occurred_end": "2026-01-07T11:00:00.030000+00:00"
+          },
+          {
+            "fact_id": "a92b9be5-e1cb-4ae1-8ebe-12187bb89cc9",
+            "document_id": "seed:INC-034:postmortem",
+            "incident_id": "INC-034",
+            "text": "The attempt to increase the database pool as a remediation for INC-034 failed, as timeouts continued. | When: 2026-01-07 | Where: prod",
+            "type": "experience",
+            "occurred_start": "2026-01-07T11:00:00.020000+00:00",
+            "occurred_end": "2026-01-07T11:00:00.020000+00:00"
+          },
+          {
+            "fact_id": "0f5aac01-f083-45b9-b125-11888556724a",
+            "document_id": "seed:INC-040:postmortem",
+            "incident_id": "INC-040",
+            "text": "The preventive action for incident INC-040 is to increase observability.",
+            "type": "world",
+            "occurred_start": null,
+            "occurred_end": null
+          }
+        ],
+        "recalled_fact_ids": [
+          "83adc7d1-0d9a-4b13-88a4-454c5d38d03f",
+          "9c18d50a-f1c4-4364-876a-e697ff3a9d58",
+          "2848ab4f-957b-4448-9414-b6e009445edf",
+          "cab9e1e7-546e-47ab-9774-146085cc3061",
+          "4f55332f-a02c-4799-b3a1-0669573603a3",
+          "8e2be1e6-1e41-459e-8359-71a63646db80",
+          "7a5de968-9957-4d4d-9fbd-85ac061dc8cb",
+          "4323e8b0-f456-4578-8f74-084ca155f0d8",
+          "5dba3c6f-62f8-4abc-88f5-972ee404b2b9",
+          "dd624884-833f-4baa-b19f-3b8d28b81cf4",
+          "a8a2081e-f53a-4a85-b9c8-a5e0c2608649",
+          "9fa1f8e8-6212-4eb7-8ff8-4289d643397b",
+          "68b2b230-bf0e-4735-b234-de3ee7293093",
+          "9da18297-046f-49b5-83e5-301760be5c44",
+          "6ace18ab-3945-4834-8ace-07e5ad3a5606",
+          "e0a5b091-325a-44f3-8dfd-beb13eb8bb3c",
+          "c83831f3-f12e-455f-8af9-6ee1bb71a008",
+          "1bf80818-8ce8-4f31-9d23-73153c2c6b41",
+          "d301bccc-4df2-4a90-8034-db9cf620a492",
+          "d12f7c7a-bcf5-471c-abc1-132d58209ef7",
+          "a7c2e504-1637-47ba-93b1-0a745d640b5a",
+          "252d7ab2-1eb1-4447-884d-cd3fc77d3419",
+          "2809f9e7-9f0e-4f5c-997e-0dfd5f36f835",
+          "daeaac17-d918-420e-bb7b-b3bd33159b6c",
+          "a92b9be5-e1cb-4ae1-8ebe-12187bb89cc9",
+          "0f5aac01-f083-45b9-b125-11888556724a"
+        ],
+        "source_incident_ids": [
+          "INC-017",
+          "INC-023",
+          "INC-024",
+          "INC-031",
+          "INC-032",
+          "INC-034",
+          "INC-040"
+        ],
+        "mode": "on",
+        "model_id": "openai/gpt-oss-120b",
+        "validation_status": "valid",
+        "latency_ms": 3953
+      }
+    },
+    {
+      "prompt_sha256": "cb70f90a85085b12157bc935fc43fca55f964288a90acae8cf1ed949b85305c8",
+      "response_mode": "json_schema",
+      "original_confidence": "medium",
+      "result": {
+        "output": {
+          "summary": "The high\u2011volume payment surge and increased batch retry count (3\u219220) have caused retry amplification, saturating the database and raising CPU and connection wait metrics. Historical incidents with identical retry\u2011amplification patterns (INC\u2011017, INC\u2011024, INC\u2011031) support this diagnosis, while the absence of lock\u2011wait or TLS errors contradict alternative causes.",
+          "confidence": "medium",
+          "hypotheses": [
+            {
+              "cause": "retry amplification (excessive batch retries)",
+              "current_evidence": [
+                "batch retries increased from 3 to 20",
+                "payment requests multiplied by 5",
+                "database CPU rose (metrics show high load)",
+                "connection waits rose",
+                "no lock errors observed",
+                "no TLS errors observed"
+              ],
+              "supporting_incident_ids": [
+                "INC-017",
+                "INC-024",
+                "INC-031"
+              ],
+              "contradicting_evidence": [
+                "absence of lock wait errors contradicts lock contention hypothesis",
+                "absence of TLS errors contradicts certificate or TLS issue hypothesis"
+              ]
+            }
+          ],
+          "recommended_actions": [
+            {
+              "action": "Disable the batch retry increase and rollback to the previous retry setting (3 retries)",
+              "reason": "Proven in prior incidents to immediately reduce retry volume and DB CPU to baseline",
+              "requires_approval": true
+            },
+            {
+              "action": "Implement a retry budget that caps retries at five attempts per request",
+              "reason": "Prevents future retry amplification while allowing limited retries for transient failures",
+              "requires_approval": true
+            },
+            {
+              "action": "Add alerting on retry count and DB CPU thresholds",
+              "reason": "Provides early detection of retry storms before they saturate the database",
+              "requires_approval": true
+            }
+          ],
+          "approaches_to_avoid": [
+            {
+              "approach": "Increase DB connection pool size",
+              "reason": "Failed in INC-017 and INC-034 and worsened CPU usage without fixing retries"
+            },
+            {
+              "approach": "Raise DB pool size after retries increased",
+              "reason": "Failed in INC-031, increased load further"
+            }
+          ],
+          "missing_evidence": [
+            "retry latency distribution per request",
+            "DB connection pool utilization percentages",
+            "queue depth or backlog metrics",
+            "detailed lock wait statistics over time"
+          ]
+        },
+        "memory_evidence": [],
+        "recalled_fact_ids": [],
+        "source_incident_ids": [
+          "INC-017",
+          "INC-023",
+          "INC-024",
+          "INC-029",
+          "INC-030",
+          "INC-031",
+          "INC-032",
+          "INC-034",
+          "INC-040"
+        ],
+        "mode": "full_context",
+        "model_id": "openai/gpt-oss-120b",
+        "validation_status": "valid",
+        "latency_ms": 2155
+      }
+    }
+  ],
+  "temporary_bank_deleted": true,
+  "hindsight_calls": 6,
+  "groq_calls": 3,
+  "hindsight_timings_ms": [
+    1707.57,
+    7039.3,
+    3059.06,
+    455.58,
+    1867.33,
+    2315.23
+  ]
+}

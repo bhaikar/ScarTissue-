@@ -12,7 +12,7 @@ From `Part-A/backend/` in its own environment, install `requirements.txt` and ru
 
 ## Current checkpoint
 
-Phase 2.6. The comparison returned 12/20 usable GPT-OSS answers and 9/20 Qwen answers. All 21 responses passed schema validation. The other 19 attempts were rate-limited. See the project guide for the fallback override.
+Phase 2.7. INC-101 passed citation checks in all three live modes. Memory supplied 26 facts from seven sources. The repeated seed left nine documents. Both temporary diagnosis banks were removed.
 
 The library has its own contracts, provider clients and offline fakes. The Part B API constructs independent implementations.
 

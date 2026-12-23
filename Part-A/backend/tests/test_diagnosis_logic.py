@@ -15,3 +15,10 @@ def test_valid_citation_accepted():
 def test_thin_signals_cap_confidence():
     result = cap_confidence(output(["INC-017"], "high"), confidence_signals(output(["INC-017"], "high"), {"symptoms": []}, []))
     assert result.confidence == "low"
+
+
+def test_contradictory_evidence_limits_high_confidence():
+    answer = output(["INC-017"])
+    answer.hypotheses[0].contradicting_evidence.append("Lock waits spiked")
+    signals = confidence_signals(answer, {"symptoms": ["timeouts"], "metrics": {"cpu": 90}}, [])
+    assert cap_confidence(answer, signals).confidence == "medium"

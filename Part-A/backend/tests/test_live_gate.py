@@ -54,3 +54,47 @@ def test_smoke_checks_one_document_even_when_it_yields_multiple_facts():
     finally:
         loop.close()
         asyncio.set_event_loop(None)
+
+
+def test_diagnosis_temporary_budget_and_cleanup_on_failed_retention():
+    from unittest.mock import Mock
+    from scripts.diagnosis_check import check_diagnosis
+
+    spec = plan("diagnose", 10, 0, "scar-tissue-golden", temporary=True)
+    assert spec["estimated_worst_case"] == 10 and spec["hindsight_max"] == 6
+    client = Mock()
+    client.retain_batch.side_effect = RuntimeError("batch failed")
+    with pytest.raises(RuntimeError, match="batch"):
+        check_diagnosis(client, Mock(), {}, lambda fn: fn(), bank="scar-tissue-golden",
+                        temporary=True, pause=0, mission="", retain_mission="")
+    name = client.create_bank.call_args.args[0]
+    assert name.startswith("scar-tissue-phase2-")
+    client.delete_bank.assert_called_once_with(name)
+    client.reset_mock()
+    client.create_bank.side_effect = RuntimeError("creation failed")
+    with pytest.raises(RuntimeError, match="creation"):
+        check_diagnosis(client, Mock(), {}, lambda fn: fn(), bank="scar-tissue-golden",
+                        temporary=True, pause=0, mission="", retain_mission="")
+    client.delete_bank.assert_not_called()
+
+
+def test_diagnosis_recordings_are_three_validated_modes():
+    from unittest.mock import Mock
+    from app.contracts import DiagnosisOutput
+    from app.integrations.llm_client import DiagnosisResponse
+    from app.services.fakes import FakeMemoryService
+    from scripts.diagnosis_check import compare_modes
+
+    memory = Mock(wraps=FakeMemoryService())
+    model = Mock()
+    model.diagnose.return_value = DiagnosisResponse(
+        DiagnosisOutput(summary="INC-101", confidence="high"), "offline", 15, "json_schema"
+    )
+    output = {}
+    compare_modes(memory, model, output, 0)
+    records = output["records"]
+    assert [r["result"]["mode"] for r in records] == ["off", "on", "full_context"]
+    assert len({r["prompt_sha256"] for r in records}) == 3
+    assert all(r["result"]["output"]["confidence"] == "low" for r in records)
+    assert all(r["original_confidence"] == "high" for r in records)
+    assert memory.recall.call_count == 1

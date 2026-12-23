@@ -1,0 +1,92 @@
+{
+  "stage": "diagnose",
+  "completed": [],
+  "calls": 8,
+  "seed": {
+    "passes": 2,
+    "unique_documents": 9
+  },
+  "incident_id": "INC-101",
+  "records": [
+    {
+      "prompt_sha256": "4ae374eab1cfcdb92922483242370e2cbf3cab8e8a251aaa142758eba26631a1",
+      "response_mode": "json_schema",
+      "original_confidence": "medium",
+      "result": {
+        "output": {
+          "summary": "The high\u2011severity incident is driven by a surge in payment requests (5\u00d7) together with an increase in retry attempts (3\u219220), leading to database CPU saturation and higher connection wait times. No lock or TLS errors are observed, indicating the load itself is the primary stressor.",
+          "confidence": "low",
+          "hypotheses": [
+            {
+              "cause": "Increased payment request volume combined with higher retry count caused database saturation and elevated connection wait times.",
+              "current_evidence": [
+                "payment volume rose",
+                "retry attempts rose from 3 to 20",
+                "database CPU rose",
+                "connection waits rose",
+                "no lock errors observed",
+                "no TLS errors observed",
+                "payment_requests_multiplier = 5",
+                "retry_attempts = 20",
+                "lock_wait_seconds = 0",
+                "tls_errors = 0"
+              ],
+              "supporting_incident_ids": [],
+              "contradicting_evidence": []
+            }
+          ],
+          "recommended_actions": [
+            {
+              "action": "Scale database resources (CPU/memory) for the checkout service",
+              "reason": "To provide capacity for the observed 5\u00d7 increase in payment requests and prevent saturation",
+              "requires_approval": true
+            },
+            {
+              "action": "Implement a circuit\u2011breaker pattern around the checkout service calls",
+              "reason": "To limit retry storms and protect downstream resources during load spikes",
+              "requires_approval": true
+            },
+            {
+              "action": "Add detailed monitoring of DB connection wait time and query latency",
+              "reason": "To gain visibility into saturation points and trigger alerts before retries increase",
+              "requires_approval": true
+            }
+          ],
+          "approaches_to_avoid": [
+            {
+              "approach": "Further increase retry attempts without addressing database capacity",
+              "reason": "Will amplify load on the saturated database, worsening latency and potentially causing outages"
+            }
+          ],
+          "missing_evidence": [
+            "Detailed DB query latency distribution",
+            "Connection pool size and utilization metrics",
+            "CPU utilization percentages over time",
+            "Network latency between checkout service and database",
+            "Application error logs beyond retry counts"
+          ]
+        },
+        "memory_evidence": [],
+        "recalled_fact_ids": [],
+        "source_incident_ids": [],
+        "mode": "off",
+        "model_id": "openai/gpt-oss-120b",
+        "validation_status": "valid",
+        "latency_ms": 1746
+      }
+    }
+  ],
+  "temporary_bank_deleted": true,
+  "hindsight_calls": 6,
+  "groq_calls": 2,
+  "hindsight_timings_ms": [
+    1691.87,
+    7593.09,
+    3169.72,
+    1367.88,
+    2222.66,
+    1540.77
+  ],
+  "error_type": "ModelUnavailable",
+  "provider_status": 413
+}

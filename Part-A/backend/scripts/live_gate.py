@@ -20,11 +20,11 @@ if str(SCRIPT_ROOT) not in sys.path:
 
 from hindsight_client import Hindsight
 
-from app.contracts import Incident, MemoryDocument, MemoryMode
+from app.contracts import Incident, MemoryDocument
 from app.integrations.hindsight_memory import HindsightMemoryService
 from app.integrations.llm_client import GroqDiagnosisClient
 from scripts.model_comparison import run_model, rank_models
-from app.prompts.diagnosis import build_diagnosis_prompt
+from scripts.diagnosis_check import check_diagnosis
 from app.history import historical, seed_documents
 
 RESULTS = Path(__file__).resolve().parents[2] / "eval" / "results"
@@ -32,7 +32,7 @@ FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "incidents.json"
 MODELS = ["openai/gpt-oss-120b", "qwen/qwen3-32b"]
 MISSION = "Organizational memory for production incident response. Remember what was observed, what was tried, what failed, what succeeded, and under which conditions each lesson applies or does not apply."
 RETAIN_MISSION = "Extract each incident as discrete facts. Keep the outcome attached to every action: record failed remediations explicitly as failed, including the measured worsening, and never merge them into success. Preserve incident ID, service, root cause, applicability conditions and contradicting conditions as separate facts. Do not generalize a lesson beyond its stated conditions."
-DEFAULT_CAPS = {"bake_off": 42, "smoke": 6, "seed": 16, "diagnose": 4}
+DEFAULT_CAPS = {"bake_off": 42, "smoke": 6, "seed": 16, "diagnose": 5}
 BAKE_OFF_CALLS_PER_MODEL = 20
 SMOKE_BANK = "scar-tissue-smoke-test"
 SMOKE_INCIDENT_ID = "INC-SMOKE-001"
@@ -52,7 +52,7 @@ SCENARIO_MAP = {
 
 
 def plan(stage: str, cap: int, pause: float, bank: str, *,
-         models=None, samples=BAKE_OFF_CALLS_PER_MODEL) -> dict[str, Any]:
+         models=None, samples=BAKE_OFF_CALLS_PER_MODEL, temporary=False) -> dict[str, Any]:
     if stage == "smoke":
         bank = SMOKE_BANK + "-<fresh-id>"
         calls = {"groq_max": 0, "hindsight_max": 6}
@@ -66,7 +66,9 @@ def plan(stage: str, cap: int, pause: float, bank: str, *,
     elif stage == "seed":
         calls = {"groq_max": 0, "hindsight_max": 16}
     else:
-        calls = {"groq_max": 3, "hindsight_max": 1}
+        if temporary:
+            bank = "scar-tissue-phase2-<fresh-id>"
+        calls = {"groq_max": 4, "hindsight_max": 6 if temporary else 1}
     result = {"stage": stage, "live_required": True, "call_cap": cap, "pause_seconds": pause, "bank": bank, **calls}
     result["estimated_worst_case"] = calls.get("groq_worst_case", calls.get("groq_max", 0)) + calls.get("hindsight_max", 0)
     if stage == "bake_off":
@@ -82,7 +84,8 @@ def plan(stage: str, cap: int, pause: float, bank: str, *,
         ids = [x["incident_id"] for x in historical()]
         result.update({"mission_text": MISSION, "retain_mission_text": RETAIN_MISSION, "create_calls": 1, "initial_retain_count": len(ids), "idempotency_retain_count": 2, "retain_count": len(ids) + 2, "incident_ids": ids, "scenario_map": SCENARIO_MAP})
     if stage == "diagnose":
-        result["bank_source"] = "--bank argument or HINDSIGHT_BANK_ID; no clone/reset"
+        result["bank_source"] = ("fresh bank, two batch writes, document check, recall, cleanup"
+                                 if temporary else "--bank argument or HINDSIGHT_BANK_ID, read only")
     return result
 
 
@@ -152,6 +155,8 @@ def main() -> int:
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--yes", action="store_true")
     parser.add_argument("--cleanup", action="store_true", help="Delete only this run's temporary smoke bank")
+    parser.add_argument("--temporary", action="store_true",
+                        help="Seed twice and delete only this fresh diagnosis bank")
     parser.add_argument("--cap", type=int)
     parser.add_argument("--pause", type=float, default=3.0)
     parser.add_argument("--bank", default=None)
@@ -160,6 +165,12 @@ def main() -> int:
     args = parser.parse_args()
     load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
     required = ["LLM_API_KEY", "LLM_MODEL"] if args.stage == "bake_off" else (["HINDSIGHT_API_URL", "HINDSIGHT_API_KEY"] if args.stage in {"smoke", "seed", "diagnose"} else [])
+    if args.temporary and (args.stage != "diagnose" or args.bank):
+        parser.error("--temporary requires diagnose without --bank")
+    if args.pause < 0:
+        parser.error("pause must be nonnegative")
+    if args.stage == "diagnose":
+        required += ["LLM_API_KEY", "LLM_MODEL"]
     missing = [name for name in required if not os.environ.get(name)]
     print(json.dumps({"configured": {name: bool(os.environ.get(name)) for name in required}}))
     if missing and args.live:
@@ -177,10 +188,10 @@ def main() -> int:
         specification = plan(args.stage, cap, args.pause, bank,
                              models=args.models, samples=args.calls_per_model)
     else:
-        cap = args.cap if args.cap is not None else DEFAULT_CAPS[args.stage]
-        if cap < plan(args.stage, cap, args.pause, bank)["estimated_worst_case"]:
+        cap = args.cap if args.cap is not None else (10 if args.temporary else DEFAULT_CAPS[args.stage])
+        if cap < plan(args.stage, cap, args.pause, bank, temporary=args.temporary)["estimated_worst_case"]:
             raise SystemExit("call cap cannot be below printed worst-case estimate")
-        specification = plan(args.stage, cap, args.pause, bank)
+        specification = plan(args.stage, cap, args.pause, bank, temporary=args.temporary)
     print(json.dumps(specification, indent=2))
     if not args.live:
         print("DRY RUN: zero network calls")
@@ -238,24 +249,36 @@ def main() -> int:
             finally:
                 client.close()
         else:
-            client = Hindsight(os.environ["HINDSIGHT_API_URL"], os.environ["HINDSIGHT_API_KEY"], timeout=30.0, max_attempts=1)
+            if args.temporary:
+                require_confirmation(len(seed_documents()) * 2, args.yes)
+            model = GroqDiagnosisClient(max_retries=0)
+            client = Hindsight(os.environ["HINDSIGHT_API_URL"], os.environ["HINDSIGHT_API_KEY"],
+                               timeout=120.0, max_attempts=1)
             try:
-                service = HindsightMemoryService(client, bank_id=bank)
-                target = Incident.model_validate(next(x for x in json.loads(FIXTURES.read_text())["incidents"] if x["incident_id"] == "INC-101"))
-                for mode in (MemoryMode.off, MemoryMode.full_context, MemoryMode.on):
-                    prompt, _, _ = __import__("app.services.diagnosis_service", fromlist=["DiagnosisService"]).DiagnosisService(service, GroqDiagnosisClient()).assemble(target, mode)
-                    counted(lambda prompt=prompt: GroqDiagnosisClient().diagnose(prompt))
+                check_diagnosis(client, model, output, counted, bank=bank,
+                                temporary=args.temporary, pause=args.pause,
+                                mission=MISSION, retain_mission=RETAIN_MISSION)
             finally:
+                output["hindsight_calls"] = used
+                output["groq_calls"] = model.requests
+                output["calls"] = used + model.requests
+                output["hindsight_timings_ms"] = output.pop("timings_ms")
+                output.pop("response_modes")
+                model.client.close()
                 client.close()
         output["completed"].append(args.stage)
         return_code = 0
     except Exception as exc:
         output["error_type"] = type(exc).__name__
+        cause = exc.__cause__ or exc
+        output["provider_status"] = getattr(cause, "status_code", getattr(cause, "status", None))
         return_code = 2
     finally:
-        name = "model_comparison.json" if args.stage == "bake_off" else f"live_gate_{args.stage}.json"
+        name = {"bake_off": "model_comparison.json", "diagnose": "diagnose_latest.json"}.get(
+            args.stage, f"live_gate_{args.stage}.json"
+        )
         (RESULTS / name).write_text(json.dumps(output, indent=2), encoding="utf-8")
-    print(json.dumps(output, indent=2))
+    print(json.dumps({k: v for k, v in output.items() if k != "records"}, indent=2))
     return return_code
 
 
