@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The six routers serve incidents, diagnoses, corrections and resolutions, memory, preventive rules, deployment checks and demo reset. The health endpoint is in `main.py`.
+The seven routers serve the saved evaluation curve, incidents, diagnoses, corrections and resolutions, memory, preventive rules, deployment checks and demo reset. The health endpoint is in `main.py`.
 
 Check request and response shapes against `contracts.py`, frontend callers and the [route reference](../../../../docs/PROJECT_GUIDE.md#http-api). Preserve validation, provenance and failure details. Never run demo reset on a shared database.
 
@@ -12,7 +12,7 @@ Use the [isolated test setup](../../../../docs/PROJECT_GUIDE.md#part-b-tests) be
 
 ## Current checkpoint
 
-Phase 4.1. The API validates proposals, previews all three fixtures and enforces only explicitly approved rules. The 60 backend tests passed with isolated SQLite.
+Phase 5.2. The read-only offline curve, simulated full history, diagnosis validation and recovery passed 72 backend tests on disposable SQLite.
 
 Retry saved learning with POST /api/incidents/{incident_id}/learning-records/{record_id}/retry. Conflicting submissions return 409. Use GET /api/preventive-rules and GET /api/deployments for review. Backtest is isolated. Only approval activates a proposal, and direct submissions must start proposed.
 

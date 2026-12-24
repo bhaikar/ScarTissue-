@@ -12,7 +12,7 @@ From `Part-B/backend/`, install `python -m pip install -e ".[test]"` in a dedica
 
 ## Current checkpoint
 
-Phase 4.2. Deployment checks now show rule previews, named reviewer actions and the three server fixtures. Browser checks passed at desktop and phone widths.
+Phase 5.2. The read-only offline curve, simulated full history, diagnosis validation and recovery passed 72 backend tests on disposable SQLite.
 
 Part B creates SQLModel tables on import and startup. The health check reports API liveness only. The workflow suite clears its configured database.
 

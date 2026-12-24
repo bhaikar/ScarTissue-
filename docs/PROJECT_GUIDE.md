@@ -103,7 +103,7 @@ Incident + MemoryMode
 |---|---|---|
 | `off` | Empty history. Current incident still goes to the shared prompt. | Heuristic diagnosis without memory evidence. |
 | `on` | One call to the memory service. Mapped facts enter the prompt and result. | Fake recall. The UI also requests an `off` comparison. |
-| `full_context` | The same nine postmortems used for seeding, excluding the target when it is historical. | Same evidence path as `off`. No postmortems are loaded into a prompt. |
+| `full_context` | The same nine postmortems used for seeding, excluding the target when it is historical. | Uses all eligible local seed summaries and cites only matching incidents. Excludes saved learning and bypasses recall. |
 
 The comparison asks whether selective recall adds value over current evidence alone or pasting the available history into the prompt. Part A keeps the instructions, current incident, generation settings and response model common. The history block label and contents change. `full_context` lists the historical source incident IDs supplied in the prompt. Only `on` populates memory evidence and recalled fact IDs. It takes whole, source-linked facts in recall order that fit a 4,200-character JSON history budget. The prompt includes text and incident IDs. The result keeps the selected facts with their full provenance. If all returned facts are unusable the service raises MemoryUnavailable.
 
@@ -189,7 +189,7 @@ frontend/src/App.tsx
 
 ### API process and storage
 
-[`Part-A/backend/app/main.py`](../Part-B/backend/app/main.py) registers six routers, configures CORS and initializes tables both on import and startup. [`database.py`](../Part-B/backend/app/database.py) creates the engine from `DATABASE_URL` at import time. Routes use SQLModel sessions directly. The default `sqlite:///./scartissue.db` resolves relative to the server's working directory.
+[`Part-A/backend/app/main.py`](../Part-B/backend/app/main.py) registers seven routers, configures CORS and initializes tables both on import and startup. [`database.py`](../Part-B/backend/app/database.py) creates the engine from `DATABASE_URL` at import time. Routes use SQLModel sessions directly. The default `sqlite:///./scartissue.db` resolves relative to the server's working directory.
 
 | Store or [SQLModel table](../Part-B/backend/app/models/database.py) | What is actually saved |
 |---|---|
@@ -214,13 +214,14 @@ The [diagnosis service module](../Part-B/backend/app/services/diagnosis_service.
 
 ## HTTP API
 
-These are the **18 application routes** declared by Part B. All paths below include the `/api` prefix. Use `{id}` for an incident ID and `{rule}` for a rule ID. Interactive documentation is available at [localhost:8000/docs](http://localhost:8000/docs) when the backend is running.
+These are the **19 application routes** declared by Part B. All paths below include the `/api` prefix. Use `{id}` for an incident ID and `{rule}` for a rule ID. Interactive documentation is available at [localhost:8000/docs](http://localhost:8000/docs) when the backend is running.
 
 | Method | Path | Request or effect |
 |---|---|---|
 | GET | `/api/health` | Returns `{"status":"ok"}`. Checks process liveness only. |
 | GET | `/api/incidents` | All Part B incident fixtures. |
 | GET | `/api/incidents/{id}` | One fixture or 404. |
+| GET | `/api/eval/learning-curve` | Returns the validated offline source and ordered counts from the saved Part A report. Missing or corrupt reports return 503. |
 | POST | `/api/incidents/{id}/diagnoses` | Send `{"mode":"on"}`, `off` or `full_context`. Returns `diagnosis_id`, `incident_id`, nested `output`, evidence and result metadata. |
 | GET | `/api/incidents/{id}/diagnoses/{diagnosis_id}` | Retrieve a saved result for the matching incident. |
 | POST | `/api/incidents/{id}/corrections` | Submit a `CorrectionRequest`. Returns record ID, memory status and document ID. |
@@ -237,7 +238,7 @@ These are the **18 application routes** declared by Part B. All paths below incl
 | POST | `/api/deployments/evaluate` | Send `{"deployment":{...}}`. Persists and returns the decision, violations and review items. |
 | POST | `/api/demo/reset` | **Deletes all rows from all registered SQLModel tables** and resets fake memory. No golden bank clone runs here. |
 
-The planned `GET /api/eval/learning-curve` is absent. The team prompt places learning records at a top-level query endpoint. Use the nested route above for this checkout. HTTP exceptions typically use FastAPI's `detail` field, with application codes for missing incidents, diagnoses and rules (404), invalid transitions (409), invalid source membership (422) and submission failures (503). Request validation can produce a list in `detail`. The planned uniform `error` envelope with request IDs is unfinished.
+Diagnosis failures return retryable detail with HTTP 502 for malformed output or invalid citations, and 503 for memory or model outages. Failed diagnoses are never saved. The team prompt places learning records at a top-level query endpoint. Use the nested route above for this checkout. HTTP exceptions typically use FastAPI's `detail` field, with application codes for missing incidents, diagnoses and rules (404), invalid transitions (409), invalid source membership (422) and submission failures (503). Request validation can produce a list in `detail`. The planned uniform `error` envelope with request IDs is unfinished.
 
 ## Prevention
 

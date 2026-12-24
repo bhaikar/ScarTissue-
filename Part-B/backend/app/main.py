@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.database import init_db
-from app.routes import demo, diagnosis, incidents, learning, memories, prevention
+from app.routes import demo, diagnosis, evaluation, incidents, learning, memories, prevention
 
 app = FastAPI(title="ScarTissue API", version="0.1.0")
 app.add_middleware(
@@ -19,6 +19,7 @@ app.include_router(learning.router)
 app.include_router(memories.router)
 app.include_router(prevention.router)
 app.include_router(demo.router)
+app.include_router(evaluation.router)
 
 # Keep CLI imports and TestClient usage safe when lifespan is not entered.
 init_db()

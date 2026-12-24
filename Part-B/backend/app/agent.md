@@ -12,8 +12,8 @@ Compare registered paths with `/openapi.json` on a running test instance and the
 
 ## Current checkpoint
 
-Phase 4.1. The API validates proposals, previews all three fixtures and enforces only explicitly approved rules. The 60 backend tests passed with isolated SQLite.
+Phase 5.2. The read-only offline curve, simulated full history, diagnosis validation and recovery passed 72 backend tests on disposable SQLite.
 
-All six routers use the local package. Setting `DEMO_MODE` alone does not connect the Part A adapters.
+All seven routers use the local package. Setting `DEMO_MODE` alone does not connect the Part A adapters.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

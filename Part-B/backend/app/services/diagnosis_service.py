@@ -60,7 +60,8 @@ class FakeMemoryService:
             ),
         ]
 
-    def recall(self, incident: Incident) -> list[MemoryEvidence]:
+    @staticmethod
+    def matching_seeds(incident: Incident) -> set[str]:
         current = " ".join(incident.symptoms).lower()
         if "certificate" in current or "tls" in current:
             seed_ids = {"INC-029"}
@@ -69,6 +70,16 @@ class FakeMemoryService:
         elif incident.deployment and (incident.deployment.retry_attempts or 0) > 5:
             seed_ids = {"INC-017", "INC-024"}
         else:
+            return set()
+        return seed_ids
+
+    def seed_history(self, incident: Incident) -> list[MemoryEvidence]:
+        return [fact for fact in self._evidence
+                if fact.document_id.startswith("seed:") and fact.incident_id != incident.incident_id]
+
+    def recall(self, incident: Incident) -> list[MemoryEvidence]:
+        seed_ids = self.matching_seeds(incident)
+        if not seed_ids:
             return []
         # Only transfer lessons between different incidents sharing the same change.
         sources = {row.incident_id for row in load_incidents()
@@ -122,6 +133,11 @@ class FakeDiagnosisService:
     def diagnose(self, incident: Incident, mode: MemoryMode) -> DiagnosisResult:
         started = time.perf_counter()
         evidence = self.memory.recall(incident) if mode == MemoryMode.on else []
+        history = evidence
+        if mode == MemoryMode.full_context:
+            history = self.memory.seed_history(incident)
+            relevant = self.memory.matching_seeds(incident)
+            evidence = [fact for fact in history if fact.incident_id in relevant]
         current = " ".join(incident.symptoms).lower()
         deployment = incident.deployment
         retry_signal = bool(deployment and deployment.retry_attempts and deployment.retry_attempts > 5)
@@ -140,7 +156,7 @@ class FakeDiagnosisService:
             actions = [RecommendedAction(action="Inspect lock waits and migration state", reason="Lock evidence contradicts retry-based diagnosis.")]
         elif retry_signal:
             summary = "Retry amplification is the leading hypothesis."
-            confidence = Confidence.high if mode == MemoryMode.on else Confidence.medium
+            confidence = Confidence.high if evidence else Confidence.medium
             cause = "Retry amplification after recent deployment"
             actions = [RecommendedAction(action="Inspect retry-driven request amplification", reason="Retry attempts increased before connection saturation.")]
         else:
@@ -192,9 +208,9 @@ class FakeDiagnosisService:
             raise CitationValidationFailed("Diagnosis cited an incident absent from current or recalled evidence")
         return DiagnosisResult(
             output=output,
-            memory_evidence=evidence,
-            recalled_fact_ids=[e.fact_id for e in evidence],
-            source_incident_ids=supporting,
+            memory_evidence=evidence if mode == MemoryMode.on else [],
+            recalled_fact_ids=[e.fact_id for e in evidence] if mode == MemoryMode.on else [],
+            source_incident_ids=list(dict.fromkeys(e.incident_id for e in history if e.incident_id)),
             mode=mode,
             model_id=settings.llm_model,
             validation_status="valid",
