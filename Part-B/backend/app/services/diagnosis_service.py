@@ -11,6 +11,7 @@ from app.config import settings
 from app.database import engine
 from app.models.database import LearningRecord
 from app.services.learning_service import document_for
+from app.services.offline_hindsight import OfflineHindsightMemory
 from app.contracts import (
     AvoidedApproach,
     Confidence,
@@ -21,6 +22,7 @@ from app.contracts import (
     Incident,
     MemoryEvidence,
     MemoryMode,
+    MemoryService,
     RecommendedAction,
     CitationValidationFailed,
 )
@@ -127,16 +129,18 @@ class FakeMemoryService:
 
 
 class FakeDiagnosisService:
-    def __init__(self, memory: FakeMemoryService | None = None) -> None:
+    def __init__(self, memory: MemoryService | None = None) -> None:
         self.memory = memory or FakeMemoryService()
+        # Full context uses fixed local seeds and never invokes a provider.
+        self.history = FakeMemoryService()
 
     def diagnose(self, incident: Incident, mode: MemoryMode) -> DiagnosisResult:
         started = time.perf_counter()
         evidence = self.memory.recall(incident) if mode == MemoryMode.on else []
         history = evidence
         if mode == MemoryMode.full_context:
-            history = self.memory.seed_history(incident)
-            relevant = self.memory.matching_seeds(incident)
+            history = self.history.seed_history(incident)
+            relevant = self.history.matching_seeds(incident)
             evidence = [fact for fact in history if fact.incident_id in relevant]
         current = " ".join(incident.symptoms).lower()
         deployment = incident.deployment
@@ -218,7 +222,16 @@ class FakeDiagnosisService:
         )
 
 
-memory_service = FakeMemoryService(persisted=True)
+def build_memory(mode: str) -> MemoryService:
+    local = FakeMemoryService(persisted=True)
+    if mode == "fake":
+        return local
+    if mode == "hindsight_offline":
+        return OfflineHindsightMemory(local)
+    raise ValueError("Part B supports only DEMO_MODE=fake or hindsight_offline")
+
+
+memory_service = build_memory(settings.demo_mode)
 diagnosis_service: DiagnosisService = FakeDiagnosisService(memory_service)
 
 

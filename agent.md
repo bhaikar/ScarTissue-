@@ -37,4 +37,4 @@ Use synthetic incidents only. Keep keys in the server environment. Do not read o
 
 ## Current checkpoint
 
-Phase 5.4. Three reset rehearsals passed using synthetic data. See docs/demo-recovery.md and the verified captioned WebM backup for the local workflow.
+Phase 6.1. Part B can run the Hindsight adapter and SDK with a local transport. All 83 backend tests and an offline browser rehearsal passed. Live use remains disabled.

@@ -84,6 +84,11 @@ jobs:
           python -m venv .venv
           .venv/bin/python -m pip install '.[test]'
           .venv/bin/python -m pip check
+      - name: Prepare the isolated offline Hindsight worker
+        working-directory: Part-A/backend
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
       - name: Test against a disposable SQLite database
         run: |
           db_dir="$(mktemp -d "$RUNNER_TEMP/scartissue.XXXXXXXX")"

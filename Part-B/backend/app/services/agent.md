@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`diagnosis_service.py` loads incidents and constructs fake providers. `learning_service.py` saves corrections and resolutions. `prevention_service.py` stores, approves and evaluates rules.
+`diagnosis_service.py` loads incidents and selects the memory implementation. `offline_hindsight.py` projects current evidence and runs `hindsight_worker.py` with a 15-second timeout. Keep the worker isolated, credential-free and offline. Only the local fixture matcher supplies facts. The SDK transport replacement depends on the pinned client version. `learning_service.py` saves corrections and resolutions. `prevention_service.py` stores, approves and evaluates rules.
 
 Preserve the local pending record before retention. Only report retention after a successful call. Keep new proposals inactive until approval. Backtest one candidate without creating evaluation rows. Activation rechecks fixtures and records the reviewer with an atomic status update. The evaluator lives in [prevention](../prevention/agent.md).
 
@@ -12,7 +12,7 @@ Use [an isolated database](../../../../docs/PROJECT_GUIDE.md#part-b-tests) for `
 
 ## Current checkpoint
 
-Phase 5.2. The read-only offline curve, simulated full history, diagnosis validation and recovery passed 72 backend tests on disposable SQLite.
+Phase 6.1. Part B can run the Hindsight adapter and SDK with a local transport. All 83 backend tests and an offline browser rehearsal passed. Live use remains disabled.
 
 Same-key retries reuse a committed record. Full context uses the four fixed summaries excluding the current incident. The fake projects only retained rows from SQLite and matches related deployments in memory-on mode. Both project directories must be present for the standalone renderer.
 

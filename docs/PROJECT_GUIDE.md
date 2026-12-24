@@ -6,7 +6,7 @@ Before starting work, follow the [main guide](../agent.md) and the `agent.md` fi
 
 This folder brings together two parts of a hackathon project for engineers responding to production incidents. **Part A** in [`Part-A/backend/`](../Part-A/backend/) builds diagnoses from current evidence and historical memory. **Part B** in [`Part-B/`](../Part-B/) contains the web application, local workflow records and deployment checks. The goal is to help an engineer decide which prior fix applies, recognize one that failed, record what actually worked and turn the lesson into a check for future deployments.
 
-**The two parts run separately in this checkout.** Starting the web app runs Part B with simulated memory and diagnosis. It does exercise SQLite persistence and the rule evaluator. It cannot demonstrate that Hindsight learned a correction or that Groq improved a later diagnosis. Part A has both provider adapters and no HTTP server.
+**The two parts run separately in this checkout.** Part B defaults to simulated memory and diagnosis. Its [offline Hindsight mode](#offline-hindsight-integration) also runs Part A's adapter in an isolated worker. It does exercise SQLite persistence and the rule evaluator. It cannot demonstrate that Hindsight learned a correction or that Groq improved a later diagnosis. Part A has both provider adapters and no HTTP server.
 
 The 23 December 2026 review began on `feat/a-contracts` from `2defa78`. Phase 1 preserved the local sources and reconciled them with upstream `62169eb`. Paths below start at the repository root unless the section specifies a different base.
 
@@ -70,7 +70,7 @@ Use the team agreement for the **target** and the relevant entry point for **cur
 | [`Part-A/eval/results/`](../Part-A/eval/results/) | Output of staged provider experiments. It includes a live Hindsight smoke result and the original incomplete model comparison. |
 | [`Part-B/backend/app/`](../Part-B/backend/app/) | FastAPI entry point, environment settings, SQLModel engine and a second copy of the contracts. |
 | [`Part-B/backend/app/routes/`](../Part-B/backend/app/routes/) | HTTP handlers for incidents, diagnoses, learning, memory, rules, deployment evaluation and demo reset. |
-| [`Part-B/backend/app/services/`](../Part-B/backend/app/services/) | Reads local fixtures, constructs the fake services and implements learning, approval and evaluation persistence. |
+| [`Part-B/backend/app/services/`](../Part-B/backend/app/services/) | Reads local fixtures, selects local memory or the offline Hindsight worker and implements learning, approval and evaluation persistence. |
 | [`Part-B/backend/app/models/`](../Part-B/backend/app/models/) | SQLModel tables in `database.py`. `api.py` re-exports the Part B contracts. |
 | [`Part-B/backend/app/prevention/`](../Part-B/backend/app/prevention/) | Pure comparison and decision logic. `schema.py` re-exports rule types from the Part B contracts. |
 | [`Part-B/backend/fixtures/`](../Part-B/backend/fixtures/) and [`tests/`](../Part-B/backend/tests/) | Web demo incidents, deployment examples and tests of API, workflow, fake diagnoses and deterministic checks. |
@@ -172,7 +172,7 @@ frontend/src/App.tsx
   → frontend/src/api.ts
   → backend/app/main.py → routes/
       ├─ incidents and diagnoses → services/diagnosis_service.py → JSON and fakes
-      ├─ learning → services/learning_service.py → SQLite and fake memory
+      ├─ learning → services/learning_service.py → SQLite and the selected offline memory service
       ├─ rules and checks → services/prevention_service.py → prevention/evaluator.py
       └─ reset → clear SQL tables and restore initial fake evidence
 ```
@@ -203,7 +203,7 @@ frontend/src/App.tsx
 | `AuditRecord` | Event, source incident, request ID and time. Rule events store the actor, rule ID and status as JSON in the outcome. Approval also records the automatic backtest results. |
 | Fake memory | Four seed facts and a projection of confirmed SQLite records. Demo reset clears learned rows. |
 
-The [diagnosis service module](../Part-B/backend/app/services/diagnosis_service.py) constructs fake providers. Matching uses TLS, lock and retry signals. Retained lessons transfer to a different incident with the same service, environment and deployment change. A correction adds an explanation to verify at low confidence. Successful outcomes offer a conditional prior fix, while failed or partial actions are flagged. The matching logic is a simulation and cannot assess free-text claims.
+The [diagnosis service module](../Part-B/backend/app/services/diagnosis_service.py) selects the memory implementation at startup and keeps diagnosis local. Matching uses TLS, lock and retry signals. Retained lessons transfer to a different incident with the same service, environment and deployment change. A correction adds an explanation to verify at low confidence. Successful outcomes offer a conditional prior fix, while failed or partial actions are flagged. The matching logic is a simulation and cannot assess free-text claims.
 
 ### Learning, retries and document identity
 
@@ -315,6 +315,27 @@ $env:DATABASE_URL = "sqlite:///./demo-$([guid]::NewGuid()).db"
 
 The [Python manifest](../Part-B/backend/pyproject.toml) includes FastAPI, Uvicorn, Pydantic, pydantic-settings, SQLModel and HTTPX. The command selects a new demo database. Reuse that URL to keep its approvals across sessions. Check [API health](http://localhost:8000/api/health) after startup.
 
+### Offline Hindsight integration
+
+Part B defaults to `DEMO_MODE=fake`. Choose `hindsight_offline` to exercise Part A's Hindsight adapter and the pinned Python SDK with a simulated transport. The diagnosis itself stays deterministic. Unknown values including `live` stop Part B at startup. A provider key or bank setting cannot enable live calls. Keep Part A CLI settings in a separate terminal.
+
+Prepare the virtual environments in [Part A offline checks](#part-a-offline-checks) and [Part B API](#part-b-api). Stop any previous demo API on port 8000. From the repository root, start the alternate mode with a new database.
+
+```powershell
+Set-Location Part-B/backend
+$env:DEMO_MODE = "hindsight_offline"
+$env:DATABASE_URL = "sqlite:///./demo-$([guid]::NewGuid()).db"
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Start the [browser](#part-b-browser) as usual. Follow the [rehearsal](demo-recovery.md) and inspect [INC-101 memories](http://localhost:8000/api/memories?incident_id=INC-101) after saving a resolution. To return to the default, set `$env:DEMO_MODE = "fake"` in the Part B terminal and restart the API.
+
+- [The bridge](../Part-B/backend/app/services/offline_hindsight.py) converts the current metrics, deployment and symptoms to Part A's input format. Raw logs and resolution fields stay out of recall. Memory off and full context bypass the worker.
+- [The worker](../Part-B/backend/app/services/hindsight_worker.py) runs once per operation in Part A's virtual environment. Both packages are named `app`, so only Part A loads in the worker. It receives JSON on standard input and an allowlist of OS environment variables. It blocks network access before importing the SDK. The fixed offline bank and synthetic transport never access a provider.
+- The existing local matcher supplies candidate facts. Part A builds the bounded query, calls the SDK and maps the response. The local transport checks query scope, handles paginated listing and verifies synchronous retention including document ID, tags, event time and metadata. Only SQLite persists learning. A retained record in this mode confirms a simulated acknowledgement. Reset clears the local demo and never invokes a bank operation.
+- Empty recall is a successful result. A missing worker, timeout, invalid response or unexpected fact produces a retryable HTTP 503. Check both environments and retry the same saved learning record. A missing SDK installation can leave the health endpoint green because it only checks API liveness.
+- [Offline integration tests](../Part-B/backend/tests/test_hindsight_offline.py) cover the SDK round trip, restart, retry, empty results, failure handling and the network guard. The full Part B suite passed 83 tests. A browser rehearsal exercised the comparison, lock control, resolution, rule approval, risky and safe deployments and reuse of the retained fix. These checks leave server-side extraction, ranking, live retention and remote reset unverified. Live calls require separate approval.
+
 ### Part B browser
 
 In another terminal, use the [frontend manifest](../Part-B/frontend/package.json) and its lockfile.
@@ -329,7 +350,7 @@ Open [http://localhost:5173](http://localhost:5173). The browser default and COR
 
 ### Part B tests
 
-**Use a dedicated test process and database.** [`test_workflow.py`](../Part-B/backend/tests/test_workflow.py) calls the reset route before each test. Running the suite against the default or a shared database can erase prior diagnoses, learning records, rules and evaluations. After the Part B install, use a separate PowerShell terminal.
+**Use a dedicated test process and database.** [`test_workflow.py`](../Part-B/backend/tests/test_workflow.py) calls the reset route before each test. Running the suite against the default or a shared database can erase prior diagnoses, learning records, rules and evaluations. Install both backend environments first. The offline SDK tests need Part A's .venv. Use a separate PowerShell terminal.
 
 ```powershell
 Set-Location Part-B/backend
@@ -344,10 +365,10 @@ $env:DATABASE_URL = 'sqlite:///' + $testDb.Replace('\', '/')
 | Setting | Reader and meaning |
 |---|---|
 | `HINDSIGHT_API_URL`, `HINDSIGHT_API_KEY` | Part A provider scripts use these to create a Hindsight client. The adapter takes an injected client. |
-| `HINDSIGHT_BANK_ID` | The staged diagnosis reads `--bank`, then this variable, then defaults to `scar-tissue-golden`. The live seed targets golden explicitly. Part B's default setting is `scar-tissue-demo`. |
+| `HINDSIGHT_BANK_ID` | The staged diagnosis reads `--bank`, then this variable, then defaults to `scar-tissue-golden`. The live seed targets golden explicitly. Part B ignores this setting in both local modes. |
 | `LLM_FALLBACK_MODEL` | Sets the optional secondary for Part A. The agreed `qwen/qwen3-32b` was missing from the account listing. Set an available ID explicitly for failover. |
 | `LLM_API_KEY`, `LLM_MODEL` | Both are required by Part A's Groq client. In Part B, `LLM_MODEL` only labels the fake result, defaulting to `fake-diagnosis-v1`. |
-| `DEMO_MODE`, `ENVIRONMENT` | Part B defaults to fake and development. Part A's diagnose CLI reads DEMO_MODE from the process and defaults to replay. A live request requires both DEMO_MODE=live and the explicit --live flag. |
+| `DEMO_MODE`, `ENVIRONMENT` | Part B defaults to fake and development. Only fake and hindsight_offline are supported in Part B. Part A's diagnose CLI reads DEMO_MODE from the process and defaults to replay. A live request requires both DEMO_MODE=live and the explicit --live flag. |
 | `DATABASE_URL`, `FRONTEND_ORIGIN` | Part B database engine and allowed browser origin. Set before importing the app. |
 | `VITE_API_URL` | Frontend API base, including `/api`. Only public configuration belongs in the browser. |
 
@@ -378,7 +399,7 @@ See the [Hindsight results](hindsight-findings.md) for the six-operation live sm
 
 ### Continuous integration
 
-[ScarTissue CI](../.github/workflows/ci.yml) runs on pushes, pull requests and manual dispatch. Each job starts from a clean checkout with read-only repository access. The workflow checks that every tracked folder has an `agent.md`, tests Part A with its pinned dependencies and reproducible scale fixture, tests Part B against a fresh SQLite file and builds the frontend from its npm lockfile. The Python jobs use 3.12 in separate environments. The frontend job uses Node 24.
+[ScarTissue CI](../.github/workflows/ci.yml) runs on pushes, pull requests and manual dispatch. Each job starts from a clean checkout with read-only repository access. The workflow checks that every tracked folder has an `agent.md`, tests Part A with its pinned dependencies and reproducible scale fixture, tests Part B against a fresh SQLite file and builds the frontend from its npm lockfile. The Python jobs use 3.12 in separate environments. The Part B job also prepares Part A's virtual environment for offline SDK tests. The frontend job uses Node 24.
 
 Use the [workflow runs](https://github.com/bhaikar/ScarTissue-/actions/workflows/ci.yml) to check the commit SHA and all four results. The workflow does not access live providers, use a shared database or exercise the browser. A reproducible fixture can still have invalid dates.
 
@@ -486,7 +507,7 @@ These are suggested next steps based on the observed implementation and the team
 
 1. **Review the shared boundary.** The feature branch now preserves both source trees. Align the incident and service contracts jointly. Preserve the UI's structured evidence and the renderer's outcome fields.
 2. **Protect the evaluation boundary.** Review new fixture IDs, runbook outcomes and log cutoffs before adding examples to history.
-3. **Connect real services behind the agreed interfaces.** Wire the Part A clients into Part B, adapt learning payloads to the renderers, distinguish empty retrieval from failure, and preserve failed validation status in the API and UI. Keep a clearly labeled offline path.
+3. **Connect real services behind the agreed interfaces.** After explicit approval, validate server-side recall and retention separately from the offline transport. Address differences between extracted facts and complete rendered documents before enabling real diagnosis. Keep a clearly labeled offline path.
 4. **Verify learning after integration.** Exercise remote retries and coordinate local reset with the intended bank reset. Add authenticated reviewer identities before deployment beyond the demo.
 5. **Demonstrate the result.** Run the same unseen incident before and after a verified correction, independently check the recalled document, and compare all three modes. Verify the lock, TLS, sparse and injected-log controls. Repeat the three deployment checks after connecting real providers.
 6. **Extend live verification when authorized.** Record additional independent model responses across scenarios, verify live reset and report measured provider latency and cost separately from the offline baseline.

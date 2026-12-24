@@ -2,7 +2,7 @@
 
 ## Purpose
 
-[ci.yml](ci.yml) defines four independent jobs for folder-guide coverage, Part A offline tests and fixture reproduction, Part B tests on disposable SQLite, and a production frontend build. Each Python job runs in its own backend directory and virtual environment.
+[ci.yml](ci.yml) defines four independent jobs for folder-guide coverage, Part A offline tests and fixture reproduction, Part B tests on disposable SQLite, and a production frontend build. Each backend uses its own virtual environment. The Part B job prepares both so the offline worker runs the pinned SDK in a separate process.
 
 ## Verification
 
@@ -10,6 +10,6 @@ Review YAML, action revisions and working directories. Keep checkout credentials
 
 ## Current checkpoint
 
-Phase 1.6 uses Python 3.12 and Node 24 on Ubuntu. A passing run establishes the offline baseline. Provider behavior and UI interactions need separate verification.
+Phase 6.1. Part B can run the Hindsight adapter and SDK with a local transport. All 83 backend tests and an offline browser rehearsal passed. Live use remains disabled.
 
 Follow the [parent guide](../agent.md) and [main procedure](../../agent.md#every-checkpoint). Update affected guides, commit, push and verify each checkpoint.
