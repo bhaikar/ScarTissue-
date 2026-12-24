@@ -37,4 +37,4 @@ Use synthetic incidents only. Keep keys in the server environment. Do not read o
 
 ## Current checkpoint
 
-Phase 4.2. Deployment checks now show rule previews, named reviewer actions and the three server fixtures. Browser checks passed at desktop and phone widths.
+Phase 5.1. The offline evaluator covers six diagnostic scenarios in three modes plus archived INC-101 replay, a learning curve and prompt size checks. All 107 Part A tests passed.

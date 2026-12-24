@@ -12,8 +12,8 @@ Run `python -m pytest -q tests` from `Part-A/backend/` with the dependencies in 
 
 ## Current checkpoint
 
-Phase 3.1. INC-103 corrections and verified outcomes use separate stable IDs. The INC-105 sibling comparison passed with test doubles. Live evidence remains unverified after an interrupted run. Temporary cleanup succeeded.
+Phase 5.1. The offline evaluator covers six diagnostic scenarios in three modes plus archived INC-101 replay, a learning curve and prompt size checks. All 107 Part A tests passed.
 
-test_replay.py checks all three recorded modes. test_seed_reset.py checks the source manifest, delayed clone, failures and cleanup using test doubles. The suite includes simulated billing and network failures. A fresh virtual environment lives under `Part-A/backend/.venv/`.
+test_evaluate.py rebuilds offline outcomes, checks injection isolation and simulates malformed output and outages. test_replay.py checks all three recorded modes. test_seed_reset.py checks the source manifest, delayed clone, failures and cleanup using test doubles. The suite includes simulated billing and network failures. A fresh virtual environment lives under `Part-A/backend/.venv/`.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

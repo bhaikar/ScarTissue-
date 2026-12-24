@@ -12,8 +12,8 @@ From `Part-A/backend/`, use `python -B scripts/generate_scale_set.py --check` fo
 
 ## Current checkpoint
 
-Phase 3.1. INC-103 corrections and verified outcomes use separate stable IDs. The INC-105 sibling comparison passed with test doubles. Live evidence remains unverified after an interrupted run. Temporary cleanup succeeded.
+Phase 5.1. The offline evaluator covers six diagnostic scenarios in three modes plus archived INC-101 replay, a learning curve and prompt size checks. All 107 Part A tests passed.
 
-Preview learning_check.py with python -m scripts.learning_check. Its live run requires separate authorization and a new temporary bank. Use diagnosis_check.py via the diagnosis stage for three comparable modes. --temporary creates, seeds and removes a fresh bank. Use model_comparison.py through live_gate.py for schema checks. Count HTTP attempts and returned responses separately. Both seed paths read the nine reviewed postmortems from app/history.py. Repeated probes reuse the same tags, metadata and IDs.
+Run python -m scripts.evaluate --check for a no-network comparison with the committed report. Omit --check to regenerate the report. offline_baseline.py uses word overlap and fixed signal checks. Preview learning_check.py with python -m scripts.learning_check. Its live run requires separate authorization and a new temporary bank. Use diagnosis_check.py via the diagnosis stage for three comparable modes. --temporary creates, seeds and removes a fresh bank. Use model_comparison.py through live_gate.py for schema checks. Count HTTP attempts and returned responses separately. Both seed paths read the nine reviewed postmortems from app/history.py. Repeated probes reuse the same tags, metadata and IDs.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

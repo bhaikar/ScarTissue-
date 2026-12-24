@@ -12,8 +12,8 @@ From the repository root, use `python -m json.tool Part-A/eval/results/live_gate
 
 ## Current checkpoint
 
-Phase 2.8. All three INC-101 modes replay offline. The first temporary clone verified nine document hashes. Immediate reuse returned HTTP 400. A second live reset remains unverified. See docs/hindsight-findings.md.
+Phase 5.1. The offline evaluator covers six diagnostic scenarios in three modes plus archived INC-101 replay, a learning curve and prompt size checks. All 107 Part A tests passed.
 
-The original live_gate_bake_off.json file records one call, `ModelOutputInvalid` and no completed stage. It provides no model winner or accuracy estimate.
+offline_evaluation.json keeps deterministic simulation outputs separate from three replayed INC-101 captures. Regeneration changes the timestamp and local timings. The original live_gate_bake_off.json file records one call, `ModelOutputInvalid` and no completed stage. It provides no model winner or accuracy estimate.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

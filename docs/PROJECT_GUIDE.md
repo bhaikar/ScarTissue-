@@ -463,6 +463,14 @@ The production build passed strict TypeScript checks and Vite bundling. Chromium
 
 At a threshold of nineteen, only the checkout case would block. Rejecting this second proposal left the deployment checks inactive after reload. The browser test also simulated an unavailable rule and verified that the dialog did not select an unrelated rule. Desktop and phone checks at 1,440 and 390 pixels found no horizontal overflow or page errors.
 
+### Phase 5 evaluation
+
+Run `python -m scripts.evaluate --check` from Part A to compare against the [saved report](../Part-A/eval/results/offline_evaluation.json). Omit the flag to regenerate it. The [runner](../Part-A/backend/scripts/evaluate.py) checks identical results over three repetitions and saves one structured result per scenario and mode. Reproduction excludes generation time and local timing. The 107 offline tests passed, including unavailable memory, malformed output, reset, retry and injected log checks.
+
+The [offline baseline](../Part-A/backend/scripts/offline_baseline.py) ranks whole documents by shared words and applies simple signal checks to the assembled prompt. Its fixed rubric checks retry amplification with a cited failed-pool precedent, lock and certificate controls, sparse evidence, the injection case and transfer of the INC-103 correction to INC-105. The three runs of six scenarios per mode produced identical results. Off passed 4/6, on passed 6/6 and full context passed 5/6. Off lacks both kinds of historical evidence. Full context has the original nine postmortems but lacks the later correction. These counts describe a simulation with different evidence available to each mode. They cannot measure general accuracy, retrieval quality or live prompt injection resistance.
+
+The curve rechecks all six scenarios at each step. It starts empty, adds nine reviewed postmortems in timestamp order and counts the correction and resolution for INC-103 as a single additional incident. The final prompt size experiment added 100 generated documents. The bounded history used 7,548 prompt characters compared with 50,203 for full history. Scale examples never enter the scenario runs. Archived INC-101 results and original latencies are listed separately. The run cost no new provider credits.
+
 ## Integration priorities
 
 These are suggested next steps based on the observed implementation and the team's acceptance criteria. They describe remaining work.
@@ -472,6 +480,6 @@ These are suggested next steps based on the observed implementation and the team
 3. **Connect real services behind the agreed interfaces.** Wire the Part A clients into Part B, adapt learning payloads to the renderers, distinguish empty retrieval from failure, and preserve failed validation status in the API and UI. Keep a clearly labeled offline path.
 4. **Verify learning after integration.** Exercise remote retries and coordinate local reset with the intended bank reset. Add authenticated reviewer identities before deployment beyond the demo.
 5. **Demonstrate the result.** Run the same unseen incident before and after a verified correction, independently check the recalled document, and compare all three modes. Verify the lock, TLS, sparse and injected-log controls. Repeat the three deployment checks after connecting real providers.
-6. **Prepare reproducible evidence.** Extend the recorded INC-101 replay to evaluation scenarios, build the learning-curve dataset and chart, and verify the live reset recovery procedure. Record actual scenario counts, validation results, latency and cost when measured. Rehearse from a clean reset and retain a backup recording.
+6. **Extend live verification when authorized.** Record additional independent model responses across scenarios, verify live reset and report measured provider latency and cost separately from the offline baseline.
 
 The team brief also lists a live demo, repository, Hindsight explanation, Band AI desktop usage and individual article, post and video deliverables. The [team's open-items list](TEAM_PROMPT.md#19-open-items-to-resolve-before-building) leaves the deadline, official content guide and hosting decisions open. Their current status cannot be inferred from the source tree.

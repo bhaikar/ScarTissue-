@@ -12,8 +12,8 @@ Compare each report with its producing script in [backend/scripts](../backend/sc
 
 ## Current checkpoint
 
-Phase 2.8. All three INC-101 modes replay offline. The first temporary clone verified nine document hashes. Immediate reuse returned HTTP 400. A second live reset remains unverified. See docs/hindsight-findings.md.
+Phase 5.1. The offline evaluator covers six diagnostic scenarios in three modes plus archived INC-101 replay, a learning curve and prompt size checks. All 107 Part A tests passed.
 
-The staged gate produces JSON. A full evaluation runner and learning-curve dataset are pending.
+scripts/evaluate.py produces offline_evaluation.json. The approved local curve has a source and a points array with incidents_learned, scenarios_passed and scenarios_tested. The simulation cannot establish provider quality.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../agent.md#every-checkpoint) and the [Part A guide](../agent.md).
