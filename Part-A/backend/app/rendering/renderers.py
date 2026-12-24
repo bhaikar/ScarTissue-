@@ -25,26 +25,53 @@ def render_postmortem(incident: Mapping[str, Any]) -> str:
     ])
 
 
+def _text(value: Any) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("Learning text must be nonempty")
+    return " ".join(value.split())
+
+
+def _items(values, *, required=False) -> str:
+    if isinstance(values, str):
+        values = [values]
+    if not isinstance(values, list) or (required and not values):
+        raise ValueError("Expected a list of evidence or conditions")
+    return " | ".join(_text(value) for value in values) or "unspecified"
+
+
+def _conditions(record: Mapping[str, Any]) -> list[str]:
+    return [
+        f"Applicability conditions: {_items(record.get('applicability_conditions', []))}",
+        f"Contradiction conditions: {_items(record.get('contradiction_conditions', []))}",
+    ]
+
+
 def render_correction(correction: Mapping[str, Any]) -> str:
+    confidence = correction["engineer_confidence"]
+    supersedes = correction.get("supersedes", False)
+    if confidence not in ("low", "medium", "high") or type(supersedes) is not bool:
+        raise ValueError("Invalid correction confidence or scope")
     return "\n".join([
         f"Correction: {correction['correction_id']}",
         f"Incident: {correction['incident_id']}",
-        f"Wrong hypothesis: {correction['wrong_hypothesis']}",
-        f"Corrected fact: {correction['corrected_fact']}",
-        f"FAILED: Earlier guidance was wrong — verification: {correction['supporting_evidence']}",
-        f"SUCCEEDED: Engineer correction — verification: {correction['engineer_confidence']}",
-        f"Applicability conditions: {', '.join(correction['applicability_conditions'])}",
-        f"Contradiction conditions: {', '.join(correction['contradiction_conditions'])}",
+        f"Wrong hypothesis: {_text(correction['wrong_hypothesis'])}",
+        f"Corrected fact: {_text(correction['corrected_fact'])}",
+        f"Supporting evidence: {_items(correction['supporting_evidence'], required=True)}",
+        f"Engineer confidence: {confidence}",
+        "Effect: supersedes earlier guidance" if supersedes else "Effect: narrows earlier guidance",
+        *_conditions(correction),
     ])
 
 
 def render_resolution(resolution: Mapping[str, Any]) -> str:
-    outcome = str(resolution["outcome"]).upper()
+    outcome = _text(resolution["outcome"]).upper()
+    if outcome not in {"SUCCEEDED", "FAILED", "PARTIAL"}:
+        raise ValueError("Unsupported resolution outcome")
     return "\n".join([
         f"Resolution: {resolution['resolution_id']}",
         f"Incident: {resolution['incident_id']}",
-        f"{outcome}: {resolution['action']} — verification: {resolution['verification_evidence']}",
-        f"Confirmed root cause: {resolution['confirmed_root_cause']}",
-        f"Applicability conditions: {', '.join(resolution['applicability_conditions'])}",
-        f"Contradiction conditions: {', '.join(resolution['contradiction_conditions'])}",
+        f"{outcome}: {_text(resolution['action'])}",
+        f"Verification: {_items(resolution['verification_evidence'], required=True)}",
+        f"Confirmed root cause: {_text(resolution['confirmed_root_cause'])}",
+        *_conditions(resolution),
     ])

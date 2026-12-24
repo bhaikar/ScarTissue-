@@ -440,6 +440,12 @@ At Phase 2.8, `python -B -m pytest -p no:cacheprovider -q tests` with an isolate
 | First disposable reset experiment | 0 | 11 |
 | Total | 47 | 29 |
 
+### Phase 3 learning
+
+[Learning documents](../Part-A/backend/app/rendering/learning.py) use `incident:<incident_id>:<kind>:<record_id>`. Reuse the same local ID and timestamp for retries. A correction includes evidence, engineer confidence and whether the correction narrows or supersedes guidance. A resolution preserves failed, partial or successful outcomes, verification and limits. Neither the submission key nor proposed rules enter the diagnostic text.
+
+The [learning check](../Part-A/backend/scripts/learning_check.py) holds the INC-105 orders-worker symptoms constant across an empty baseline, an INC-103 correction and its verified resolution. Run `python -m pytest -q tests/test_learning.py` from Part A for the offline proof. The test client introduces a lock hypothesis only when returned evidence includes lock contention. The assertions check provenance, citation, a changed hypothesis, distinct documents and cleanup. All 102 Part A tests passed. The [interrupted live check](hindsight-findings.md#phase-3-learning-check) provides no result for model quality.
+
 ## Integration priorities
 
 These are suggested next steps based on the observed implementation and the team's acceptance criteria. They describe remaining work.

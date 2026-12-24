@@ -23,3 +23,7 @@ The [reset report](../Part-A/eval/results/phase2_reset.json) records 11 Hindsigh
 The [reset helper](../Part-A/backend/app/integrations/bank_reset.py) requires the exact golden and demo IDs, explicit confirmation, all nine seed IDs and nonempty hashes before [deleting demo](https://docs.hindsight.ai/api-reference/delete-bank/). It waits 15 seconds after a confirmed deletion, submits the clone, polls the source operation and compares the target manifest. The delay is an unverified precaution. The sequence is non-atomic. A failed clone can leave demo absent. Check the operation and target before attempting recovery. Never delete golden.
 
 For a new disposable verification, preview `python -m scripts.reset_check` from Part A. The live flags `--live --yes-delete-temporary` require fresh budget and cleanup authorization. The [script](../Part-A/backend/scripts/reset_check.py) allows up to 16 operations, creates unique names, checks a test marker and verifies the original nine hashes after each clone. Until two live clones pass, use offline replay for repeatable demonstrations.
+
+## Phase 3 learning check
+
+The live INC-105 experiment was interrupted before its report was saved. A [bank listing](https://docs.hindsight.ai/api-reference/list-banks/) filtered by the unique temporary prefix identified a single bank created during the test. Its deletion returned success. The exact request count and the live effect on diagnosis remain unknown. No replacement run was made.

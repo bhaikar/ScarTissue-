@@ -12,8 +12,8 @@ From `Part-A/backend/`, use `python -B scripts/generate_scale_set.py --check` fo
 
 ## Current checkpoint
 
-Phase 2.8. All three INC-101 modes replay offline. The first temporary clone verified nine document hashes. Immediate reuse returned HTTP 400. A second live reset remains unverified. See docs/hindsight-findings.md.
+Phase 3.1. INC-103 corrections and verified outcomes use separate stable IDs. The INC-105 sibling comparison passed with test doubles. Live evidence remains unverified after an interrupted run. Temporary cleanup succeeded.
 
-Use diagnosis_check.py via the diagnosis stage for three comparable modes. --temporary creates, seeds and removes a fresh bank. Use model_comparison.py through live_gate.py for schema checks. Count HTTP attempts and returned responses separately. Both seed paths read the nine reviewed postmortems from app/history.py. Repeated probes reuse the same tags, metadata and IDs.
+Preview learning_check.py with python -m scripts.learning_check. Its live run requires separate authorization and a new temporary bank. Use diagnosis_check.py via the diagnosis stage for three comparable modes. --temporary creates, seeds and removes a fresh bank. Use model_comparison.py through live_gate.py for schema checks. Count HTTP attempts and returned responses separately. Both seed paths read the nine reviewed postmortems from app/history.py. Repeated probes reuse the same tags, metadata and IDs.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

@@ -12,7 +12,7 @@ From `Part-A/backend/`, run `python -m pytest -q tests/test_contracts.py tests/t
 
 ## Current checkpoint
 
-Phase 2.8. All three INC-101 modes replay offline. The first temporary clone verified nine document hashes. Immediate reuse returned HTTP 400. A second live reset remains unverified. See docs/hindsight-findings.md.
+Phase 3.1. INC-103 corrections and verified outcomes use separate stable IDs. The INC-105 sibling comparison passed with test doubles. Live evidence remains unverified after an interrupted run. Temporary cleanup succeeded.
 
 Part A uses string logs and metric mappings. Part B uses structured lists. Both declare their own enums, which matters for identity checks.
 
