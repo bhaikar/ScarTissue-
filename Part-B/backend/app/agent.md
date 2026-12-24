@@ -12,7 +12,7 @@ Compare registered paths with `/openapi.json` on a running test instance and the
 
 ## Current checkpoint
 
-Phase 3.2. The Part B API retries saved learning records, rejects conflicting keys and uses confirmed lessons on related deployments. All 24 offline API and workflow tests passed.
+Phase 4.1. The API validates proposals, previews all three fixtures and enforces only explicitly approved rules. The 60 backend tests passed with isolated SQLite.
 
 All six routers use the local package. Setting `DEMO_MODE` alone does not connect the Part A adapters.
 

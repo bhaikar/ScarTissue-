@@ -60,3 +60,32 @@ def test_missing_field_operators():
     missing = RuleCondition(field="retry_budget", operator="not_exists")
     assert evaluate_deployment({"deployment_id": "x"}, [PreventiveRule(rule_id="a", name="a", expression=RuleExpression(all=[exists]), source_incident_ids=["I"], status="active")])["decision"] == "PASS"
     assert evaluate_deployment({"deployment_id": "x"}, [PreventiveRule(rule_id="b", name="b", expression=RuleExpression(all=[missing]), source_incident_ids=["I"], status="active")])["decision"] == "BLOCKED"
+
+
+@pytest.mark.parametrize("operator,expected,actual,match", [
+    ("eq", 5, 5, True), ("neq", 5, 5, False), ("neq", 5, 6, True),
+    ("gt", 5, 5, False), ("gt", 5, 6, True), ("gte", 5, 5, True),
+    ("lt", 5, 4, True), ("lt", 5, 5, False), ("lte", 5, 5, True),
+    ("exists", None, 0, True), ("not_exists", None, None, True),
+])
+def test_operator_boundaries(operator, expected, actual, match):
+    from app.prevention.evaluator import evaluate_condition
+    condition = RuleCondition(field="retry_attempts", operator=operator, value=expected)
+    assert evaluate_condition(condition, {"retry_attempts": actual}) == (match, None)
+
+
+def test_nested_flags_and_equality_are_type_checked():
+    from app.prevention.evaluator import evaluate_condition
+    condition = RuleCondition(field="feature_flags.batch_retries", operator="eq", value=True)
+    assert evaluate_condition(condition, {"feature_flags": {"batch_retries": True}}) == (True, None)
+    assert evaluate_condition(condition, {}) == (False, None)
+    for flags in ("yes", {"batch_retries": 1}, {"batch_retries": "yes"}):
+        match, error = evaluate_condition(condition, {"feature_flags": flags})
+        assert not match and error
+
+
+@pytest.mark.parametrize("budget,decision", [(0, "PASS"), (None, "BLOCKED"), ("", "BLOCKED")])
+def test_missing_null_zero_and_malformed_budget(budget, decision):
+    result = evaluate_deployment({"retry_attempts": 6, "retry_budget": budget}, [retry_rule()])
+    assert result["decision"] == decision
+    assert bool(result["needs_review"]) == (budget == "")

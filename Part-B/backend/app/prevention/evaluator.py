@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.contracts import PreventiveRule
+from app.prevention.schema import valid_value
 
 MISSING = object()
 FIELD_PATHS: dict[str, tuple[str, ...]] = {
@@ -24,14 +25,16 @@ def get_field(deployment: dict[str, Any], field: str) -> Any:
     return value
 
 
-def is_number(value: Any) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
-
-
 def evaluate_condition(condition: Any, deployment: dict[str, Any]) -> tuple[bool, str | None]:
     actual = get_field(deployment, condition.field)
     operator = condition.operator
 
+    if condition.field == "feature_flags.batch_retries" and not isinstance(
+        deployment.get("feature_flags", {}), dict
+    ):
+        return False, "Expected an object for feature_flags"
+    if actual is not MISSING and actual is not None and not valid_value(condition.field, actual):
+        return False, f"Invalid deployment value for {condition.field}"
     if operator == "exists":
         return actual is not MISSING and actual is not None, None
     if operator == "not_exists":
@@ -40,12 +43,14 @@ def evaluate_condition(condition: Any, deployment: dict[str, Any]) -> tuple[bool
         return False, None
 
     expected = condition.value
+    if not valid_value(condition.field, actual) or not valid_value(condition.field, expected):
+        return False, f"Invalid comparison for {condition.field}"
     if operator == "eq":
         return actual == expected, None
     if operator == "neq":
         return actual != expected, None
 
-    if not is_number(actual) or not is_number(expected):
+    if type(actual) not in (int, float) or type(expected) not in (int, float):
         return False, f"needs review: numeric comparison requires numeric values for {condition.field}"
     if operator == "gt":
         return actual > expected, None
@@ -64,7 +69,8 @@ def render_condition(condition: Any, deployment: dict[str, Any]) -> str:
         return f"{condition.field} is missing"
     if condition.operator == "exists":
         return f"{condition.field} exists"
-    return f"{condition.field} is {actual!r}; required {condition.operator} {condition.value!r}"
+    symbols = {"gt": ">", "gte": ">=", "lt": "<", "lte": "<=", "eq": "=", "neq": "!="}
+    return f"{condition.field} {actual!r} {symbols[condition.operator]} {condition.value!r}"
 
 
 def evaluate_deployment(deployment: dict[str, Any], rules: list[PreventiveRule]) -> dict[str, Any]:
@@ -79,7 +85,8 @@ def evaluate_deployment(deployment: dict[str, Any], rules: list[PreventiveRule])
         for condition in rule.expression.all:
             matched, review = evaluate_condition(condition, deployment)
             if review:
-                reviews.append({"rule_id": rule.rule_id, "message": review})
+                reviews.append({"rule_id": rule.rule_id, "message": review,
+                                "source_incident_ids": rule.source_incident_ids})
                 matches = False
                 break
             if not matched:
@@ -90,7 +97,7 @@ def evaluate_deployment(deployment: dict[str, Any], rules: list[PreventiveRule])
             violations.append({
                 "rule_id": rule.rule_id,
                 "name": rule.name,
-                "message": "; ".join(messages),
+                "message": " and ".join(messages),
                 "source_incident_ids": rule.source_incident_ids,
             })
 

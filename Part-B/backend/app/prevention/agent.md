@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`schema.py` exports the rule types. `evaluator.py` reads allowlisted fields and evaluates `all` conditions for active rules.
+`schema.py` validates field-specific operands on direct and resolution proposals without modifying the shared models. `evaluator.py` reads allowlisted fields and evaluates `all` conditions for active rules.
 
 Keep rule validation in sync with `contracts.py`. Reject arbitrary paths and generated expressions. Ordered comparisons exclude booleans. Invalid numeric comparisons must produce a review item and block the evaluation.
 
@@ -12,7 +12,7 @@ From `Part-B/backend/`, run `python -m pytest -q tests/test_prevention.py`. Chec
 
 ## Current checkpoint
 
-Phase 1.2 reconciled this directory with the authored files on `origin/main`. Keep Part B independent of the Part A Python path.
+Phase 4.1. The API validates proposals, previews all three fixtures and enforces only explicitly approved rules. The 60 backend tests passed with isolated SQLite.
 
 The example rule matches retry attempts above five with a missing or null budget. A decision can also be blocked by `needs_review` without any violation.
 

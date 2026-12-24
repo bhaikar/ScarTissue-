@@ -1,12 +1,12 @@
 from fastapi import APIRouter, HTTPException
-from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
 from app.contracts import (
-    CorrectionRequest, IdempotencyConflict, MemoryUnavailable, PreventiveRule, ResolutionRequest,
+    CorrectionRequest, IdempotencyConflict, MemoryUnavailable, PreventiveRule,
 )
 from app.database import engine
-from app.models.database import LearningRecord, RuleRecord
+from app.models.database import LearningRecord
+from app.prevention.schema import ResolutionRequest
 from app.services.diagnosis_service import load_incidents, memory_service
 from app.services.learning_service import submit_learning
 from app.services.prevention_service import create_rule
@@ -48,13 +48,9 @@ def _submit(incident_id, request, kind):
                 )
                 try:
                     response["proposed_rule"] = create_rule(session, proposal)
-                except IntegrityError:
-                    # A concurrent successful replay may have inserted this proposal.
-                    session.rollback()
-                    existing = session.get(RuleRecord, proposal.rule_id)
-                    if not existing:
-                        raise
-                    response["proposed_rule"] = PreventiveRule.model_validate_json(existing.payload_json)
+                except IdempotencyConflict:
+                    raise HTTPException(409, detail={"code": "RULE_CONFLICT",
+                        "message": "A different proposal exists for this record."}) from None
         return response
 
 

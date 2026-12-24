@@ -4,7 +4,7 @@
 
 `diagnosis_service.py` loads incidents and constructs fake providers. `learning_service.py` saves corrections and resolutions. `prevention_service.py` stores, approves and evaluates rules.
 
-Preserve the local pending record before retention. Only report retention after a successful call. Keep new proposals inactive until approval. The evaluator lives in [prevention](../prevention/agent.md).
+Preserve the local pending record before retention. Only report retention after a successful call. Keep new proposals inactive until approval. Backtest one candidate without creating evaluation rows. Activation rechecks fixtures and records the reviewer with an atomic status update. The evaluator lives in [prevention](../prevention/agent.md).
 
 ## Verification
 
@@ -12,7 +12,7 @@ Use [an isolated database](../../../../docs/PROJECT_GUIDE.md#part-b-tests) for `
 
 ## Current checkpoint
 
-Phase 3.2. The Part B API retries saved learning records, rejects conflicting keys and uses confirmed lessons on related deployments. All 24 offline API and workflow tests passed.
+Phase 4.1. The API validates proposals, previews all three fixtures and enforces only explicitly approved rules. The 60 backend tests passed with isolated SQLite.
 
 Same-key retries reuse a committed record. The fake projects only retained rows from SQLite and matches related deployments in memory-on mode. Both project directories must be present for the standalone renderer.
 

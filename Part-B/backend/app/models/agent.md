@@ -12,8 +12,8 @@ Use the [isolated test setup](../../../../docs/PROJECT_GUIDE.md#part-b-tests) an
 
 ## Current checkpoint
 
-Phase 1.2 reconciled this directory with the authored files on `origin/main`. Keep Part B independent of the Part A Python path.
+Phase 4.1. The API validates proposals, previews all three fixtures and enforces only explicitly approved rules. The 60 backend tests passed with isolated SQLite.
 
-Incidents and their display status come from JSON. The audit table exists but routes do not populate it. `create_all` does not provide a migration history.
+Incidents and their display status come from JSON. Rule proposals, approval backtests and transitions add audit rows in the same transaction as the rule change. `create_all` does not provide a migration history.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

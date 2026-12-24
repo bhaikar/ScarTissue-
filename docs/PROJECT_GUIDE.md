@@ -198,7 +198,7 @@ The deployment inputs are fixed demo examples. Changing the mode clears the disp
 | `LearningRecord` | Kind, incident, serialized request, globally unique idempotency key, memory status, document reference, actor and timestamps. |
 | `RuleRecord` | Rule ID, full JSON, status, approver and approval time. The service keeps status in the JSON and a separate column. |
 | `DeploymentEvaluationRecord` | Evaluation ID, deployment ID, decision, result JSON and time. The full input manifest is absent from the saved result. |
-| `AuditRecord` | Table for event, incident, outcome, request ID and timestamp. Current routes do not populate it. |
+| `AuditRecord` | Event, source incident, request ID and time. Rule events store the actor, rule ID and status as JSON in the outcome. Approval also records the automatic backtest results. |
 | Fake memory | Four seed facts and a projection of confirmed SQLite records. Demo reset clears learned rows. |
 
 The [diagnosis service module](../Part-B/backend/app/services/diagnosis_service.py) constructs fake providers. Matching uses TLS, lock and retry signals. Retained lessons transfer to a different incident with the same service, environment and deployment change. A correction adds an explanation to verify at low confidence. Successful outcomes offer a conditional prior fix, while failed or partial actions are flagged. The matching logic is a simulation and cannot assess free-text claims.
@@ -214,7 +214,7 @@ The [diagnosis service module](../Part-B/backend/app/services/diagnosis_service.
 
 ## HTTP API
 
-These are the **16 application routes** declared by Part B. All paths below include the `/api` prefix. Use `{id}` for an incident ID and `{rule}` for a rule ID. Interactive documentation is available at [localhost:8000/docs](http://localhost:8000/docs) when the backend is running.
+These are the **18 application routes** declared by Part B. All paths below include the `/api` prefix. Use `{id}` for an incident ID and `{rule}` for a rule ID. Interactive documentation is available at [localhost:8000/docs](http://localhost:8000/docs) when the backend is running.
 
 | Method | Path | Request or effect |
 |---|---|---|
@@ -228,10 +228,12 @@ These are the **16 application routes** declared by Part B. All paths below incl
 | POST | `/api/incidents/{id}/learning-records/{record_id}/retry` | Retry the persisted payload and document ID. Returns the original result for retained rows. |
 | GET | `/api/incidents/{id}/learning-records` | Local correction and resolution rows for that incident. |
 | GET | `/api/memories?incident_id=INC-017` | Fake evidence for an optional incident filter. Omit the filter for all entries. |
-| POST | `/api/incidents/{id}/preventive-rules` | Submit a `PreventiveRule`. The path ID must appear in `source_incident_ids`. |
+| GET | `/api/preventive-rules?incident_id=INC-017` | Persisted rules for this source. Omit the filter for all rules. |
+| POST | `/api/incidents/{id}/preventive-rules` | Submit a proposal with known sources including the path ID. Reject preactivation or approval metadata. Conflicting reuse of a rule ID returns 409. |
 | POST | `/api/preventive-rules/{rule}/approval` | Send `{"approver":"demo-engineer"}` to activate a proposed rule. |
-| POST | `/api/preventive-rules/{rule}/status` | Accepts a status and actor. The service implements active to disabled only. |
-| POST | `/api/preventive-rules/{rule}/backtest` | Checks the rule exists, then returns empty arrays with `not_run_without_deployment_fixture`. No replay runs. |
+| POST | `/api/preventive-rules/{rule}/status` | A named actor may reject a proposal or disable an active rule. Invalid transitions return 409. |
+| POST | `/api/preventive-rules/{rule}/backtest` | Isolated preview with would_block, would_pass, needs_review and per-deployment results. |
+| GET | `/api/deployments` | Synthetic manifests used for backtesting and deployment checks. |
 | POST | `/api/deployments/evaluate` | Send `{"deployment":{...}}`. Persists and returns the decision, violations and review items. |
 | POST | `/api/demo/reset` | **Deletes all rows from all registered SQLModel tables** and resets fake memory. No golden bank clone runs here. |
 
@@ -265,9 +267,11 @@ Expected outcomes for [`deployments.json`](../Part-B/backend/fixtures/deployment
 | `deploy-safe-001` | checkout | 3 | 5 | PASS |
 | `deploy-search-015` | search | 18 | null | BLOCKED |
 
-The third deployment shows why the lesson can apply across services. The expression has no service condition. The UI constructs only the first two examples inline. The backtest handler does not read this file.
+The third deployment shows why the lesson can apply across services. The expression has no service condition. The backtest evaluates one transient copy against each fixture without changing rule state or writing deployment evaluations. A separate deployment check evaluates all approved active rules and persists the decision.
 
-**Approval boundary.** The normal resolution flow creates a proposal and the approval service requires `proposed` before activating it. The direct proposal handler accepts the whole rule model, including caller-supplied status, and only checks source membership. An approval is therefore not guaranteed on every creation path. Approver and actor names are request data. There is no authentication layer. The model includes `rejected`, but the status service only implements disabling an active rule. Treat this surface as a local simulation.
+**Approval boundary.** Both proposal paths validate operands using the [local schema](../Part-B/backend/app/prevention/schema.py). Service names require text and batch retry flags require booleans. Ordered comparisons require numbers. Approval backtests again, checks for review errors and atomically saves the approver, UTC timestamp and matching audit records. Competing reviews cannot both succeed. Rejection is terminal. Disabling preserves approval history. Legacy active rows lacking approval columns cannot enforce. Reviewer names are supplied by the local user. There is no authentication layer.
+
+Phase 4 backend verification passed 60 tests on isolated SQLite. [Lifecycle tests](../Part-B/backend/tests/test_rule_lifecycle.py) compare all three preview decisions against enforcement, verify the proposed and disabled controls and check approval provenance, duplicate submissions and competing reviews.
 
 ## Local development
 
@@ -460,8 +464,8 @@ These are suggested next steps based on the observed implementation and the team
 1. **Review the shared boundary.** The feature branch now preserves both source trees. Align the incident and service contracts jointly. Preserve the UI's structured evidence and the renderer's outcome fields.
 2. **Protect the evaluation boundary.** Review new fixture IDs, runbook outcomes and log cutoffs before adding examples to history.
 3. **Connect real services behind the agreed interfaces.** Wire the Part A clients into Part B, adapt learning payloads to the renderers, distinguish empty retrieval from failure, and preserve failed validation status in the API and UI. Keep a clearly labeled offline path.
-4. **Finish the learning and approval guarantees.** Verify remote retries after integration, enforce proposal state at creation, validate source incidents, implement rejection and record audit events. Coordinate local reset with the intended bank reset.
-5. **Demonstrate the result.** Run the same unseen incident before and after a verified correction, independently check the recalled document, and compare all three modes. Verify the lock, TLS, sparse and injected-log controls. Backtest against deployment history, approve the rule and show the new search deployment blocked while the safe control passes.
+4. **Verify learning after integration.** Exercise remote retries and coordinate local reset with the intended bank reset. Add authenticated reviewer identities before deployment beyond the demo.
+5. **Demonstrate the result.** Run the same unseen incident before and after a verified correction, independently check the recalled document, and compare all three modes. Verify the lock, TLS, sparse and injected-log controls. Repeat the three deployment checks after connecting real providers.
 6. **Prepare reproducible evidence.** Extend the recorded INC-101 replay to evaluation scenarios, build the learning-curve dataset and chart, and verify the live reset recovery procedure. Record actual scenario counts, validation results, latency and cost when measured. Rehearse from a clean reset and retain a backup recording.
 
 The team brief also lists a live demo, repository, Hindsight explanation, Band AI desktop usage and individual article, post and video deliverables. The [team's open-items list](TEAM_PROMPT.md#19-open-items-to-resolve-before-building) leaves the deadline, official content guide and hosting decisions open. Their current status cannot be inferred from the source tree.

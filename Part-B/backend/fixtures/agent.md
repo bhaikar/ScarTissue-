@@ -12,8 +12,8 @@ Check `INC-101` for retry amplification, `INC-102` for thin evidence and `INC-02
 
 ## Current checkpoint
 
-Phase 1.2 reconciled this directory with the authored files on `origin/main`. Keep Part B independent of the Part A Python path.
+Phase 4.1. The API validates proposals, previews all three fixtures and enforces only explicitly approved rules. The 60 backend tests passed with isolated SQLite.
 
-`deploy-search-015` demonstrates the cross-service case. The current UI only constructs the checkout examples, and the backtest handler does not replay this file.
+`deploy-search-015` demonstrates the cross-service case. The deployments endpoint and isolated backtest share this file. Keep deployment IDs unique.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).
