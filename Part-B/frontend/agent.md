@@ -12,8 +12,8 @@ Run `npm ci` for a clean installation in `Part-B/frontend/`. Use `node node_modu
 
 ## Current checkpoint
 
-Phase 1.6 The frontend CI job uses Node 24, the committed lockfile and a production build. The local build passed with Node 26.13.0.
+Phase 3.3. The browser supports corrections, verified outcomes, saved-record retries and proposal approval. The local workflow passed desktop and mobile browser checks. Live learning remains unverified.
 
-The UI uses plain CSS, inline TypeScript types and the Part B fake diagnosis service. Type checking covers the client code. It does not verify the browser-to-API workflow.
+The UI uses plain CSS, inline TypeScript types and the Part B fake diagnosis service. Check a correction from INC-017 against INC-101, verify the timeline after refresh, and test the proposal and approval steps on a disposable database.
 
 Work on the frontend separately. Update all affected guides and commit, push and verify every checkpoint under the [main procedure](../../agent.md#every-checkpoint) and [Part B guide](../agent.md).

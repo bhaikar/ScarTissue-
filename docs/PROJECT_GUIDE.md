@@ -33,9 +33,9 @@ Use a fresh **Part B** database and the startup instructions under [Local develo
 
 1. Open the workspace at [localhost:5173](http://localhost:5173). The initial selection is `INC-101`. Choose **Memory on** and **Run diagnosis**. The UI sends an `on` request followed by an `off` request and displays both snapshots. The fake service picks retry amplification in both. The `on` result adds the failed-pool warning, higher confidence and simulated sources.
 2. Choose **Evaluate risky deployment**. With no active rules, expect `PASS`. The check evaluates JSON and records a decision. It never deploys anything.
-3. Choose **Submit verified resolution**. This button sends a fixed retry resolution and a proposed rule. Use it only for this scenario. The API returns a learning record, a document reference and `CHK-INC-101-<record_uuid>`. The new rule is still `proposed`. The same risky input should still pass.
+3. Choose **Record resolution**. Review the editable INC-101 example, select the retry-budget proposal and choose **Save resolution**. Confirm the retained record and document ID. The proposed rule is inactive. The risky input should still pass.
 4. Choose **Approve rule**. The UI supplies `demo-engineer`. Evaluate the risky input again and expect `BLOCKED`, citing `INC-101` as the source of the proposal. **Evaluate safe control** should return `PASS`.
-5. Inspect `INC-023`, `INC-029` and `INC-102` separately to compare the fake diagnosis branches. Switch incidents and rerun diagnosis before interpreting the display. The UI can retain the previous rule, learning status and deployment result across incident changes.
+5. Inspect `INC-023`, `INC-029` and `INC-102` separately to compare the fake diagnosis branches. Changing incidents clears the comparison, deployment result and local proposal controls, then loads the selected timeline.
 
 **Local learning demonstration.** Submit a correction for INC-017 and rerun INC-101 in memory-on mode. Both involve the same checkout deployment change. Confirm the new source document, compare memory-off, then try the unrelated TLS case. SQLite keeps the retained rows across API restarts. This verifies the local simulation only.
 
@@ -181,9 +181,11 @@ frontend/src/App.tsx
 
 [`index.html`](../Part-B/frontend/index.html) loads [`main.tsx`](../Part-B/frontend/src/main.tsx), which mounts React in Strict Mode. [`App.tsx`](../Part-B/frontend/src/App.tsx) owns state, request handlers, the `DiagnosisView` component and locally declared TypeScript types. [`styles.css`](../Part-B/frontend/src/styles.css) defines a responsive incident list and three panels for current evidence, diagnosis and historical evidence with deployment checks. This implementation uses plain CSS and imports web fonts.
 
-[`api.ts`](../Part-B/frontend/src/api.ts) prepends `VITE_API_URL`, defaulting to `http://localhost:8000/api`. It sends JSON, reads `detail.message` on errors and has no explicit timeout. The UI displays symptoms, logs, deployment JSON, confidence, sources, actions, failed approaches and missing evidence. It omits some returned data, including the metrics list, structured contradictions, validation status and `needs_review` explanations.
+[`api.ts`](../Part-B/frontend/src/api.ts) prepends `VITE_API_URL`, defaulting to `http://localhost:8000/api`. It sends JSON with a 30-second timeout and reads API or validation errors. The UI displays symptoms, logs, deployment JSON, confidence, sources, actions, failed approaches and missing evidence. It omits some returned data, including the metrics list, structured contradictions, validation status and `needs_review` explanations.
 
-The resolution payload, approval identity and two deployment inputs are hard-coded. Changing the mode selector alone does not rerun a diagnosis. The app has no correction form, editable resolution dialog, backtest table, learning timeline, learning-curve chart or reset button. Its types are handwritten. The team plan calls for generation from OpenAPI.
+[LearningPanel.tsx](../Part-B/frontend/src/LearningPanel.tsx) shows pending, failed and retained records separately. Use **Add correction** to record the wrong hypothesis, corrected fact, evidence, confidence and supersession. Use **Record resolution** to capture an action, outcome, verification and conditions. Only a successful outcome offers the optional retry-budget check. Each new draft has its own idempotency key. Unchanged resubmissions reuse the key. **Retry retention** replays the saved record by ID. **Check proposal** after refresh reuses the saved request to recover its proposal. Local approval uses demo-engineer.
+
+The deployment inputs are fixed demo examples. Changing the mode clears the displayed result and requires a new diagnosis. The UI still lacks a backtest table, learning-curve chart and reset button. Client types are handwritten.
 
 ### API process and storage
 
@@ -446,6 +448,10 @@ At Phase 2.8, `python -B -m pytest -p no:cacheprovider -q tests` with an isolate
 [Learning documents](../Part-A/backend/app/rendering/learning.py) use `incident:<incident_id>:<kind>:<record_id>`. Reuse the same local ID and timestamp for retries. A correction includes evidence, engineer confidence and whether the correction narrows or supersedes guidance. A resolution preserves failed, partial or successful outcomes, verification and limits. Neither the submission key nor proposed rules enter the diagnostic text.
 
 The [learning check](../Part-A/backend/scripts/learning_check.py) holds the INC-105 orders-worker symptoms constant across an empty baseline, an INC-103 correction and its verified resolution. Run `python -m pytest -q tests/test_learning.py` from Part A for the offline proof. The test client introduces a lock hypothesis only when returned evidence includes lock contention. The assertions check provenance, citation, a changed hypothesis, distinct documents and cleanup. All 102 Part A tests passed. The [interrupted live check](hindsight-findings.md#phase-3-learning-check) provides no result for model quality.
+
+### Phase 3 browser verification
+
+The production build passed strict TypeScript checking and Vite bundling. A headless Chromium run used a disposable SQLite database and local API. At 1,440 px, saving an INC-017 correction, reloading the browser and diagnosing INC-101 surfaced the new correction in memory-on mode. At 390 px, the editable resolution, explicit rule approval, risky block and safe pass worked. The browser also recorded a failed outcome without a rule and retried a simulated failed write with the original record ID. Neither width had horizontal page overflow. No browser errors were observed.
 
 ## Integration priorities
 

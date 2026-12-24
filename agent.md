@@ -37,4 +37,4 @@ Use synthetic incidents only. Keep keys in the server environment. Do not read o
 
 ## Current checkpoint
 
-Phase 3.2. The Part B API retries saved learning records, rejects conflicting keys and uses confirmed lessons on related deployments. All 24 offline API and workflow tests passed.
+Phase 3.3. The browser supports corrections, verified outcomes, saved-record retries and proposal approval. The local workflow passed desktop and mobile browser checks. Live learning remains unverified.

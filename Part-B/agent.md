@@ -12,8 +12,8 @@ Follow the [local development instructions](../docs/PROJECT_GUIDE.md#local-devel
 
 ## Current checkpoint
 
-Phase 3.2. The Part B API retries saved learning records, rejects conflicting keys and uses confirmed lessons on related deployments. All 24 offline API and workflow tests passed.
+Phase 3.3. The browser supports corrections, verified outcomes, saved-record retries and proposal approval. The local workflow passed desktop and mobile browser checks. Live learning remains unverified.
 
-The backend demonstrates learning through SQLite-backed simulated memory. It loads the pure Part A renderer without importing the other app package. The frontend guide covers browser setup, the fixed resolution example and verification of the approval flow.
+The backend demonstrates learning through SQLite-backed simulated memory. It loads the pure Part A renderer without importing the other app package. The frontend guide covers browser setup, the editable correction and resolution forms, saved-record retry and verification of the approval flow.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../agent.md#every-checkpoint).
