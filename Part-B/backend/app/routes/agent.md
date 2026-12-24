@@ -12,8 +12,8 @@ Use the [isolated test setup](../../../../docs/PROJECT_GUIDE.md#part-b-tests) be
 
 ## Current checkpoint
 
-Phase 1.2 reconciled this directory with the authored files on `origin/main`. Keep Part B independent of the Part A Python path.
+Phase 3.2. The Part B API retries saved learning records, rejects conflicting keys and uses confirmed lessons on related deployments. All 24 offline API and workflow tests passed.
 
-Learning records use the incident-scoped route. Backtest returns a placeholder. The direct proposal path accepts the rule status supplied by the caller, so approval enforcement is incomplete.
+Retry saved learning with POST /api/incidents/{incident_id}/learning-records/{record_id}/retry. Conflicting submissions return 409. Backtest returns a placeholder. The direct proposal path accepts the rule status supplied by the caller, so approval enforcement is incomplete.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

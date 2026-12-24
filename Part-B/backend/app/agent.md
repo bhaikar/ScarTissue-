@@ -12,7 +12,7 @@ Compare registered paths with `/openapi.json` on a running test instance and the
 
 ## Current checkpoint
 
-Phase 1.2 reconciled this directory with the authored files on `origin/main`. Keep Part B independent of the Part A Python path.
+Phase 3.2. The Part B API retries saved learning records, rejects conflicting keys and uses confirmed lessons on related deployments. All 24 offline API and workflow tests passed.
 
 All six routers use the local package. Setting `DEMO_MODE` alone does not connect the Part A adapters.
 

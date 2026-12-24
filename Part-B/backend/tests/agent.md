@@ -12,8 +12,8 @@ Follow the [PowerShell test setup](../../../docs/PROJECT_GUIDE.md#part-b-tests) 
 
 ## Current checkpoint
 
-Phase 1.6 The backend CI job creates disposable SQLite storage before importing the app. Local verification passed all 15 tests with three deprecation warnings.
+Phase 3.2. The Part B API retries saved learning records, rejects conflicting keys and uses confirmed lessons on related deployments. All 24 offline API and workflow tests passed.
 
-This suite uses in-process clients and fake memory. It cannot demonstrate durable Hindsight learning. Use this backend?s own pytest 8.x environment.
+test_learning.py checks concurrent submissions, retries, conflicting keys, durable fake recall and preservation of earlier diagnoses. Use this backend's pytest 8.x environment.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).

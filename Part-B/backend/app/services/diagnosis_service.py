@@ -5,7 +5,12 @@ import time
 import uuid
 from pathlib import Path
 
+from sqlmodel import Session, select
+
 from app.config import settings
+from app.database import engine
+from app.models.database import LearningRecord
+from app.services.learning_service import document_for
 from app.contracts import (
     AvoidedApproach,
     Confidence,
@@ -22,7 +27,8 @@ from app.contracts import (
 
 
 class FakeMemoryService:
-    def __init__(self) -> None:
+    def __init__(self, *, persisted=False) -> None:
+        self.persisted = persisted
         self._evidence: list[MemoryEvidence] = [
             MemoryEvidence(
                 fact_id="fact-inc-017-root",
@@ -55,32 +61,58 @@ class FakeMemoryService:
         ]
 
     def recall(self, incident: Incident) -> list[MemoryEvidence]:
-        query = f"{incident.summary} {' '.join(incident.symptoms)}".lower()
-        if "lock" in query or "migration" in query:
-            return [self._evidence[1], self._evidence[0]]
-        if "certificate" in query or "tls" in query:
-            return [self._evidence[2], self._evidence[0]]
-        return [self._evidence[0], self._evidence[1], self._evidence[2], self._evidence[3]]
+        current = " ".join(incident.symptoms).lower()
+        if "certificate" in current or "tls" in current:
+            seed_ids = {"INC-029"}
+        elif "lock" in current or "migration" in current:
+            seed_ids = {"INC-023"}
+        elif incident.deployment and (incident.deployment.retry_attempts or 0) > 5:
+            seed_ids = {"INC-017", "INC-024"}
+        else:
+            return []
+        # Only transfer lessons between different incidents sharing the same change.
+        sources = {row.incident_id for row in load_incidents()
+                   if row.deployment and incident.deployment and row.deployment.change_summary
+                   and row.deployment.change_summary == incident.deployment.change_summary
+                   and row.service == incident.service and row.environment == incident.environment}
+        return [fact for fact in self.list_memories()
+                if fact.incident_id != incident.incident_id and
+                (fact.incident_id in seed_ids if fact.document_id.startswith("seed:")
+                 else fact.incident_id in sources)]
+
+    @staticmethod
+    def evidence(doc):
+        return MemoryEvidence(
+            fact_id=f"fact-{doc.document_id}", document_id=doc.document_id,
+            incident_id=doc.metadata["incident_id"], text=doc.content,
+            type="experience", occurred_start=doc.timestamp,
+        )
 
     def retain(self, doc):
-        evidence = MemoryEvidence(
-            fact_id=f"fact-{doc.document_id}",
-            document_id=doc.document_id,
-            incident_id=doc.metadata.get("incident_id"),
-            text=doc.content,
-            type="experience",
-        )
-        self._evidence = [e for e in self._evidence if e.document_id != doc.document_id]
-        self._evidence.append(evidence)
-        return doc.document_id
+        evidence = self.evidence(doc)
+        if not self.persisted:
+            self._evidence = [e for e in self._evidence if e.document_id != doc.document_id]
+            self._evidence.append(evidence)
+        return evidence.document_id
 
     def list_memories(self, incident_id: str | None = None):
-        if incident_id is None:
-            return list(self._evidence)
-        return [e for e in self._evidence if e.incident_id == incident_id]
+        facts = list(self._evidence)
+        if self.persisted:
+            # The demo projects confirmed SQLite rows, including after a restart.
+            sources = {i.incident_id: i for i in load_incidents()}
+            with Session(engine) as session:
+                rows = session.exec(select(LearningRecord).where(
+                    LearningRecord.memory_status == "retained"
+                ).order_by(LearningRecord.created_at)).all()
+                for record in rows:
+                    if record.incident_id in sources:
+                        doc = document_for(record, sources[record.incident_id])
+                        if record.hindsight_document_id == doc.document_id:
+                            facts.append(self.evidence(doc))
+        return [e for e in facts if incident_id is None or e.incident_id == incident_id]
 
     def reset(self) -> None:
-        self.__init__()
+        self.__init__(persisted=self.persisted)
 
 
 class FakeDiagnosisService:
@@ -117,13 +149,34 @@ class FakeDiagnosisService:
             cause = "Undetermined"
             actions = [RecommendedAction(action="Collect deployment, dependency-volume, lock-wait, and certificate evidence", reason="Current signals do not distinguish likely causes.")]
 
-        supporting = [e.incident_id for e in evidence if e.incident_id]
+        supporting = list(dict.fromkeys(e.incident_id for e in evidence if e.incident_id))
         avoided = []
-        if mode == MemoryMode.on and retry_signal:
-            avoided.append(AvoidedApproach(approach="Increase the database connection pool immediately", reason="This worsened saturation in INC-017."))
+        if retry_signal and any(e.document_id == "seed:INC-017:postmortem" for e in evidence):
+            avoided.append(AvoidedApproach(approach="Increase the database connection pool immediately",
+                                           reason="This worsened saturation in INC-017."))
         contradicting = []
-        if lock_signal and mode == MemoryMode.on:
-            contradicting.append("INC-023 shows lock waits can cause similar saturation without retry amplification.")
+        for fact in evidence:
+            if not fact.document_id.startswith("incident:"):
+                continue
+            # Only renderer-owned labels determine how a lesson is displayed.
+            fields = dict(line.split(": ", 1) for line in fact.text.splitlines() if ": " in line)
+            if "Corrected fact" in fields:
+                cause = fields["Corrected fact"]
+                summary = f"Check the engineer correction from {fact.incident_id}: {cause}"
+                confidence = Confidence.low
+                actions = [RecommendedAction(action="Verify the corrected explanation against current evidence",
+                                             reason=fields["Supporting evidence"])]
+                contradicting = [f"Earlier hypothesis challenged: {fields['Wrong hypothesis']}"]
+            elif "SUCCEEDED" in fields:
+                actions.insert(0, RecommendedAction(
+                    action=f"Review the prior fix: {fields['SUCCEEDED']}",
+                    reason=f"{fact.incident_id}: {fields['Verification']}. Check applicability: "
+                           f"{fields['Applicability conditions']}. Exclude: {fields['Contradiction conditions']}",
+                ))
+            else:
+                outcome = "FAILED" if "FAILED" in fields else "PARTIAL"
+                avoided.append(AvoidedApproach(approach=fields[outcome],
+                    reason=f"{outcome} in {fact.incident_id}: {fields['Verification']}"))
 
         output = DiagnosisOutput(
             summary=summary,
@@ -149,7 +202,7 @@ class FakeDiagnosisService:
         )
 
 
-memory_service = FakeMemoryService()
+memory_service = FakeMemoryService(persisted=True)
 diagnosis_service: DiagnosisService = FakeDiagnosisService(memory_service)
 
 

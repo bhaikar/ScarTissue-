@@ -33,11 +33,11 @@ Use a fresh **Part B** database and the startup instructions under [Local develo
 
 1. Open the workspace at [localhost:5173](http://localhost:5173). The initial selection is `INC-101`. Choose **Memory on** and **Run diagnosis**. The UI sends an `on` request followed by an `off` request and displays both snapshots. The fake service picks retry amplification in both. The `on` result adds the failed-pool warning, higher confidence and simulated sources.
 2. Choose **Evaluate risky deployment**. With no active rules, expect `PASS`. The check evaluates JSON and records a decision. It never deploys anything.
-3. Choose **Submit verified resolution**. This button sends a fixed retry resolution and a proposed rule. Use it only for this scenario. The API returns a learning record, a document reference and `CHK-INC-101-RETRY`. The new rule is still `proposed`. The same risky input should still pass.
+3. Choose **Submit verified resolution**. This button sends a fixed retry resolution and a proposed rule. Use it only for this scenario. The API returns a learning record, a document reference and `CHK-INC-101-<record_uuid>`. The new rule is still `proposed`. The same risky input should still pass.
 4. Choose **Approve rule**. The UI supplies `demo-engineer`. Evaluate the risky input again and expect `BLOCKED`, citing `INC-101` as the source of the proposal. **Evaluate safe control** should return `PASS`.
 5. Inspect `INC-023`, `INC-029` and `INC-102` separately to compare the fake diagnosis branches. Switch incidents and rerun diagnosis before interpreting the display. The UI can retain the previous rule, learning status and deployment result across incident changes.
 
-**Where the demonstration stops.** Part B adds submitted documents to a process-local list. Its recall function selects fixed positions from the original evidence, so later diagnoses do not use the newly added entries. A `retained` response here confirms a write to the fake service. Restarting the API loses those entries while SQLite keeps its records and approvals.
+**Local learning demonstration.** Submit a correction for INC-017 and rerun INC-101 in memory-on mode. Both involve the same checkout deployment change. Confirm the new source document, compare memory-off, then try the unrelated TLS case. SQLite keeps the retained rows across API restarts. This verifies the local simulation only.
 
 ## Repository map
 
@@ -157,7 +157,7 @@ The [scale fixture](../Part-A/backend/fixtures/incidents_scale.json) contains 10
 | Incident | Severity string, string logs, metric mapping and deployment dictionary with `id` and `change` in the fixtures | `SEV1`–`SEV3`, summary, status, arrays of timed log entries and named metrics, optional typed deployment with `deployment_id` and `change_summary` |
 | Incident history | Attempts, diagnostic evidence, cause, resolution and conditions are modeled. Fixture validation is stricter than the runtime model. | Workflow state starts with fixture status. Learning events go into separate SQL rows. |
 | Evidence and mode | Required nullable document and incident IDs, free-form evidence type, Part A's own `MemoryMode` enum | Default-null IDs, restricted evidence type and a separate `MemoryMode` enum |
-| Learning | Renderers expect record and incident IDs. Resolution uses `action` and `confirmed_root_cause`. Correction expects both condition lists. | Request models use `action_taken` and `root_cause`. The correction request has `supersedes` and no condition lists. Learning currently serializes JSON directly. |
+| Learning | Renderers take record and incident IDs, action and confirmed cause. | The service maps request names to the standalone Part A renderer file. Keep both directories in the checkout. No shared contract changed. |
 
 Both packages import `app.*`. Whichever package Python resolves first can mask the other. Part A also uses identity checks such as `mode is MemoryMode.on`. Equal strings in separately defined enums do not share object identity. A combined build needs one agreed package boundary, common types or explicit conversion, and tests of all three modes.
 
@@ -197,22 +197,22 @@ The resolution payload, approval identity and two deployment inputs are hard-cod
 | `RuleRecord` | Rule ID, full JSON, status, approver and approval time. The service keeps status in the JSON and a separate column. |
 | `DeploymentEvaluationRecord` | Evaluation ID, deployment ID, decision, result JSON and time. The full input manifest is absent from the saved result. |
 | `AuditRecord` | Table for event, incident, outcome, request ID and timestamp. Current routes do not populate it. |
-| Fake memory | Four initial pieces of evidence plus process-local retained entries. Reset restores the initial four. |
+| Fake memory | Four seed facts and a projection of confirmed SQLite records. Demo reset clears learned rows. |
 
-The [diagnosis service module](../Part-B/backend/app/services/diagnosis_service.py) instantiates `FakeMemoryService` and `FakeDiagnosisService` when imported. The fake checks symptoms for TLS or lock signals, then checks deployment retries above five, then falls back to insufficient evidence. Its evidence selection is positional. For example, the lock branch returns `INC-024` and `INC-017`, and the TLS branch returns `INC-023` and `INC-017`. The selected diagnosis can therefore be plausible even when the supporting IDs do not identify the matching control.
+The [diagnosis service module](../Part-B/backend/app/services/diagnosis_service.py) constructs fake providers. Matching uses TLS, lock and retry signals. Retained lessons transfer to a different incident with the same service, environment and deployment change. A correction adds an explanation to verify at low confidence. Successful outcomes offer a conditional prior fix, while failed or partial actions are flagged. The matching logic is a simulation and cannot assess free-text claims.
 
 ### Learning, retries and document identity
 
 1. [`routes/learning.py`](../Part-B/backend/app/routes/learning.py) checks that the incident exists. Requests need an idempotency key of 8–200 characters. Corrections describe the wrong hypothesis, corrected fact, supporting evidence, engineer confidence and optional supersession. Resolutions describe the cause, action, outcome, verification evidence, optional conditions and optional rule expression.
 2. [`submit_learning`](../Part-B/backend/app/services/learning_service.py) looks up the key. For a new key it commits a `pending` record before attempting memory retention. The document ID is `incident:<incident_id>:<correction|resolution>:<record_uuid>`. A seed uses a different identity such as `seed:INC-017:postmortem`.
-3. The service writes the JSON request with incident metadata, organization/service/environment tags and a timestamp. A successful call changes the row to `retained` and saves its document ID. An exception marks it `failed` and is re-raised. The learning routes broadly translate submission exceptions into a retryable HTTP 503.
-4. A retained resolution with a supplied expression can create `CHK-<incident_id>-RETRY`. The API allows outcomes `succeeded`, `failed` and `partial`. Proposal creation checks retention and the presence of the expression, without a separate success-outcome check. Reusing a rule ID returns the stored definition.
+3. The service renders structured content using the standalone Part A renderer and requires a matching document ID before marking the row retained. Retention failure is retryable HTTP 503. A failed or pending write can be retried using the original request or by record ID.
+4. A successful retained resolution with an expression proposes a rule per record. Failed and partial outcomes never create proposals. Rules still require approval.
 
-**Retry limitation.** Any existing key immediately returns its row. This avoids another insert on a repeated successful request. It also leaves failed and pending rows untouched, and does not compare the incident, kind or payload for conflicts. Retrying with the original key cannot currently complete a failed remote write. A new key creates a different record and document.
+**Retry scope.** Reusing a key for different content, incident or kind returns HTTP 409. Concurrent submissions share a per-key lock in the single-process demo. SQLite enforces unique keys and retries reuse the document ID and event time. This does not provide distributed exactly-once delivery. Part B passed 24 tests against disposable SQLite, including concurrent corrections and resolutions.
 
 ## HTTP API
 
-These are the **15 application routes** declared by Part B. All paths below include the `/api` prefix. Use `{id}` for an incident ID and `{rule}` for a rule ID. Interactive documentation is available at [localhost:8000/docs](http://localhost:8000/docs) when the backend is running.
+These are the **16 application routes** declared by Part B. All paths below include the `/api` prefix. Use `{id}` for an incident ID and `{rule}` for a rule ID. Interactive documentation is available at [localhost:8000/docs](http://localhost:8000/docs) when the backend is running.
 
 | Method | Path | Request or effect |
 |---|---|---|
@@ -223,6 +223,7 @@ These are the **15 application routes** declared by Part B. All paths below incl
 | GET | `/api/incidents/{id}/diagnoses/{diagnosis_id}` | Retrieve a saved result for the matching incident. |
 | POST | `/api/incidents/{id}/corrections` | Submit a `CorrectionRequest`. Returns record ID, memory status and document ID. |
 | POST | `/api/incidents/{id}/resolution` | Submit a `ResolutionRequest`. Also returns the proposed rule when applicable. |
+| POST | `/api/incidents/{id}/learning-records/{record_id}/retry` | Retry the persisted payload and document ID. Returns the original result for retained rows. |
 | GET | `/api/incidents/{id}/learning-records` | Local correction and resolution rows for that incident. |
 | GET | `/api/memories?incident_id=INC-017` | Fake evidence for an optional incident filter. Omit the filter for all entries. |
 | POST | `/api/incidents/{id}/preventive-rules` | Submit a `PreventiveRule`. The path ID must appear in `source_incident_ids`. |
@@ -453,7 +454,7 @@ These are suggested next steps based on the observed implementation and the team
 1. **Review the shared boundary.** The feature branch now preserves both source trees. Align the incident and service contracts jointly. Preserve the UI's structured evidence and the renderer's outcome fields.
 2. **Protect the evaluation boundary.** Review new fixture IDs, runbook outcomes and log cutoffs before adding examples to history.
 3. **Connect real services behind the agreed interfaces.** Wire the Part A clients into Part B, adapt learning payloads to the renderers, distinguish empty retrieval from failure, and preserve failed validation status in the API and UI. Keep a clearly labeled offline path.
-4. **Finish the learning and approval guarantees.** Retry pending or failed writes with the same record and document ID, detect conflicting idempotency keys, enforce proposal state at creation, validate source incidents, implement rejection and record audit events. Coordinate local reset with the intended bank reset.
+4. **Finish the learning and approval guarantees.** Verify remote retries after integration, enforce proposal state at creation, validate source incidents, implement rejection and record audit events. Coordinate local reset with the intended bank reset.
 5. **Demonstrate the result.** Run the same unseen incident before and after a verified correction, independently check the recalled document, and compare all three modes. Verify the lock, TLS, sparse and injected-log controls. Backtest against deployment history, approve the rule and show the new search deployment blocked while the safe control passes.
 6. **Prepare reproducible evidence.** Extend the recorded INC-101 replay to evaluation scenarios, build the learning-curve dataset and chart, and verify the live reset recovery procedure. Record actual scenario counts, validation results, latency and cost when measured. Rehearse from a clean reset and retain a backup recording.
 
