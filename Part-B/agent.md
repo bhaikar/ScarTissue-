@@ -12,8 +12,8 @@ Follow the [local development instructions](../docs/PROJECT_GUIDE.md#local-devel
 
 ## Current checkpoint
 
-Phase 4.1. The API validates proposals, previews all three fixtures and enforces only explicitly approved rules. The 60 backend tests passed with isolated SQLite.
+Phase 4.2. Deployment checks now show rule previews, named reviewer actions and the three server fixtures. Browser checks passed at desktop and phone widths.
 
-The backend demonstrates learning through SQLite-backed simulated memory. It loads the pure Part A renderer without importing the other app package. The frontend guide covers browser setup, the editable correction and resolution forms, saved-record retry and verification of the approval flow.
+The backend demonstrates learning through SQLite-backed simulated memory. It loads the pure Part A renderer without importing the other app package. The frontend guide covers browser setup, the editable correction and resolution forms, saved-record retry and the Deployment checks dialog for backtesting and rule review.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../agent.md#every-checkpoint).

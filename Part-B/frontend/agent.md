@@ -12,8 +12,8 @@ Run `npm ci` for a clean installation in `Part-B/frontend/`. Use `node node_modu
 
 ## Current checkpoint
 
-Phase 3.3. The browser supports corrections, verified outcomes, saved-record retries and proposal approval. The local workflow passed desktop and mobile browser checks. Live learning remains unverified.
+Phase 4.2. Deployment checks now show rule previews, named reviewer actions and the three server fixtures. Browser checks passed at desktop and phone widths.
 
-The UI uses plain CSS, inline TypeScript types and the Part B fake diagnosis service. Check a correction from INC-017 against INC-101, verify the timeline after refresh, and test the proposal and approval steps on a disposable database.
+The UI uses plain CSS, inline TypeScript types and the Part B fake diagnosis service. Check a correction from INC-017 against INC-101, verify the timeline after refresh, and test proposal, preview, approval, rejection and disabling on a disposable database. Check the checkout and search examples plus the safe control.
 
 Work on the frontend separately. Update all affected guides and commit, push and verify every checkpoint under the [main procedure](../../agent.md#every-checkpoint) and [Part B guide](../agent.md).

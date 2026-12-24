@@ -4,7 +4,7 @@
 
 `incidents.json` supplies six selectable incidents. `deployments.json` supplies two risky manifests and one safe control. Keep the data synthetic.
 
-Part B reads a top-level incident array with structured logs, named metrics and typed deployments. Coordinate shared ID changes with Part A. The browser also has inline deployment examples.
+Part B reads a top-level incident array with structured logs, named metrics and typed deployments. Coordinate shared ID changes with Part A. The browser loads these manifests from GET /api/deployments so evaluation and backtest use identical inputs.
 
 ## Verification
 
@@ -12,7 +12,7 @@ Check `INC-101` for retry amplification, `INC-102` for thin evidence and `INC-02
 
 ## Current checkpoint
 
-Phase 4.1. The API validates proposals, previews all three fixtures and enforces only explicitly approved rules. The 60 backend tests passed with isolated SQLite.
+Phase 4.2. Deployment checks now show rule previews, named reviewer actions and the three server fixtures. Browser checks passed at desktop and phone widths.
 
 `deploy-search-015` demonstrates the cross-service case. The deployments endpoint and isolated backtest share this file. Keep deployment IDs unique.
 

@@ -1,0 +1,72 @@
+.workspace-actions { display:flex; gap:12px; align-items:center; flex-wrap:wrap }
+.workspace-actions .primary { width:auto; margin:0; padding:12px 17px }
+.prevention {
+  width:min(930px, 95vw);
+  max-height:92dvh;
+  padding:clamp(16px,3vw,32px);
+  color:#17211b;
+  background:#f6f8f4;
+  border:1px solid #b8c9ba;
+  border-radius:10px;
+  font:14px/1.45 'Space Grotesk',sans-serif;
+  overflow-wrap:anywhere;
+  box-shadow:0 18px 70px #11281933;
+}
+.prevention::backdrop { background:#14251cc2 }
+.review-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap }
+.prevention h2 { font-size:26px; margin:3px 0 0; letter-spacing:-.035em }
+.review-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+  gap:24px;
+  padding:20px 0 0;
+  margin:18px 0 0;
+  border:0;
+  border-top:1px solid #cbd5cb;
+  min-width:0;
+}
+.review-grid section { min-width:0 }
+.review-grid section + section { padding-left:24px; border-left:1px solid #cbd5cb }
+.review-grid h3 { margin:0 0 14px; color:#47634d }
+.prevention label { display:block; font-weight:600; font-size:13px; margin-bottom:10px }
+.prevention select, .prevention input {
+  width:100%; margin-top:6px; display:block;
+  padding:10px; border-radius:4px; border:1px solid #99b39d;
+  background:white; color:inherit; font:14px 'Space Grotesk',sans-serif;
+}
+.prevention button { font:600 13px 'Space Grotesk',sans-serif; margin:0; padding:10px 14px }
+.prevention .primary { margin:12px 0 }
+.prevention button:disabled { cursor:not-allowed }
+.prevention button:not(:disabled):hover, .workspace-actions button:hover { filter:brightness(.91) }
+.prevention small { display:block; font:11px/1.55 'DM Mono',monospace; margin:4px 0 0 }
+.prevention .error { margin-top:12px }
+.prevention .error button { margin-left:8px }
+.prevention .rule-summary, .prevention dl, .prevention .outcome { border-radius:6px; padding:16px; background:#e7eee5 }
+.prevention .rule-summary p, .prevention .outcome p { margin:10px 0 4px }
+.prevention ul { margin:0 0 12px; padding-left:18px; font:13px/1.6 'DM Mono',monospace }
+.prevention dl { display:flex; gap:24px }
+.prevention dd { margin:0; font-weight:600; font-size:18px }
+.prevention dt { font-size:12px; color:#47584b }
+.prevention summary { cursor:pointer; color:#235e40 }
+.prevention pre { font:12px/1.5 'DM Mono',monospace }
+.prevention .review-actions { margin-top:18px; padding-top:14px; border-top:1px solid #cad5ca }
+.prevention .preview table { width:100%; border-collapse:collapse; font-size:12px; table-layout:fixed }
+.prevention caption { margin:16px 0 6px; text-align:left; font-weight:600; font-size:14px }
+.prevention th,.prevention td { padding:8px 5px; border-bottom:1px solid #cad5ca; text-align:left; vertical-align:top }
+.prevention th { color:#536356 }
+.prevention th:first-child { width:33% }
+.prevention th:nth-child(2) { width:19% }
+.prevention .PASS,.prevention .active { color:#205d39 }
+.prevention .active,.prevention .outcome.PASS { background:#dbecdc }
+.prevention .BLOCKED { color:#87371e }
+.prevention .outcome.BLOCKED { background:#fae5d8 }
+.prevention .outcome div { border-top:1px solid #0002; margin-top:10px; padding-top:10px }
+.prevention .outcome strong { font-size:17px }
+.prevention .disabled,.prevention .rejected { background:#d9ddd8; color:#354238 }
+@media(max-width:700px) {
+  .workspace-actions { margin-top:16px }
+  .workspace-actions .live { margin:0 }
+  .review-grid { grid-template-columns:1fr }
+  .review-grid section + section { padding:18px 0 0; border:0; border-top:1px solid #cad5ca }
+  .prevention th,.prevention td { padding:7px 3px }
+}

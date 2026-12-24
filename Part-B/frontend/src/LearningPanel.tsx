@@ -15,10 +15,10 @@ type Lesson = {
 type Rule = { rule_id: string; status: string }
 type Receipt = { learning_record_id: string; memory_status: Status; proposed_rule?: Rule }
 
-const retryCheck = { all: [
-  { field: 'retry_attempts', operator: 'gt', value: 5 },
+const retryCheck = (threshold: number) => ({ all: [
+  { field: 'retry_attempts', operator: 'gt', value: threshold },
   { field: 'retry_budget', operator: 'not_exists' },
-] }
+] })
 
 function payload(form: HTMLFormElement, kind: Kind) {
   const data = new FormData(form)
@@ -38,7 +38,7 @@ function payload(form: HTMLFormElement, kind: Kind) {
     verification_evidence: lines('evidence'),
     applicability_conditions: lines('applies'),
     contradiction_conditions: lines('contradicts'),
-    proposed_rule: data.has('propose') && text('outcome') === 'succeeded' ? retryCheck : null,
+    proposed_rule: data.has('propose') && text('outcome') === 'succeeded' ? retryCheck(Number(text('threshold'))) : null,
   }
 }
 
@@ -46,6 +46,7 @@ function LessonForm({ kind, incident, hypothesis }: {
   kind: Kind; incident: string; hypothesis?: string
 }) {
   const [outcome, setOutcome] = useState('succeeded')
+  const [propose, setPropose] = useState(false)
   const example = incident === 'INC-101'
   if (kind === 'correction') return <>
     <label>Wrong hypothesis<input required minLength={3} name="wrong_hypothesis" defaultValue={hypothesis} /></label>
@@ -62,7 +63,7 @@ function LessonForm({ kind, incident, hypothesis }: {
       defaultValue={example ? 'Retry amplification after deployment' : ''} /></label>
     <label>Action taken<input required name="action_taken" minLength={5}
       defaultValue={example ? 'Disabled batch retries and rolled back deployment' : ''} /></label>
-    <label>Outcome<select name="outcome" value={outcome} onChange={e => setOutcome(e.target.value)}>
+    <label>Outcome<select name="outcome" value={outcome} onChange={e => { setOutcome(e.target.value); setPropose(false) }}>
       <option value="succeeded">Succeeded</option><option value="failed">Failed</option>
       <option value="partial">Partial</option>
     </select></label>
@@ -72,20 +73,25 @@ function LessonForm({ kind, incident, hypothesis }: {
       defaultValue={example ? 'Retry attempts increased before saturation' : ''} /></label>
     <label>Contradicting conditions<textarea name="contradicts" placeholder="Optional, one condition per line"
       defaultValue={example ? 'Lock waits indicate a different cause' : ''} /></label>
-    {outcome === 'succeeded' && <label className="check"><input name="propose" type="checkbox" />
-      Propose a rule requiring a retry budget above five attempts. Approval is separate.</label>}
+    {outcome === 'succeeded' && <>
+      <label className="check"><input name="propose" type="checkbox" checked={propose}
+        onChange={e => setPropose(e.target.checked)} />
+        Propose a retry budget rule for review</label>
+      {propose && <label>Require a retry budget above this many attempts
+        <input name="threshold" type="number" required min={0} step={1} defaultValue={5} />
+      </label>}
+    </>}
   </>
 }
 
-export function LearningPanel({ incident, hypothesis, onApproved }: {
-  incident: string; hypothesis?: string; onApproved: () => void
+export function LearningPanel({ incident, hypothesis, onReview }: {
+  incident: string; hypothesis?: string; onReview: (id: string) => void
 }) {
   const base = '/incidents/' + incident
   const dialog = useRef<HTMLDialogElement>(null)
   const draft = useRef({ body: '', key: '' })
   const [kind, setKind] = useState<Kind | null>(null)
   const [rows, setRows] = useState<Lesson[] | null>(null)
-  const [rules, setRules] = useState<Record<string, Rule>>({})
   const [pending, setPending] = useState('')
   const [error, setError] = useState('')
   const revision = useRef(0)
@@ -115,8 +121,8 @@ export function LearningPanel({ incident, hypothesis, onApproved }: {
     setPending('Saving to local memory…')
     try {
       const saved = await api<Receipt>(base + path, { method: 'POST', body })
-      if (saved.proposed_rule) setRules(prev => ({ ...prev, [saved.learning_record_id]: saved.proposed_rule! }))
       close()
+      if (saved.proposed_rule) onReview(saved.proposed_rule.rule_id)
       await refresh()
     } catch (e) {
       setError((e as Error).message)
@@ -146,18 +152,6 @@ export function LearningPanel({ incident, hypothesis, onApproved }: {
       JSON.stringify({ ...fields, idempotency_key: draft.current.key }))
   }
 
-  async function approve(id: string, rule: Rule) {
-    setPending('Approving rule…')
-    setError('')
-    try {
-      const approved = await api<Rule>('/preventive-rules/' + rule.rule_id + '/approval',
-        { method: 'POST', body: JSON.stringify({ approver: 'demo-engineer' }) })
-      setRules(prev => ({ ...prev, [id]: approved }))
-      onApproved()
-    } catch (e) { setError((e as Error).message) }
-    finally { setPending('') }
-  }
-
   const message = error ? <p className="error" role="alert">{error}</p> :
     pending && <p role="status">{pending}</p>
 
@@ -178,7 +172,6 @@ export function LearningPanel({ incident, hypothesis, onApproved }: {
       {rows?.length === 0 && <p>No learning records yet.</p>}
       {rows?.map(row => {
         const content = JSON.parse(row.content_json)
-        const rule = rules[row.id]
         const retained = row.memory_status === 'retained'
         const retry = () => save('/learning-records/' + row.id + '/retry')
         return <article key={row.id} className="lesson">
@@ -196,11 +189,8 @@ export function LearningPanel({ incident, hypothesis, onApproved }: {
           {retained ? <code>{row.hindsight_document_id}</code> :
             <button className="secondary" disabled={!!pending} onClick={retry}>Retry retention</button>}
           {retained && content.proposed_rule && content.outcome === 'succeeded' && <>
-            <pre>{JSON.stringify(content.proposed_rule, null, 2)}</pre>
-            {!rule && <button className="secondary" disabled={!!pending} onClick={retry}>Check proposal</button>}
-            {rule && <p>Rule {rule.status}</p>}
-            {rule?.status === 'proposed' &&
-              <button className="secondary" disabled={!!pending} onClick={() => approve(row.id, rule)}>Approve rule</button>}
+            <button className="secondary" disabled={!!pending}
+              onClick={() => onReview('CHK-' + incident + '-' + row.id)}>Review rule</button>
           </>}
         </article>
       })}

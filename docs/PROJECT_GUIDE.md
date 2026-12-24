@@ -32,9 +32,9 @@ The intended diagnosis considers competing causes. Lock waits after a migration 
 Use a fresh **Part B** database and the startup instructions under [Local development](#local-development). The following describes the path in the source. A previous approval in the same database changes the first result.
 
 1. Open the workspace at [localhost:5173](http://localhost:5173). The initial selection is `INC-101`. Choose **Memory on** and **Run diagnosis**. The UI sends an `on` request followed by an `off` request and displays both snapshots. The fake service picks retry amplification in both. The `on` result adds the failed-pool warning, higher confidence and simulated sources.
-2. Choose **Evaluate risky deployment**. With no active rules, expect `PASS`. The check evaluates JSON and records a decision. It never deploys anything.
-3. Choose **Record resolution**. Review the editable INC-101 example, select the retry-budget proposal and choose **Save resolution**. Confirm the retained record and document ID. The proposed rule is inactive. The risky input should still pass.
-4. Choose **Approve rule**. The UI supplies `demo-engineer`. Evaluate the risky input again and expect `BLOCKED`, citing `INC-101` as the source of the proposal. **Evaluate safe control** should return `PASS`.
+2. Open **Deployment checks**, select `deploy-search-015` and choose **Evaluate deployment**. With no active rules expect a pass. The API stores the decision and never executes a deployment. Close the dialog.
+3. Choose **Record resolution**. Review the editable INC-101 example, select **Propose a retry budget rule for review**, keep the threshold at five and choose **Save resolution**. The new proposal opens in Deployment checks. Choose **Run backtest**. The checkout and search cases should show Block and the safe control should show Pass. The proposal is still inactive.
+4. Enter a reviewer name and choose **Approve rule**. Evaluate `deploy-search-015` and `deploy-901` again. Both should be blocked with source `INC-101`. The safe control `deploy-safe-001` should pass. Reload and use **Review rule** to inspect the saved approval. A named reviewer can disable an active rule or reject a pending proposal.
 5. Inspect `INC-023`, `INC-029` and `INC-102` separately to compare the fake diagnosis branches. Changing incidents clears the comparison, deployment result and local proposal controls, then loads the selected timeline.
 
 **Local learning demonstration.** Submit a correction for INC-017 and rerun INC-101 in memory-on mode. Both involve the same checkout deployment change. Confirm the new source document, compare memory-off, then try the unrelated TLS case. SQLite keeps the retained rows across API restarts. This verifies the local simulation only.
@@ -183,9 +183,9 @@ frontend/src/App.tsx
 
 [`api.ts`](../Part-B/frontend/src/api.ts) prepends `VITE_API_URL`, defaulting to `http://localhost:8000/api`. It sends JSON with a 30-second timeout and reads API or validation errors. The UI displays symptoms, logs, deployment JSON, confidence, sources, actions, failed approaches and missing evidence. It omits some returned data, including the metrics list, structured contradictions, validation status and `needs_review` explanations.
 
-[LearningPanel.tsx](../Part-B/frontend/src/LearningPanel.tsx) shows pending, failed and retained records separately. Use **Add correction** to record the wrong hypothesis, corrected fact, evidence, confidence and supersession. Use **Record resolution** to capture an action, outcome, verification and conditions. Only a successful outcome offers the optional retry-budget check. Each new draft has its own idempotency key. Unchanged resubmissions reuse the key. **Retry retention** replays the saved record by ID. **Check proposal** after refresh reuses the saved request to recover its proposal. Local approval uses demo-engineer.
+[LearningPanel.tsx](../Part-B/frontend/src/LearningPanel.tsx) shows pending, failed and retained records separately. Use **Add correction** to record the wrong hypothesis, corrected fact, evidence, confidence and supersession. Use **Record resolution** to capture an action, outcome, verification and conditions. Only a successful outcome offers the optional retry-budget check. Each new draft has its own idempotency key. Unchanged resubmissions reuse the key. **Retry retention** replays the saved record by ID. **Review rule** opens the stored proposal by ID after refresh. Missing proposals show an error.
 
-The deployment inputs are fixed demo examples. Changing the mode clears the displayed result and requires a new diagnosis. The UI still lacks a backtest table, learning-curve chart and reset button. Client types are handwritten.
+[Prevention.tsx](../Part-B/frontend/src/Prevention.tsx) loads saved rules and the three deployment examples from the API. The browser enables approval only after a successful preview for the selected rule and a nonblank reviewer name. The result panel distinguishes matching violations from type errors requiring review. Both can block a deployment. The UI still lacks a learning-curve chart and reset button. Client types are handwritten.
 
 ### API process and storage
 
@@ -456,6 +456,12 @@ The [learning check](../Part-A/backend/scripts/learning_check.py) holds the INC-
 ### Phase 3 browser verification
 
 The production build passed strict TypeScript checking and Vite bundling. A headless Chromium run used a disposable SQLite database and local API. At 1,440 px, saving an INC-017 correction, reloading the browser and diagnosing INC-101 surfaced the new correction in memory-on mode. At 390 px, the editable resolution, explicit rule approval, risky block and safe pass worked. The browser also recorded a failed outcome without a rule and retried a simulated failed write with the original record ID. Neither width had horizontal page overflow. No browser errors were observed.
+
+### Phase 4 browser verification
+
+The production build passed strict TypeScript checks and Vite bundling. Chromium used a disposable SQLite database on the loopback interface. With a threshold of five, the preview showed two blocks and one pass. Before approval the search fixture passed. After approval both risky fixtures blocked with INC-101 as the source and the safe control passed. Reload preserved the reviewer. Disabling the rule restored the search pass.
+
+At a threshold of nineteen, only the checkout case would block. Rejecting this second proposal left the deployment checks inactive after reload. The browser test also simulated an unavailable rule and verified that the dialog did not select an unrelated rule. Desktop and phone checks at 1,440 and 390 pixels found no horizontal overflow or page errors.
 
 ## Integration priorities
 
