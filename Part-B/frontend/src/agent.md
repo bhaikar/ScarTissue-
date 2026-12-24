@@ -12,8 +12,8 @@ Follow the [INC-101 walkthrough](../../../docs/PROJECT_GUIDE.md#follow-inc-101) 
 
 ## Current checkpoint
 
-Phase 4.2. Deployment checks now show rule previews, named reviewer actions and the three server fixtures. Browser checks passed at desktop and phone widths.
+Phase 5.3. The workspace compares diagnoses, shows the saved offline curve and confirms demo resets. TypeScript, production build and Chromium checks passed from 320 to 1440 pixels.
 
-Memory on sends two requests in sequence. Changing incidents remounts the learning panel. A draft keeps its key when an unchanged request is retried. Use Retry retention on failed or pending records and Review rule after a reload. Use a named reviewer and run the backtest before activation. Test a narrow viewport and verify that switching incidents clears unrelated results.
+LearningCurve.tsx plots the saved Part A evaluation with an accessible table. Check missing report recovery, failed comparisons and both reset choices. Memory on sends two requests in sequence. Changing incidents remounts the learning panel. A draft keeps its key when an unchanged request is retried. Use Retry retention on failed or pending records and Review rule after a reload. Use a named reviewer and run the backtest before activation. Test a narrow viewport and verify that switching incidents clears unrelated results.
 
 Update this guide and all affected guides, then commit, push and verify the frontend checkpoint. Follow the [main procedure](../../../agent.md#every-checkpoint) and [frontend guide](../agent.md).

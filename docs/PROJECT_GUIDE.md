@@ -179,13 +179,15 @@ frontend/src/App.tsx
 
 ### Browser
 
-[`index.html`](../Part-B/frontend/index.html) loads [`main.tsx`](../Part-B/frontend/src/main.tsx), which mounts React in Strict Mode. [`App.tsx`](../Part-B/frontend/src/App.tsx) owns state, request handlers, the `DiagnosisView` component and locally declared TypeScript types. [`styles.css`](../Part-B/frontend/src/styles.css) defines a responsive incident list and three panels for current evidence, diagnosis and historical evidence with deployment checks. This implementation uses plain CSS and imports web fonts.
+[`index.html`](../Part-B/frontend/index.html) loads [`main.tsx`](../Part-B/frontend/src/main.tsx), which mounts React in Strict Mode. [`App.tsx`](../Part-B/frontend/src/App.tsx) owns state, request handlers, the `DiagnosisView` component and locally declared TypeScript types. [`styles.css`](../Part-B/frontend/src/styles.css) defines a responsive incident list and three panels for current evidence, diagnosis and historical evidence with deployment checks. This implementation uses plain CSS and local system fonts.
 
 [`api.ts`](../Part-B/frontend/src/api.ts) prepends `VITE_API_URL`, defaulting to `http://localhost:8000/api`. It sends JSON with a 30-second timeout and reads API or validation errors. The UI displays symptoms, logs, deployment JSON, confidence, sources, actions, failed approaches and missing evidence. It omits some returned data, including the metrics list, structured contradictions, validation status and `needs_review` explanations.
 
 [LearningPanel.tsx](../Part-B/frontend/src/LearningPanel.tsx) shows pending, failed and retained records separately. Use **Add correction** to record the wrong hypothesis, corrected fact, evidence, confidence and supersession. Use **Record resolution** to capture an action, outcome, verification and conditions. Only a successful outcome offers the optional retry-budget check. Each new draft has its own idempotency key. Unchanged resubmissions reuse the key. **Retry retention** replays the saved record by ID. **Review rule** opens the stored proposal by ID after refresh. Missing proposals show an error.
 
-[Prevention.tsx](../Part-B/frontend/src/Prevention.tsx) loads saved rules and the three deployment examples from the API. The browser enables approval only after a successful preview for the selected rule and a nonblank reviewer name. The result panel distinguishes matching violations from type errors requiring review. Both can block a deployment. The UI still lacks a learning-curve chart and reset button. Client types are handwritten.
+[Prevention.tsx](../Part-B/frontend/src/Prevention.tsx) loads saved rules and the three deployment examples from the API. The browser enables approval only after a successful preview for the selected rule and a nonblank reviewer name. The result panel distinguishes matching violations from type errors requiring review. Both can block a deployment. Client types are handwritten.
+
+[LearningCurve.tsx](../Part-B/frontend/src/LearningCurve.tsx) fetches the saved offline evaluation independently from the current run. Open **View results by step** for exact counts. An unavailable report offers **Retry chart**. Incomplete comparisons offer **Retry diagnosis** and hide both columns until both responses validate. The server can still store the valid first result. **Reset demo** requires confirmation and clears all workflow data in the configured database. Use a dedicated demo instance. The chart and seed files remain unchanged.
 
 ### API process and storage
 

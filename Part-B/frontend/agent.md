@@ -12,8 +12,8 @@ Run `npm ci` for a clean installation in `Part-B/frontend/`. Use `node node_modu
 
 ## Current checkpoint
 
-Phase 4.2. Deployment checks now show rule previews, named reviewer actions and the three server fixtures. Browser checks passed at desktop and phone widths.
+Phase 5.3. The workspace compares diagnoses, shows the saved offline curve and confirms demo resets. TypeScript, production build and Chromium checks passed from 320 to 1440 pixels.
 
-The UI uses plain CSS, inline TypeScript types and the Part B fake diagnosis service. Check a correction from INC-017 against INC-101, verify the timeline after refresh, and test proposal, preview, approval, rejection and disabling on a disposable database. Check the checkout and search examples plus the safe control.
+The UI uses plain CSS, inline TypeScript types and the Part B fake diagnosis service. Use Reset demo only with a disposable database. Confirm the learning curve is unchanged and the incident timeline is cleared. Check a correction from INC-017 against INC-101, verify the timeline after refresh, and test proposal, preview, approval, rejection and disabling on a disposable database. Check the checkout and search examples plus the safe control.
 
 Work on the frontend separately. Update all affected guides and commit, push and verify every checkpoint under the [main procedure](../../agent.md#every-checkpoint) and [Part B guide](../agent.md).

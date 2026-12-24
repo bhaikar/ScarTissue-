@@ -6,6 +6,6 @@
 
 ## Checkpoint
 
-Phase 5.2. The read-only offline curve, simulated full history, diagnosis validation and recovery passed 72 backend tests on disposable SQLite.
+Phase 5.3. The workspace compares diagnoses, shows the saved offline curve and confirms demo resets. TypeScript, production build and Chromium checks passed from 320 to 1440 pixels.
 
 Check headings, relative links, commands and route descriptions against the implementation. Update affected guides in the same commit, then push and verify the checkpoint.
