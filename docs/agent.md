@@ -6,6 +6,6 @@
 
 ## Checkpoint
 
-Phase 5.3. The workspace compares diagnoses, shows the saved offline curve and confirms demo resets. TypeScript, production build and Chromium checks passed from 320 to 1440 pixels.
+Phase 5.4. Three reset rehearsals passed using synthetic data. See docs/demo-recovery.md and the verified captioned WebM backup for the local workflow.
 
-Check headings, relative links, commands and route descriptions against the implementation. Update affected guides in the same commit, then push and verify the checkpoint.
+Use `demo-recovery.md` for rehearsal and `ScarTissue-Phase5.webm` for offline playback. Keep backup captures limited to the synthetic workspace. Check headings, relative links, commands and route descriptions against the implementation. Update affected guides in the same commit, then push and verify the checkpoint.

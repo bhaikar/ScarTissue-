@@ -474,6 +474,12 @@ The [offline baseline](../Part-A/backend/scripts/offline_baseline.py) ranks whol
 
 The curve rechecks all six scenarios at each step. It starts empty, adds nine reviewed postmortems in timestamp order and counts the correction and resolution for INC-103 as a single additional incident. The final prompt size experiment added 100 generated documents. The bounded history used 7,548 prompt characters compared with 50,203 for full history. Scale examples never enter the scenario runs. Archived INC-101 results and original latencies are listed separately. The run cost no new provider credits.
 
+### Phase 5 demo verification
+
+The [rehearsal guide](demo-recovery.md) covers setup and failure recovery. The [captioned backup](ScarTissue-Phase5.webm) shows a separate local run of the same production build. The 72 backend tests passed against disposable SQLite, including retryable diagnosis errors, citation rejection, full context and a missing or corrupt report. Type checking and the production build passed. Chromium checks at nine widths from 320 to 1440 pixels covered the responsive layout. Separate browser checks exercised missing chart recovery, memory outage, malformed comparison, reset confirmation and the deployment review controls.
+
+Three consecutive rehearsals started from reset. Each verified the INC-101 comparison, INC-023 negative control, the search deployment passing before approval and blocking with INC-101 provenance after approval, the safe control passing, and reuse of the saved resolution on INC-017. The local exercise uses synthetic fixtures and simulated providers. The recorded reuse follows the order of the demonstration, independently of incident timestamps.
+
 ## Integration priorities
 
 These are suggested next steps based on the observed implementation and the team's acceptance criteria. They describe remaining work.

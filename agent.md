@@ -37,4 +37,4 @@ Use synthetic incidents only. Keep keys in the server environment. Do not read o
 
 ## Current checkpoint
 
-Phase 5.3. The workspace compares diagnoses, shows the saved offline curve and confirms demo resets. TypeScript, production build and Chromium checks passed from 320 to 1440 pixels.
+Phase 5.4. Three reset rehearsals passed using synthetic data. See docs/demo-recovery.md and the verified captioned WebM backup for the local workflow.
