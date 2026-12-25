@@ -6,6 +6,8 @@
 
 ## Start here
 
+For running the local application from PowerShell, use the root [run guide](run.md).
+
 1. Read [AGENTS.md](AGENTS.md), [agent.md](agent.md), each affected folder's guide, [CLAUDE.md](CLAUDE.md) and the [team agreement](docs/TEAM_PROMPT.md). The original references are the [build guide](ScarTissue-BUILD-GUIDE.md), [architecture](ScarTissue-ARCHITECTURE.md) and [developer brief](ScarTissue-Developer-Brief.md). Use the [project guide](docs/PROJECT_GUIDE.md) for actual behavior, setup and API paths.
 2. Work one part at a time. The user specifically authorized Part B's offline Hindsight integration. Keep shared contracts frozen unless jointly approved. Present the next plan before implementing it.
 3. Maintain an `agent.md` in each project-owned folder. Update affected guides in the same checkpoint. Verify, stage by path, inspect the staged diff, run `git diff --cached --check`, commit and push every checkpoint to the working branch. Compare local HEAD with `git ls-remote origin refs/heads/feat/a-contracts`. Check CI and report results. Keep main for reviewed merges.

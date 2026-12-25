@@ -4,6 +4,8 @@
 
 ScarTissue helps engineers diagnose simulated outages, retain verified operational lessons and evaluate deployments against approved rules. This guide defines how to work in this repository. The [project guide](docs/PROJECT_GUIDE.md) explains the implementation and its limitations.
 
+To run the local application, follow [run.md](run.md).
+
 ## Before starting
 
 1. Read [AGENTS.md](AGENTS.md), this guide and each folder's `agent.md` along the path you will change. Check the team agreement in [docs/TEAM_PROMPT.md](docs/TEAM_PROMPT.md) and the applicable ownership guidance in [CLAUDE.md](CLAUDE.md).
