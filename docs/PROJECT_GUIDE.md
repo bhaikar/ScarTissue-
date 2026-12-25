@@ -1,5 +1,7 @@
 # ScarTissue project and codebase guide
 
+For the Phase 6.1 baseline, resumption instructions and pending live approval, see the [agent handoff](../handoff.md).
+
 Before starting work, follow the [main guide](../agent.md) and the `agent.md` files along the affected path. Work on one part at a time. Update affected guides, commit and push every checkpoint, then confirm the remote commit. Both parts now live in the working branch. Shared guidance stays at the root.
 
 ## Purpose
