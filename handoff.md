@@ -1,6 +1,6 @@
 # ScarTissue agent handoff
 
-**Resume after Phase 6.1, implementation commit `45f2a3b` on `origin/feat/a-contracts`.** This handoff is a separate documentation checkpoint. Check the current branch, status and recent commits before making changes. The last working tree also contained a modified `.claude/settings.json` and untracked `CONTINUE.txt`. Preserve both outside your commits.
+**Resume after Phase 6.2.3 on `origin/feat/a-contracts`.** The next step is a separately approved live verification plan. Check the current branch, status and recent commits before making changes. The last working tree also contained a modified `.claude/settings.json` and untracked `CONTINUE.txt`. Preserve both outside your commits.
 
 **The user paused before live verification. Stay offline until they explicitly approve live calls.** No Hindsight or Groq requests, credential probes, provider health checks, bank operations or remote resets. Previous bounded approvals were for earlier experiments only. Routine checkpoint pushes to GitHub remain authorized.
 
@@ -39,9 +39,11 @@ $env:DATABASE_URL = "sqlite:///" + $db.Replace('\', '/')
 
 **Checkpoint 6.2.2** The isolated transport is available only to an explicit verification caller. All 109 backend tests passed offline. Live use awaits separate approval.
 
+**Checkpoint 6.2.3** Saved learning is scoped to its provider and bank. Retries reuse the saved document. All 116 Part B tests passed offline. Live verification awaits separate approval.
+
 ## Proposed next checkpoints
 
-1. **6.2 — Hindsight verification.** First agree on a bounded plan with the user covering call count, potential cost, a fresh synthetic bank and explicit permission for its cleanup. The isolated verification transport is implemented. A bounded live run still needs explicit approval. Preserve the offline guard and isolate any future live path. The current bridge checks facts against exact local documents and the diagnosis code parses renderer labels. Hindsight can return extracted fragments. Test these differences offline first, including source provenance, incomplete facts, empty recall and outages. Never treat local retained rows as proof of remote writes.
+1. **6.2.4 - Hindsight verification, pending approval.** Propose at most ten Hindsight requests including cleanup and zero Groq requests. Explain potential credit use and obtain explicit permission before accessing credentials, using providers or deleting the fresh temporary bank. Use synthetic data and disposable SQLite. Record a redacted call ledger before each attempt and save the outcome immediately afterward. Reserve cleanup capacity. Verify retention independently through listing and recall with source IDs. Leave shared and golden banks untouched.
 2. **6.3 — Diagnosis.** Connect Part A's Groq diagnosis path separately. Keep off, on and full context comparable. Require explicit authorization before Groq use.
 3. **6.4 — Learning.** Recheck the same unseen incident before and after a verified lesson. Independently confirm the retained document and recalled source. An earlier live attempt was interrupted, its temporary bank removed and another run declined. Save redacted progress and call counts after each operation.
 4. **6.5 — Reset.** The first temporary clone matched nine documents. Immediate reuse of its deleted ID returned HTTP 400. Repeated remote reset is unresolved. Leave local reset independent and protect golden and shared banks.

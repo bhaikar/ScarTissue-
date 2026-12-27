@@ -6,6 +6,7 @@ from datetime import timezone
 from pathlib import Path
 from threading import Lock
 
+from sqlalchemy import and_, or_
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
@@ -27,6 +28,16 @@ def _load_renderers():
 renderers = _load_renderers()
 # Serialize duplicate clicks in the single-process demo without blocking unrelated keys.
 _locks = [Lock() for _ in range(64)]
+
+
+def scope_filter(scope):
+    provider, bank = scope
+    exact = and_(LearningRecord.memory_provider == provider, LearningRecord.memory_bank_id == bank)
+    if provider in {"fake", "hindsight_offline"}:
+        # Older versions had only local transports. Preserve that uncertainty.
+        return or_(exact, and_(LearningRecord.memory_provider == "legacy_local",
+                               LearningRecord.memory_bank_id.is_(None)))
+    return exact
 
 
 def document_for(record: LearningRecord, incident: Incident) -> MemoryDocument:
@@ -54,6 +65,7 @@ def document_for(record: LearningRecord, incident: Incident) -> MemoryDocument:
 
 
 def submit_learning(session: Session, memory, incident: Incident, request, kind: str) -> LearningRecord:
+    provider, bank = memory.scope
     key = request.idempotency_key
     if len(key.strip()) < 8:
         raise ValueError("Invalid idempotency key")
@@ -63,8 +75,9 @@ def submit_learning(session: Session, memory, incident: Incident, request, kind:
         record = session.exec(lookup).first()
         if record is None:
             record = LearningRecord(id=uuid.uuid4().hex, incident_id=incident.incident_id,
-                                    kind=kind, content_json=json.dumps(content), idempotency_key=key)
-            document_for(record, incident)  # Reject empty evidence before creating a pending record.
+                                    kind=kind, content_json=json.dumps(content), idempotency_key=key,
+                                    memory_provider=provider, memory_bank_id=bank)
+            record.memory_document_json = document_for(record, incident).model_dump_json()
             session.add(record)
             try:
                 session.commit()
@@ -76,9 +89,17 @@ def submit_learning(session: Session, memory, incident: Incident, request, kind:
         if (record.incident_id != incident.incident_id or record.kind != kind
                 or json.loads(record.content_json) != content):
             raise IdempotencyConflict("Key already used for another submission")
+        legacy = (record.memory_provider == "legacy_local" and record.memory_bank_id is None
+                  and provider in {"fake", "hindsight_offline"})
+        if not legacy and (record.memory_provider, record.memory_bank_id) != (provider, bank):
+            raise IdempotencyConflict("Key belongs to another memory destination")
         if record.memory_status == "retained":
             return record
-        document = document_for(record, incident)
+        if legacy:
+            record.memory_provider, record.memory_bank_id = provider, bank
+        if record.memory_document_json is None:
+            record.memory_document_json = document_for(record, incident).model_dump_json()
+        document = MemoryDocument.model_validate_json(record.memory_document_json)
         record.memory_status = "pending"
         record.updated_at = utc_now()
         session.add(record)

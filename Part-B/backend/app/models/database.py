@@ -26,6 +26,9 @@ class LearningRecord(SQLModel, table=True):
     content_json: str
     idempotency_key: str = Field(index=True, unique=True)
     memory_status: str = "pending"
+    memory_provider: str = "legacy_local"
+    memory_bank_id: str | None = None
+    memory_document_json: str | None = Field(default=None, exclude=True)
     hindsight_document_id: str | None = None
     created_by: str = "engineer"
     created_at: datetime = Field(default_factory=utc_now)

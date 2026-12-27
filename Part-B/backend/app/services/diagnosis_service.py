@@ -10,7 +10,7 @@ from sqlmodel import Session, select
 from app.config import settings
 from app.database import engine
 from app.models.database import LearningRecord
-from app.services.learning_service import document_for
+from app.services.learning_service import document_for, scope_filter
 from app.services.hindsight_evidence import linked_facts
 from app.services.live_hindsight import LiveHindsightMemory
 from app.services.offline_hindsight import OfflineHindsightMemory
@@ -22,6 +22,7 @@ from app.contracts import (
     DiagnosisService,
     Hypothesis,
     Incident,
+    MemoryDocument,
     MemoryEvidence,
     MemoryMode,
     MemoryService,
@@ -31,7 +32,8 @@ from app.contracts import (
 
 
 class FakeMemoryService:
-    def __init__(self, *, persisted=False) -> None:
+    def __init__(self, *, persisted=False, scope=("fake", None)) -> None:
+        self.scope = scope
         self.persisted = persisted
         self._evidence: list[MemoryEvidence] = [
             MemoryEvidence(
@@ -117,17 +119,18 @@ class FakeMemoryService:
             sources = {i.incident_id: i for i in load_incidents()}
             with Session(engine) as session:
                 rows = session.exec(select(LearningRecord).where(
-                    LearningRecord.memory_status == "retained"
+                    LearningRecord.memory_status == "retained", scope_filter(self.scope)
                 ).order_by(LearningRecord.created_at)).all()
                 for record in rows:
                     if record.incident_id in sources:
-                        doc = document_for(record, sources[record.incident_id])
+                        doc = (MemoryDocument.model_validate_json(record.memory_document_json)
+                               if record.memory_document_json else document_for(record, sources[record.incident_id]))
                         if record.hindsight_document_id == doc.document_id:
                             facts.append(self.evidence(doc))
         return [e for e in facts if incident_id is None or e.incident_id == incident_id]
 
     def reset(self) -> None:
-        self.__init__(persisted=self.persisted)
+        self.__init__(persisted=self.persisted, scope=self.scope)
 
 
 class FakeDiagnosisService:
@@ -239,11 +242,10 @@ def build_memory(mode: str, *, approved_bank: str | None = None) -> MemoryServic
     # Only the verification caller may supply a bank. App startup never does.
     if mode == "hindsight_live" and approved_bank:
         return LiveHindsightMemory(approved_bank=approved_bank)
-    local = FakeMemoryService(persisted=True)
     if mode == "fake":
-        return local
+        return FakeMemoryService(persisted=True)
     if mode == "hindsight_offline":
-        return OfflineHindsightMemory(local)
+        return OfflineHindsightMemory(FakeMemoryService(persisted=True, scope=OfflineHindsightMemory.scope))
     raise ValueError("Part B supports only DEMO_MODE=fake or hindsight_offline")
 
 

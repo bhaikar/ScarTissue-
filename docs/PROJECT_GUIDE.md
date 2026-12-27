@@ -2,7 +2,7 @@
 
 For PowerShell setup and local startup, see the repository-root [run guide](../run.md).
 
-For the Phase 6.1 baseline, resumption instructions and pending live approval, see the [agent handoff](../handoff.md).
+For the Phase 6.2.3 baseline, resumption instructions and pending live approval, see the [agent handoff](../handoff.md).
 
 Before starting work, follow the [main guide](../agent.md) and the `agent.md` files along the affected path. Work on one part at a time. Update affected guides, commit and push every checkpoint, then confirm the remote commit. Both parts now live in the working branch. Shared guidance stays at the root.
 
@@ -201,7 +201,7 @@ frontend/src/App.tsx
 |---|---|
 | `fixtures/incidents.json` | Authoritative incident display and status. `load_incidents()` reads and validates this file on demand. No incident table advances a case from open through resolved. |
 | `DiagnosisRecord` | New UUID, incident, mode, model ID, serialized result and creation time for each run. A GET by ID reads the snapshot. |
-| `LearningRecord` | Kind, incident, serialized request, globally unique idempotency key, memory status, document reference, actor and timestamps. |
+| `LearningRecord` | Kind, incident, serialized request, globally unique idempotency key, provider, bank, private document snapshot, memory status, document reference, actor and timestamps. |
 | `RuleRecord` | Rule ID, full JSON, status, approver and approval time. The service keeps status in the JSON and a separate column. |
 | `DeploymentEvaluationRecord` | Evaluation ID, deployment ID, decision, result JSON and time. The full input manifest is absent from the saved result. |
 | `AuditRecord` | Event, source incident, request ID and time. Rule events store the actor, rule ID and status as JSON in the outcome. Approval also records the automatic backtest results. |
@@ -216,7 +216,7 @@ The [diagnosis service module](../Part-B/backend/app/services/diagnosis_service.
 3. The service renders structured content using the standalone Part A renderer and requires a matching document ID before marking the row retained. Retention failure is retryable HTTP 503. A failed or pending write can be retried using the original request or by record ID.
 4. A successful retained resolution with an expression proposes a rule per record. Failed and partial outcomes never create proposals. Rules still require approval.
 
-**Retry scope.** Reusing a key for different content, incident or kind returns HTTP 409. Concurrent submissions share a per-key lock in the single-process demo. SQLite enforces unique keys and retries reuse the document ID and event time. This does not provide distributed exactly-once delivery. Part B passed 24 tests against disposable SQLite, including concurrent corrections and resolutions.
+**Retry scope.** Reusing a key for different content, incident, kind, provider or bank returns HTTP 409. Concurrent submissions share a per-key lock in the single-process demo. SQLite enforces unique keys and retries reuse the saved document. This does not provide distributed exactly-once delivery. Part B passed 24 tests against disposable SQLite, including concurrent corrections and resolutions.
 
 ## HTTP API
 
@@ -233,7 +233,7 @@ These are the **19 application routes** declared by Part B. All paths below incl
 | POST | `/api/incidents/{id}/corrections` | Submit a `CorrectionRequest`. Returns record ID, memory status and document ID. |
 | POST | `/api/incidents/{id}/resolution` | Submit a `ResolutionRequest`. Also returns the proposed rule when applicable. |
 | POST | `/api/incidents/{id}/learning-records/{record_id}/retry` | Retry the persisted payload and document ID. Returns the original result for retained rows. |
-| GET | `/api/incidents/{id}/learning-records` | Local correction and resolution rows for that incident. |
+| GET | `/api/incidents/{id}/learning-records` | Correction and resolution rows for that incident and memory destination, including legacy rows in local modes. |
 | GET | `/api/memories?incident_id=INC-017` | Fake evidence for an optional incident filter. Omit the filter for all entries. |
 | GET | `/api/preventive-rules?incident_id=INC-017` | Persisted rules for this source. Omit the filter for all rules. |
 | POST | `/api/incidents/{id}/preventive-rules` | Submit a proposal with known sources including the path ID. Reject preactivation or approval metadata. Conflicting reuse of a rule ID returns 409. |
@@ -512,6 +512,12 @@ Three consecutive rehearsals started from reset. Each verified the INC-101 compa
 ### Phase 6.2.2
 
 [LiveHindsightMemory](../Part-B/backend/app/services/live_hindsight.py) is a verification-only transport. An explicit caller must supply the same temporary bank selected by the operator. Web startup accepts only fake and hindsight_offline. The isolated [worker](../Part-B/backend/app/services/hindsight_live_worker.py) uses Part A's implementation with one SDK attempt, an 18-second request timeout and a 25-second process deadline. An oversized listing fails instead of silently consuming another page. The worker has no bank administration operations. Demo reset rejects other transports before clearing SQLite. The [transport tests](../Part-B/backend/tests/test_hindsight_live.py) substitute the provider in a network-blocked child. This verifies local integration only. No provider credentials, credit checks, bank creation or live operations are needed for tests. Before any real verification, agree on budget, cleanup and a separate run log with the user.
+
+### Phase 6.2.3
+
+SQLite startup adds missing learning columns in a transaction. Pre-upgrade rows are marked `legacy_local` and remain visible in both local modes. A successful legacy receipt keeps that label. Retrying an unfinished legacy submission binds it to the selected local mode. Legacy data never establishes remote retention.
+
+New records save the provider, optional bank and rendered document before retention. The timeline and local recall filter by destination. Receipts include the provider and bank. The private document snapshot stays out of API responses and preserves the original ID, content, tags, metadata and event time across retries. [Destination tests](../Part-B/backend/tests/test_learning_scope.py) cover migration, cross-bank conflicts and recovery with mocked acknowledgements. All 116 Part B tests passed on disposable SQLite with three deprecation warnings. Remote persistence and search remain unverified.
 
 ## Integration priorities
 

@@ -56,6 +56,8 @@ def run_worker(operation: str, **payload):
 class OfflineHindsightMemory:
     """SQLite supplies simulated search results. The SDK never sees a live bank."""
 
+    scope = ("hindsight_offline", "offline-demo")
+
     def __init__(self, local: FakeMemoryService):
         self.local = local
 

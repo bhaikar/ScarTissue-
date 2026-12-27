@@ -8,7 +8,7 @@ from app.database import engine
 from app.models.database import LearningRecord
 from app.prevention.schema import ResolutionRequest
 from app.services.diagnosis_service import load_incidents, memory_service
-from app.services.learning_service import submit_learning
+from app.services.learning_service import scope_filter, submit_learning
 from app.services.prevention_service import create_rule
 
 router = APIRouter(prefix="/api/incidents/{incident_id}", tags=["learning"])
@@ -28,7 +28,7 @@ def _submit(incident_id, request, kind):
             record = submit_learning(session, memory_service, incident, request, kind)
         except IdempotencyConflict:
             raise HTTPException(409, detail={"code": "IDEMPOTENCY_CONFLICT",
-                "message": "This key was used for a different submission."}) from None
+                "message": "This key belongs to a different submission or memory destination."}) from None
         except ValueError:
             raise HTTPException(422, detail={"code": "INVALID_LESSON",
                 "message": "Provide nonblank learning fields and evidence."}) from None
@@ -36,7 +36,8 @@ def _submit(incident_id, request, kind):
             raise HTTPException(503, detail={"code": "MEMORY_UNAVAILABLE", "retryable": True,
                 "message": "Retention failed. Retry the saved record."}) from None
         response = {"learning_record_id": record.id, "memory_status": record.memory_status,
-                    "hindsight_document_id": record.hindsight_document_id}
+                    "hindsight_document_id": record.hindsight_document_id,
+                    "memory_provider": record.memory_provider, "memory_bank_id": record.memory_bank_id}
         if kind == "resolution":
             response["proposed_rule"] = None
             if request.proposed_rule and request.outcome == "succeeded":
@@ -82,5 +83,5 @@ def learning_records(incident_id: str):
     get_incident(incident_id)
     with Session(engine) as session:
         return session.exec(select(LearningRecord).where(
-            LearningRecord.incident_id == incident_id
+            LearningRecord.incident_id == incident_id, scope_filter(memory_service.scope)
         ).order_by(LearningRecord.created_at.desc())).all()

@@ -21,6 +21,10 @@ class LiveHindsightMemory:
             raise ValueError("Expected a dedicated temporary verification bank")
         self.bank_id = approved_bank
 
+    @property
+    def scope(self) -> tuple[str, str]:
+        return ("hindsight_live", self.bank_id)
+
     def _request(self, operation: str, **payload):
         # Both an explicit caller and an operator-selected bank are necessary.
         if os.environ.get("SCARTISSUE_APPROVED_BANK") != self.bank_id:
