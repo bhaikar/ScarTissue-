@@ -12,6 +12,7 @@ from app.database import engine
 from app.models.database import LearningRecord
 from app.services.learning_service import document_for
 from app.services.hindsight_evidence import linked_facts
+from app.services.live_hindsight import LiveHindsightMemory
 from app.services.offline_hindsight import OfflineHindsightMemory
 from app.contracts import (
     AvoidedApproach,
@@ -234,7 +235,10 @@ class FakeDiagnosisService:
         )
 
 
-def build_memory(mode: str) -> MemoryService:
+def build_memory(mode: str, *, approved_bank: str | None = None) -> MemoryService:
+    # Only the verification caller may supply a bank. App startup never does.
+    if mode == "hindsight_live" and approved_bank:
+        return LiveHindsightMemory(approved_bank=approved_bank)
     local = FakeMemoryService(persisted=True)
     if mode == "fake":
         return local

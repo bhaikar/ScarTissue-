@@ -509,6 +509,10 @@ Three consecutive rehearsals started from reset. Each verified the INC-101 compa
 
 [Evidence validation](../Part-B/backend/app/services/hindsight_evidence.py) checks mapped document and incident IDs, rejects conflicting fact IDs and excludes the current incident. An unlinked observation needs usable linked evidence in the result. Only complete local records drive the simulated recommendations. Extracted fragments stay visible as evidence without adding hypothesis support. The [tests](../Part-B/backend/tests/test_hindsight_evidence.py) include malformed links, negative outcomes and misleading labels. Live verification is pending.
 
+### Phase 6.2.2
+
+[LiveHindsightMemory](../Part-B/backend/app/services/live_hindsight.py) is a verification-only transport. An explicit caller must supply the same temporary bank selected by the operator. Web startup accepts only fake and hindsight_offline. The isolated [worker](../Part-B/backend/app/services/hindsight_live_worker.py) uses Part A's implementation with one SDK attempt, an 18-second request timeout and a 25-second process deadline. An oversized listing fails instead of silently consuming another page. The worker has no bank administration operations. Demo reset rejects other transports before clearing SQLite. The [transport tests](../Part-B/backend/tests/test_hindsight_live.py) substitute the provider in a network-blocked child. This verifies local integration only. No provider credentials, credit checks, bank creation or live operations are needed for tests. Before any real verification, agree on budget, cleanup and a separate run log with the user.
+
 ## Integration priorities
 
 These are suggested next steps based on the observed implementation and the team's acceptance criteria. They describe remaining work.

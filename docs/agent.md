@@ -8,6 +8,6 @@
 
 The [agent handoff](../handoff.md) records the integration boundary and recommended next checkpoints. Keep these consistent with the project guide.
 
-Phase 6.2.1. Part B validates linked evidence and keeps extracted text separate from local diagnosis rules. All 96 backend tests passed offline.
+Phase 6.2.2. The isolated transport is available only to an explicit verification caller. All 109 backend tests passed offline. Live use awaits separate approval.
 
 Use `demo-recovery.md` for rehearsal and `ScarTissue-Phase5.webm` for offline playback. Keep backup captures limited to the synthetic workspace. Check headings, relative links, commands and route descriptions against the implementation. Update affected guides in the same commit, then push and verify the checkpoint.

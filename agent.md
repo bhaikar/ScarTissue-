@@ -41,4 +41,4 @@ Use synthetic incidents only. Keep keys in the server environment. Do not read o
 
 Read the [agent handoff](handoff.md) for the verified baseline, offline checks and pending approval before resuming integration.
 
-Phase 6.2.1. Part B validates linked evidence and keeps extracted text separate from local diagnosis rules. All 96 backend tests passed offline.
+Phase 6.2.2. The isolated transport is available only to an explicit verification caller. All 109 backend tests passed offline. Live use awaits separate approval.

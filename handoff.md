@@ -37,9 +37,11 @@ $env:DATABASE_URL = "sqlite:///" + $db.Replace('\', '/')
 
 **Checkpoint 6.2.1** Part B validates linked evidence and keeps extracted text separate from local diagnosis rules. All 96 backend tests passed offline.
 
+**Checkpoint 6.2.2** The isolated transport is available only to an explicit verification caller. All 109 backend tests passed offline. Live use awaits separate approval.
+
 ## Proposed next checkpoints
 
-1. **6.2 — Hindsight verification.** First agree on a bounded plan with the user covering call count, potential cost, a fresh synthetic bank and explicit permission for its cleanup. A live transport still needs implementation. Preserve the offline guard and isolate any future live path. The current bridge checks facts against exact local documents and the diagnosis code parses renderer labels. Hindsight can return extracted fragments. Test these differences offline first, including source provenance, incomplete facts, empty recall and outages. Never treat local retained rows as proof of remote writes.
+1. **6.2 — Hindsight verification.** First agree on a bounded plan with the user covering call count, potential cost, a fresh synthetic bank and explicit permission for its cleanup. The isolated verification transport is implemented. A bounded live run still needs explicit approval. Preserve the offline guard and isolate any future live path. The current bridge checks facts against exact local documents and the diagnosis code parses renderer labels. Hindsight can return extracted fragments. Test these differences offline first, including source provenance, incomplete facts, empty recall and outages. Never treat local retained rows as proof of remote writes.
 2. **6.3 — Diagnosis.** Connect Part A's Groq diagnosis path separately. Keep off, on and full context comparable. Require explicit authorization before Groq use.
 3. **6.4 — Learning.** Recheck the same unseen incident before and after a verified lesson. Independently confirm the retained document and recalled source. An earlier live attempt was interrupted, its temporary bank removed and another run declined. Save redacted progress and call counts after each operation.
 4. **6.5 — Reset.** The first temporary clone matched nine documents. Immediate reuse of its deleted ID returned HTTP 400. Repeated remote reset is unresolved. Leave local reset independent and protect golden and shared banks.

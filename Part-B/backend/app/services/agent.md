@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`diagnosis_service.py` loads incidents and selects the memory implementation. `offline_hindsight.py` projects current evidence and runs `hindsight_worker.py` with a 15-second timeout. Keep the worker isolated, credential-free and offline. Only the local fixture matcher supplies facts. The SDK transport replacement depends on the pinned client version. `learning_service.py` saves corrections and resolutions. `prevention_service.py` stores, approves and evaluates rules.
+`diagnosis_service.py` loads incidents and selects the memory implementation. `offline_hindsight.py` projects current evidence and runs `hindsight_worker.py` with a 15-second timeout. Keep the worker isolated, credential-free and offline. Only the local fixture matcher supplies offline facts. live_hindsight.py and hindsight_live_worker.py are restricted to a separately approved verification run. The SDK transport replacement depends on the pinned client version. `learning_service.py` saves corrections and resolutions. `prevention_service.py` stores, approves and evaluates rules.
 
 Preserve the local pending record before retention. Only report retention after a successful call. Keep new proposals inactive until approval. Backtest one candidate without creating evaluation rows. Activation rechecks fixtures and records the reviewer with an atomic status update. The evaluator lives in [prevention](../prevention/agent.md).
 
@@ -12,7 +12,7 @@ Use [an isolated database](../../../../docs/PROJECT_GUIDE.md#part-b-tests) for `
 
 ## Current checkpoint
 
-Phase 6.2.1. Part B validates linked evidence and keeps extracted text separate from local diagnosis rules. All 96 backend tests passed offline.
+Phase 6.2.2. The isolated transport is available only to an explicit verification caller. All 109 backend tests passed offline. Live use awaits separate approval.
 
 Same-key retries reuse a committed record. Full context uses the four fixed summaries excluding the current incident. The fake projects only retained rows from SQLite and matches related deployments in memory-on mode. Both project directories must be present for the standalone renderer.
 

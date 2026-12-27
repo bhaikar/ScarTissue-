@@ -12,8 +12,8 @@ Use the [isolated test setup](../../../../docs/PROJECT_GUIDE.md#part-b-tests) be
 
 ## Current checkpoint
 
-Phase 6.1. Part B can run the Hindsight adapter and SDK with a local transport. All 83 backend tests and an offline browser rehearsal passed. Live use remains disabled.
+Phase 6.2.2. The isolated transport is available only to an explicit verification caller. All 109 backend tests passed offline. Live use awaits separate approval.
 
-Memory listing and diagnosis return a retryable 503 when the offline worker fails. Reset stays local. Retry saved learning with POST /api/incidents/{incident_id}/learning-records/{record_id}/retry. Conflicting submissions return 409. Use GET /api/preventive-rules and GET /api/deployments for review. Backtest is isolated. Only approval activates a proposal, and direct submissions must start proposed.
+Memory listing and diagnosis return a retryable 503 when the offline worker fails. Reset checks the selected service before clearing local rows and refuses the verification transport. Retry saved learning with POST /api/incidents/{incident_id}/learning-records/{record_id}/retry. Conflicting submissions return 409. Use GET /api/preventive-rules and GET /api/deployments for review. Backtest is isolated. Only approval activates a proposal, and direct submissions must start proposed.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).
