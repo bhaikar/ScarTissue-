@@ -11,6 +11,7 @@ from app.config import settings
 from app.database import engine
 from app.models.database import LearningRecord
 from app.services.learning_service import document_for
+from app.services.hindsight_evidence import linked_facts
 from app.services.offline_hindsight import OfflineHindsightMemory
 from app.contracts import (
     AvoidedApproach,
@@ -136,8 +137,13 @@ class FakeDiagnosisService:
 
     def diagnose(self, incident: Incident, mode: MemoryMode) -> DiagnosisResult:
         started = time.perf_counter()
-        evidence = self.memory.recall(incident) if mode == MemoryMode.on else []
-        history = evidence
+        recalled = []
+        if mode == MemoryMode.on:
+            recalled = linked_facts(self.memory.recall(incident), exclude_incident=incident.incident_id)
+        # Only local services supply complete renderer-owned records. Extracted
+        # facts remain visible, but cannot synthesize instructions or citations.
+        evidence = recalled if isinstance(self.memory, (FakeMemoryService, OfflineHindsightMemory)) else []
+        history = recalled
         if mode == MemoryMode.full_context:
             history = self.history.seed_history(incident)
             relevant = self.history.matching_seeds(incident)
@@ -181,6 +187,8 @@ class FakeDiagnosisService:
             # Only renderer-owned labels determine how a lesson is displayed.
             fields = dict(line.split(": ", 1) for line in fact.text.splitlines() if ": " in line)
             if "Corrected fact" in fields:
+                if not {"Wrong hypothesis", "Supporting evidence"} <= fields.keys():
+                    continue
                 cause = fields["Corrected fact"]
                 summary = f"Check the engineer correction from {fact.incident_id}: {cause}"
                 confidence = Confidence.low
@@ -188,6 +196,8 @@ class FakeDiagnosisService:
                                              reason=fields["Supporting evidence"])]
                 contradicting = [f"Earlier hypothesis challenged: {fields['Wrong hypothesis']}"]
             elif "SUCCEEDED" in fields:
+                if not {"Verification", "Applicability conditions", "Contradiction conditions"} <= fields.keys():
+                    continue
                 actions.insert(0, RecommendedAction(
                     action=f"Review the prior fix: {fields['SUCCEEDED']}",
                     reason=f"{fact.incident_id}: {fields['Verification']}. Check applicability: "
@@ -195,6 +205,8 @@ class FakeDiagnosisService:
                 ))
             else:
                 outcome = "FAILED" if "FAILED" in fields else "PARTIAL"
+                if outcome not in fields or "Verification" not in fields:
+                    continue
                 avoided.append(AvoidedApproach(approach=fields[outcome],
                     reason=f"{outcome} in {fact.incident_id}: {fields['Verification']}"))
 
@@ -212,8 +224,8 @@ class FakeDiagnosisService:
             raise CitationValidationFailed("Diagnosis cited an incident absent from current or recalled evidence")
         return DiagnosisResult(
             output=output,
-            memory_evidence=evidence if mode == MemoryMode.on else [],
-            recalled_fact_ids=[e.fact_id for e in evidence] if mode == MemoryMode.on else [],
+            memory_evidence=recalled,
+            recalled_fact_ids=[e.fact_id for e in recalled],
             source_incident_ids=list(dict.fromkeys(e.incident_id for e in history if e.incident_id)),
             mode=mode,
             model_id=settings.llm_model,

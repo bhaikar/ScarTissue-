@@ -12,7 +12,7 @@ Compare registered paths with `/openapi.json` on a running test instance and the
 
 ## Current checkpoint
 
-Phase 6.1. Part B can run the Hindsight adapter and SDK with a local transport. All 83 backend tests and an offline browser rehearsal passed. Live use remains disabled.
+Phase 6.2.1. Part B validates linked evidence and keeps extracted text separate from local diagnosis rules. All 96 backend tests passed offline.
 
 All seven routers use the local package. DEMO_MODE defaults to fake. The hindsight_offline option loads Part A's memory adapter only in a network-blocked worker. Other values stop startup.
 

@@ -505,6 +505,10 @@ The [rehearsal guide](demo-recovery.md) covers setup and failure recovery. The [
 
 Three consecutive rehearsals started from reset. Each verified the INC-101 comparison, INC-023 negative control, the search deployment passing before approval and blocking with INC-101 provenance after approval, the safe control passing, and reuse of the saved resolution on INC-017. The local exercise uses synthetic fixtures and simulated providers. The recorded reuse follows the order of the demonstration, independently of incident timestamps.
 
+### Phase 6.2.1
+
+[Evidence validation](../Part-B/backend/app/services/hindsight_evidence.py) checks mapped document and incident IDs, rejects conflicting fact IDs and excludes the current incident. An unlinked observation needs usable linked evidence in the result. Only complete local records drive the simulated recommendations. Extracted fragments stay visible as evidence without adding hypothesis support. The [tests](../Part-B/backend/tests/test_hindsight_evidence.py) include malformed links, negative outcomes and misleading labels. Live verification is pending.
+
 ## Integration priorities
 
 These are suggested next steps based on the observed implementation and the team's acceptance criteria. They describe remaining work.

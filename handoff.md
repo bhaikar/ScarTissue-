@@ -35,6 +35,8 @@ $env:DATABASE_URL = "sqlite:///" + $db.Replace('\', '/')
 .\.venv\Scripts\python.exe -m pytest -q tests
 ```
 
+**Checkpoint 6.2.1** Part B validates linked evidence and keeps extracted text separate from local diagnosis rules. All 96 backend tests passed offline.
+
 ## Proposed next checkpoints
 
 1. **6.2 — Hindsight verification.** First agree on a bounded plan with the user covering call count, potential cost, a fresh synthetic bank and explicit permission for its cleanup. A live transport still needs implementation. Preserve the offline guard and isolate any future live path. The current bridge checks facts against exact local documents and the diagnosis code parses renderer labels. Hindsight can return extracted fragments. Test these differences offline first, including source provenance, incomplete facts, empty recall and outages. Never treat local retained rows as proof of remote writes.
