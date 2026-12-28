@@ -2,7 +2,7 @@
 
 For PowerShell setup and local startup, see the repository-root [run guide](../run.md).
 
-For the Phase 6.2.3 baseline, resumption instructions and pending live approval, see the [agent handoff](../handoff.md).
+For the Phase 6.2.4 results, resumption instructions and approval boundaries, see the [agent handoff](../handoff.md).
 
 Before starting work, follow the [main guide](../agent.md) and the `agent.md` files along the affected path. Work on one part at a time. Update affected guides, commit and push every checkpoint, then confirm the remote commit. Both parts now live in the working branch. Shared guidance stays at the root.
 
@@ -507,7 +507,7 @@ Three consecutive rehearsals started from reset. Each verified the INC-101 compa
 
 ### Phase 6.2.1
 
-[Evidence validation](../Part-B/backend/app/services/hindsight_evidence.py) checks mapped document and incident IDs, rejects conflicting fact IDs and excludes the current incident. An unlinked observation needs usable linked evidence in the result. Only complete local records drive the simulated recommendations. Extracted fragments stay visible as evidence without adding hypothesis support. The [tests](../Part-B/backend/tests/test_hindsight_evidence.py) include malformed links, negative outcomes and misleading labels. Live verification is pending.
+[Evidence validation](../Part-B/backend/app/services/hindsight_evidence.py) checks mapped document and incident IDs, rejects conflicting fact IDs and excludes the current incident. An unlinked observation needs usable linked evidence in the result. Only complete local records drive the simulated recommendations. Extracted fragments stay visible as evidence without adding hypothesis support. The [tests](../Part-B/backend/tests/test_hindsight_evidence.py) include malformed links, negative outcomes and misleading labels. See Phase 6.2.4 for the live resolution check.
 
 ### Phase 6.2.2
 
@@ -517,7 +517,13 @@ Three consecutive rehearsals started from reset. Each verified the INC-101 compa
 
 SQLite startup adds missing learning columns in a transaction. Pre-upgrade rows are marked `legacy_local` and remain visible in both local modes. A successful legacy receipt keeps that label. Retrying an unfinished legacy submission binds it to the selected local mode. Legacy data never establishes remote retention.
 
-New records save the provider, optional bank and rendered document before retention. The timeline and local recall filter by destination. Receipts include the provider and bank. The private document snapshot stays out of API responses and preserves the original ID, content, tags, metadata and event time across retries. [Destination tests](../Part-B/backend/tests/test_learning_scope.py) cover migration, cross-bank conflicts and recovery with mocked acknowledgements. All 116 Part B tests passed on disposable SQLite with three deprecation warnings. Remote persistence and search remain unverified.
+New records save the provider, optional bank and rendered document before retention. The timeline and local recall filter by destination. Receipts include the provider and bank. The private document snapshot stays out of API responses and preserves the original ID, content, tags, metadata and event time across retries. [Destination tests](../Part-B/backend/tests/test_learning_scope.py) cover migration, cross-bank conflicts and recovery with mocked acknowledgements. All 116 Part B tests passed on disposable SQLite with three deprecation warnings. These offline tests cover local persistence only.
+
+### Phase 6.2.4
+
+The [standalone verifier](../Part-B/backend/verify_hindsight.py) tested one synthetic INC-017 resolution through Part B's learning service and the isolated Part A worker. INC-101 recall went from zero to three facts. All three matched the independent listing by fact, incident and document ID. Duplicate submission reused the stored receipt without another request. The [live findings](hindsight-findings.md#phase-624---part-b-live-verification) and [redacted journal](hindsight-verification.json) cover eight Hindsight attempts including confirmed cleanup. No Groq calls were made. All 125 Part B tests passed offline with three deprecation warnings.
+
+From Part B's backend, `python -m verify_hindsight` prints a zero-call preview. Live mode requires separate authorization for provider use and temporary-bank deletion, both live and cleanup flags, and a new journal path outside the repository. It uses Part A's Hindsight settings, an isolated SQLite database and a generated bank. Keep local journals private. The web app still accepts only the two local modes.
 
 ## Integration priorities
 
@@ -525,7 +531,7 @@ These are suggested next steps based on the observed implementation and the team
 
 1. **Review the shared boundary.** The feature branch now preserves both source trees. Align the incident and service contracts jointly. Preserve the UI's structured evidence and the renderer's outcome fields.
 2. **Protect the evaluation boundary.** Review new fixture IDs, runbook outcomes and log cutoffs before adding examples to history.
-3. **Connect real services behind the agreed interfaces.** After explicit approval, validate server-side recall and retention separately from the offline transport. Address differences between extracted facts and complete rendered documents before enabling real diagnosis. Keep a clearly labeled offline path.
+3. **Connect real services behind the agreed interfaces.** Phase 6.3 needs approval to connect the Part A diagnosis path to Part B. Validate citations against extracted facts and keep any new live use separately authorized. Keep a clearly labeled offline path.
 4. **Verify learning after integration.** Exercise remote retries and coordinate local reset with the intended bank reset. Add authenticated reviewer identities before deployment beyond the demo.
 5. **Demonstrate the result.** Run the same unseen incident before and after a verified correction, independently check the recalled document, and compare all three modes. Verify the lock, TLS, sparse and injected-log controls. Repeat the three deployment checks after connecting real providers.
 6. **Extend live verification when authorized.** Record additional independent model responses across scenarios, verify live reset and report measured provider latency and cost separately from the offline baseline.

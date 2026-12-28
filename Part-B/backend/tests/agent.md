@@ -12,7 +12,9 @@ Follow the [PowerShell test setup](../../../docs/PROJECT_GUIDE.md#part-b-tests) 
 
 ## Current checkpoint
 
-Phase 6.2.3. Saved learning is scoped to its provider and bank. Retries reuse the saved document. All 116 Part B tests passed offline. Live verification awaits separate approval.
+Phase 6.2.4. Live verification matched all three INC-017 facts on INC-101 recall. Eight Hindsight attempts included confirmed cleanup. All 125 Part B tests passed offline. Wait for Phase 6.3 approval.
+
+`test_verify_hindsight.py` rehearses bank ownership, journal durability, request limits, duplicate submissions, source matching and cleanup with simulated transports. Keep live flags out of CI.
 
 test_hindsight_offline.py requires the Part A virtual environment and covers the SDK boundary, saved retries, failure handling and local reset. test_evaluation.py verifies the saved curve, simulated history, diagnosis errors and recovery. test_rule_lifecycle.py checks proposal provenance, preview isolation, stored approvals, rejection, concurrent decisions and disabling. test_learning_scope.py verifies SQLite upgrades, destination isolation and snapshot reuse with mocked retention. test_learning.py checks concurrent submissions, retries, conflicting keys, durable fake recall and preservation of earlier diagnoses. Use this backend's pytest 8.x environment.
 

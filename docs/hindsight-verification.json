@@ -1,0 +1,127 @@
+{
+  "phase": "6.2.4",
+  "source": "live Hindsight",
+  "synthetic": true,
+  "learned": "INC-017",
+  "query": "INC-101",
+  "groq_requests": 0,
+  "events": [
+    {
+      "event": "scope",
+      "attempts": 0,
+      "limit": 10
+    },
+    {
+      "event": "started",
+      "attempts": 1,
+      "operation": "check_unused"
+    },
+    {
+      "event": "returned",
+      "attempts": 1,
+      "operation": "check_unused",
+      "elapsed_ms": 1015
+    },
+    {
+      "event": "started",
+      "attempts": 2,
+      "operation": "create"
+    },
+    {
+      "event": "returned",
+      "attempts": 2,
+      "operation": "create",
+      "elapsed_ms": 1000
+    },
+    {
+      "event": "started",
+      "attempts": 3,
+      "operation": "recall"
+    },
+    {
+      "event": "returned",
+      "attempts": 3,
+      "operation": "recall",
+      "elapsed_ms": 4187
+    },
+    {
+      "event": "empty_baseline",
+      "attempts": 3
+    },
+    {
+      "event": "started",
+      "attempts": 4,
+      "operation": "retain"
+    },
+    {
+      "event": "returned",
+      "attempts": 4,
+      "operation": "retain",
+      "elapsed_ms": 8578
+    },
+    {
+      "event": "receipt_reused",
+      "attempts": 4,
+      "document_sha256": "400ad7232470e1bd86f62b416a6c99ad01838a1d2a8e8036152bdf3203dcdcd8"
+    },
+    {
+      "event": "started",
+      "attempts": 5,
+      "operation": "list"
+    },
+    {
+      "event": "returned",
+      "attempts": 5,
+      "operation": "list",
+      "elapsed_ms": 7766
+    },
+    {
+      "event": "started",
+      "attempts": 6,
+      "operation": "recall"
+    },
+    {
+      "event": "returned",
+      "attempts": 6,
+      "operation": "recall",
+      "elapsed_ms": 5266
+    },
+    {
+      "event": "linked",
+      "attempts": 6,
+      "listed": 3,
+      "recalled": 3,
+      "shared": 3
+    },
+    {
+      "event": "started",
+      "attempts": 7,
+      "operation": "delete"
+    },
+    {
+      "event": "returned",
+      "attempts": 7,
+      "operation": "delete",
+      "elapsed_ms": 2328
+    },
+    {
+      "event": "started",
+      "attempts": 8,
+      "operation": "check_absent"
+    },
+    {
+      "event": "returned",
+      "attempts": 8,
+      "operation": "check_absent",
+      "elapsed_ms": 359
+    },
+    {
+      "event": "absent",
+      "attempts": 8
+    },
+    {
+      "event": "verified",
+      "attempts": 8
+    }
+  ]
+}

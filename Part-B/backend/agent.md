@@ -12,7 +12,9 @@ From `Part-B/backend/`, install `python -m pip install -e ".[test]"` in a dedica
 
 ## Current checkpoint
 
-Phase 6.2.3. Saved learning is scoped to its provider and bank. Retries reuse the saved document. All 116 Part B tests passed offline. Live verification awaits separate approval.
+Phase 6.2.4. Live verification matched all three INC-017 facts on INC-101 recall. Eight Hindsight attempts included confirmed cleanup. All 125 Part B tests passed offline. Wait for Phase 6.3 approval.
+
+Preview the standalone verification plan with `python -m verify_hindsight`. The [live findings](../../docs/hindsight-findings.md) record a single authorized run. Keep journals outside the repository. New live operations require separate approval.
 
 Part B creates SQLModel tables on import and startup. The health check reports API liveness only. The workflow suite clears its configured database. Prepare Part A's .venv for the [offline Hindsight integration](../../docs/PROJECT_GUIDE.md#offline-hindsight-integration) and full backend suite.
 

@@ -41,4 +41,4 @@ Use synthetic incidents only. Keep keys in the server environment. Do not read o
 
 Read the [agent handoff](handoff.md) for the verified baseline, offline checks and pending approval before resuming integration.
 
-Phase 6.2.3. Saved learning is scoped to its provider and bank. Retries reuse the saved document. All 116 Part B tests passed offline. Live verification awaits separate approval.
+Phase 6.2.4. Live verification matched all three INC-017 facts on INC-101 recall. Eight Hindsight attempts included confirmed cleanup. All 125 Part B tests passed offline. Wait for Phase 6.3 approval.

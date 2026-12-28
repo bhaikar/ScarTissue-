@@ -27,3 +27,23 @@ For a new disposable verification, preview `python -m scripts.reset_check` from 
 ## Phase 3 learning check
 
 The live INC-105 experiment was interrupted before its report was saved. A [bank listing](https://docs.hindsight.ai/api-reference/list-banks/) filtered by the unique temporary prefix identified a single bank created during the test. Its deletion returned success. The exact request count and the live effect on diagnosis remain unknown. No replacement run was made.
+
+## Phase 6.2.4 - Part B live verification
+
+The [redacted journal](hindsight-verification.json) records one synthetic run of the [standalone verifier](../Part-B/backend/verify_hindsight.py) with isolated SQLite. Eight Hindsight attempts used the approved allowance of ten. There were no Groq calls. Billing was not measured.
+
+| Check | Observed result | Elapsed |
+|---|---|---:|
+| Search for the generated bank ID | No matches | 1.015 s |
+| Create temporary bank | ID and unique name matched | 1.000 s |
+| Recall for INC-101 | Empty | 4.187 s |
+| Save INC-017 resolution | Synchronous retention acknowledged | 8.578 s |
+| Repeat submission in a new SQLite session | One row, same document ID, zero further writes | Local only |
+| List INC-017 facts | 3 linked facts | 7.766 s |
+| Recall for INC-101 again | All 3 fact IDs matched the list and the retained document | 5.266 s |
+| Delete temporary bank | Success acknowledged | 2.328 s |
+| Search for the same bank ID | No matches | 0.359 s |
+
+Times include local process overhead. This check establishes provenance for one resolution in a new bank. It does not measure retrieval quality among competing documents, the correctness of the resolution, or a change in model diagnosis. The app's web modes remain local.
+
+The verifier checks for a collision before [creating a bank](https://docs.hindsight.ai/api-reference/create-or-update-bank/). It reserves three attempts for uncertain creation, [deletion](https://docs.hindsight.ai/api-reference/delete-bank/) and a final [absence check](https://docs.hindsight.ai/api-reference/list-banks/). If interrupted, consult the original local journal for the generated ID, unique name and last started attempt. Count unfinished attempts against the cap. Never rerun blindly or delete an unconfirmed bank. Any subsequent live run or recovery needs fresh authorization.
