@@ -2,7 +2,7 @@
 
 For PowerShell setup and local startup, see the repository-root [run guide](../run.md).
 
-For the Phase 6.2.4 results, resumption instructions and approval boundaries, see the [agent handoff](../handoff.md).
+For the Phase 6.3 offline results, resumption instructions and approval boundaries, see the [agent handoff](../handoff.md).
 
 Before starting work, follow the [main guide](../agent.md) and the `agent.md` files along the affected path. Work on one part at a time. Update affected guides, commit and push every checkpoint, then confirm the remote commit. Both parts now live in the working branch. Shared guidance stays at the root.
 
@@ -525,13 +525,21 @@ The [standalone verifier](../Part-B/backend/verify_hindsight.py) tested one synt
 
 From Part B's backend, `python -m verify_hindsight` prints a zero-call preview. Live mode requires separate authorization for provider use and temporary-bank deletion, both live and cleanup flags, and a new journal path outside the repository. It uses Part A's Hindsight settings, an isolated SQLite database and a generated bank. Keep local journals private. The web app still accepts only the two local modes.
 
+### Phase 6.3
+
+The [diagnosis route](../Part-B/backend/app/routes/diagnosis.py) exposes `create_verification_app(memory, approved_model=...)` for an isolated, in-process test. Set a disposable DATABASE_URL before importing routes. The regular web app keeps its local diagnosis service. No request parameter enables provider access.
+
+The [bridge](../Part-B/backend/app/services/groq_diagnosis.py) checks the pinned model against SCARTISSUE_APPROVED_MODEL and requires LLM_API_KEY before recall. It passes current observations and linked facts to the [worker](../Part-B/backend/app/services/diagnosis_worker.py) without forwarding database or Hindsight credentials. Only memory-on requests recall. Part A builds the prompt, limits ranked history, supplies the reviewed corpus for full context and validates citations. Invalid responses fail before the API saves a diagnosis. The worker deadline is 70 seconds. The pinned Groq client disables SDK retries but may issue a second request on explicit format rejection. Budget for both attempts per diagnosis.
+
+The [offline tests](../Part-B/backend/tests/test_groq_diagnosis.py) use synthetic SDK responses and replace Hindsight transport. For INC-101 they exercise zero, one and nine history entries in off, on and full context respectively. They also check invalid citations, malformed output, provider failures and SQLite round trips. All 134 Part B tests passed with three deprecation warnings. Live diagnosis quality, latency and charges remain unmeasured for this bridge.
+
 ## Integration priorities
 
 These are suggested next steps based on the observed implementation and the team's acceptance criteria. They describe remaining work.
 
 1. **Review the shared boundary.** The feature branch now preserves both source trees. Align the incident and service contracts jointly. Preserve the UI's structured evidence and the renderer's outcome fields.
 2. **Protect the evaluation boundary.** Review new fixture IDs, runbook outcomes and log cutoffs before adding examples to history.
-3. **Connect real services behind the agreed interfaces.** Phase 6.3 needs approval to connect the Part A diagnosis path to Part B. Validate citations against extracted facts and keep any new live use separately authorized. Keep a clearly labeled offline path.
+3. **Connect real services behind the agreed interfaces.** The Phase 6.3 bridge needs a separately authorized live comparison. Validate citations against extracted facts and keep any new live use separately authorized. Keep a clearly labeled offline path.
 4. **Verify learning after integration.** Exercise remote retries and coordinate local reset with the intended bank reset. Add authenticated reviewer identities before deployment beyond the demo.
 5. **Demonstrate the result.** Run the same unseen incident before and after a verified correction, independently check the recalled document, and compare all three modes. Verify the lock, TLS, sparse and injected-log controls. Repeat the three deployment checks after connecting real providers.
 6. **Extend live verification when authorized.** Record additional independent model responses across scenarios, verify live reset and report measured provider latency and cost separately from the offline baseline.

@@ -41,4 +41,4 @@ Use synthetic incidents only. Keep keys in the server environment. Do not read o
 
 Read the [agent handoff](handoff.md) for the verified baseline, offline checks and pending approval before resuming integration.
 
-Phase 6.2.4. Live verification matched all three INC-017 facts on INC-101 recall. Eight Hindsight attempts included confirmed cleanup. All 125 Part B tests passed offline. Wait for Phase 6.3 approval.
+Phase 6.3. The isolated diagnosis app passed offline tests in all three modes. The normal web app remains local. Obtain separate approval before live verification.

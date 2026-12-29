@@ -12,7 +12,7 @@ From `Part-B/backend/`, install `python -m pip install -e ".[test]"` in a dedica
 
 ## Current checkpoint
 
-Phase 6.2.4. Live verification matched all three INC-017 facts on INC-101 recall. Eight Hindsight attempts included confirmed cleanup. All 125 Part B tests passed offline. Wait for Phase 6.3 approval.
+Phase 6.3. The isolated diagnosis app passed offline tests in all three modes. The normal web app remains local. Obtain separate approval before live verification.
 
 Preview the standalone verification plan with `python -m verify_hindsight`. The [live findings](../../docs/hindsight-findings.md) record a single authorized run. Keep journals outside the repository. New live operations require separate approval.
 

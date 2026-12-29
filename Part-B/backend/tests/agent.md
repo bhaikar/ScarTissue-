@@ -12,7 +12,9 @@ Follow the [PowerShell test setup](../../../docs/PROJECT_GUIDE.md#part-b-tests) 
 
 ## Current checkpoint
 
-Phase 6.2.4. Live verification matched all three INC-017 facts on INC-101 recall. Eight Hindsight attempts included confirmed cleanup. All 125 Part B tests passed offline. Wait for Phase 6.3 approval.
+Phase 6.3. The isolated diagnosis app passed offline tests in all three modes. The normal web app remains local. Obtain separate approval before live verification.
+
+`test_groq_diagnosis.py` blocks worker networking, substitutes the Groq SDK client and replaces Hindsight transport. It checks mode isolation, evidence, persistence and rejected responses.
 
 `test_verify_hindsight.py` rehearses bank ownership, journal durability, request limits, duplicate submissions, source matching and cleanup with simulated transports. Keep live flags out of CI.
 

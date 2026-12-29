@@ -12,8 +12,8 @@ Use the [isolated test setup](../../../../docs/PROJECT_GUIDE.md#part-b-tests) be
 
 ## Current checkpoint
 
-Phase 6.2.3. Saved learning is scoped to its provider and bank. Retries reuse the saved document. All 116 Part B tests passed offline. Live verification awaits separate approval.
+Phase 6.3. The isolated diagnosis app passed offline tests in all three modes. The normal web app remains local. Obtain separate approval before live verification.
 
-Memory listing and diagnosis return a retryable 503 when the offline worker fails. Reset checks the selected service before clearing local rows and refuses the verification transport. Retry saved learning with POST /api/incidents/{incident_id}/learning-records/{record_id}/retry. Conflicting submissions and retries across destinations return 409. Filter the timeline by provider and bank. Use GET /api/preventive-rules and GET /api/deployments for review. Backtest is isolated. Only approval activates a proposal, and direct submissions must start proposed.
+Use `create_verification_app` in diagnosis.py only in a dedicated test process with disposable SQLite. Its dependency override is local to that app. Memory listing and diagnosis return a retryable 503 when the offline worker fails. Reset checks the selected service before clearing local rows and refuses the verification transport. Retry saved learning with POST /api/incidents/{incident_id}/learning-records/{record_id}/retry. Conflicting submissions and retries across destinations return 409. Filter the timeline by provider and bank. Use GET /api/preventive-rules and GET /api/deployments for review. Backtest is isolated. Only approval activates a proposal, and direct submissions must start proposed.
 
 Work on this part separately. Update this guide and every affected guide, then commit, push and verify each checkpoint. Follow the [main procedure](../../../../agent.md#every-checkpoint) and the [parent guide](../agent.md).
