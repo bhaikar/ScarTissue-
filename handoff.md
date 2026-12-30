@@ -1,8 +1,8 @@
 # ScarTissue agent handoff
 
-**Resume after the offline Phase 6.3 checkpoint on `origin/feat/a-contracts`.** Wait for explicit approval before live Phase 6.3 verification or Phase 6.4. Check the current branch, status and recent commits before making changes. The last working tree also contained a modified `.claude/settings.json` and untracked `CONTINUE.txt`. Preserve both outside your commits.
+**Resume after the Phase 6.3 live comparison on `origin/feat/a-contracts`.** Wait for explicit approval before Phase 6.4 and any new live calls. Check the current branch, status and recent commits before making changes. The last working tree also contained a modified `.claude/settings.json` and untracked `CONTINUE.txt`. Preserve both outside your commits.
 
-**The Phase 6.2.4 live run has ended. Stay offline until the user approves new live calls.** No Hindsight or Groq requests, credential probes, provider health checks, bank operations or remote resets. Previous bounded approvals were for earlier experiments only. Routine checkpoint pushes to GitHub remain authorized.
+**The Phase 6.3 live run has ended. Stay offline until the user approves new live calls.** No Hindsight or Groq requests, credential probes, provider health checks, bank operations or remote resets. Previous bounded approvals were for earlier experiments only. Routine checkpoint pushes to GitHub remain authorized.
 
 ## Start here
 
@@ -45,9 +45,10 @@ $env:DATABASE_URL = "sqlite:///" + $db.Replace('\', '/')
 
 **Checkpoint 6.3 (offline)** Part B's isolated diagnosis app uses Part A's Groq client and diagnosis pipeline. All 134 Part B tests passed with three deprecation warnings. The new tests substitute both providers. The normal app stays offline. See the [verification boundary](docs/PROJECT_GUIDE.md#phase-63).
 
+**Checkpoint 6.3 (live)** The [INC-101 comparison](docs/PROJECT_GUIDE.md#phase-63-live-comparison) passed after two retries. All three modes identified retry amplification. Memory-on cited INC-017 with three linked facts. Five Groq and nine Hindsight attempts included confirmed temporary bank cleanup. All 135 Part B tests passed. The effect of a new correction on a later diagnosis remains unverified.
+
 ## Proposed next checkpoints
 
-1. **6.3 live verification, pending approval.** Agree on request caps, possible charges and temporary bank cleanup first. Compare INC-101 in all three modes with one pinned model, validate source IDs and saved responses, and log each attempt including any format fallback. Use only synthetic data and disposable SQLite.
-2. **6.4 — Learning.** Recheck the same unseen incident before and after a verified lesson. Independently confirm the retained document and recalled source. An earlier live attempt was interrupted, its temporary bank removed and another run declined. Save redacted progress and call counts after each operation.
-3. **6.5 — Reset.** The first temporary clone matched nine documents. Immediate reuse of its deleted ID returned HTTP 400. Repeated remote reset is unresolved. Leave local reset independent and protect golden and shared banks.
-4. **Later** — Authorized live evaluation, end-to-end verification, deployment decisions and final submission materials. The earlier 12–20 hour estimate was provisional and depends on provider behavior and hosting scope.
+1. **6.4 — Learning.** Recheck the same unseen incident before and after a verified lesson. Independently confirm the retained document and recalled source. An earlier live attempt was interrupted, its temporary bank removed and another run declined. Save redacted progress and call counts after each operation.
+2. **6.5 — Reset.** The first temporary clone matched nine documents. Immediate reuse of its deleted ID returned HTTP 400. Repeated remote reset is unresolved. Leave local reset independent and protect golden and shared banks.
+3. **Later** — Authorized live evaluation, end-to-end verification, deployment decisions and final submission materials. The earlier 12–20 hour estimate was provisional and depends on provider behavior and hosting scope.

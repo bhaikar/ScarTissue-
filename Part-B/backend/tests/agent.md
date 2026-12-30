@@ -12,9 +12,9 @@ Follow the [PowerShell test setup](../../../docs/PROJECT_GUIDE.md#part-b-tests) 
 
 ## Current checkpoint
 
-Phase 6.3. The isolated diagnosis app passed offline tests in all three modes. The normal web app remains local. Obtain separate approval before live verification.
+Phase 6.3 live comparison passed in all three modes after two retries. The temporary bank was removed. The web app stays local. Wait for Phase 6.4 approval.
 
-`test_groq_diagnosis.py` blocks worker networking, substitutes the Groq SDK client and replaces Hindsight transport. It checks mode isolation, evidence, persistence and rejected responses.
+`test_groq_diagnosis.py` blocks worker networking, substitutes the Groq SDK client and replaces Hindsight transport. It checks mode isolation, evidence, persistence, rejected responses, Unicode round trips and the six-attempt cap including format fallback.
 
 `test_verify_hindsight.py` rehearses bank ownership, journal durability, request limits, duplicate submissions, source matching and cleanup with simulated transports. Keep live flags out of CI.
 

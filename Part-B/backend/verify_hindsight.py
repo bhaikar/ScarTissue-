@@ -104,9 +104,55 @@ def check_learning(memory, engine, journal):
     shared = ids(listed) & ids(recalled)
     require(shared, "no common source fact")
     journal.save("linked", listed=len(listed), recalled=len(recalled), shared=len(shared))
+    return doc, ids(listed)
 
 
-def verify(client, journal, engine):
+def compare_modes(memory, engine, journal, doc, listed_ids):
+    from fastapi.testclient import TestClient
+    from app import database
+    from app.routes import diagnosis
+    from app.services.groq_diagnosis import MODEL
+
+    path = "/api/incidents/INC-101/diagnoses"
+    valid = []
+    # Both initialization and route sessions must use the disposable database.
+    with patch.object(database, "engine", engine), patch.object(diagnosis, "engine", engine):
+        app = diagnosis.create_verification_app(memory, approved_model=MODEL)
+        with TestClient(app) as client:
+            for mode in ("off", "on", "full_context"):
+                journal.save("diagnosis_started", mode=mode, model=MODEL)
+                before = journal.calls
+                response = client.post(path, json={"mode": mode})
+                if response.status_code != 200:
+                    journal.save("diagnosis_failed", mode=mode, status=response.status_code,
+                                 code=response.json()["detail"]["code"])
+                    continue
+                data = response.json()
+                saved = client.get(path + "/" + data["diagnosis_id"])
+                require(saved.status_code == 200 and saved.json() == data, "snapshot mismatch")
+                require(data["mode"] == mode and data["model_id"] == MODEL
+                        and data["validation_status"] == "valid", "unexpected diagnosis")
+                sources = data["source_incident_ids"]
+                facts = data["memory_evidence"]
+                require(journal.calls - before == int(mode == "on"), "unexpected recall count")
+                if mode == "on":
+                    require(sources == ["INC-017"] and facts and all(
+                        f["document_id"] == doc and f["fact_id"] in listed_ids for f in facts
+                    ), "unexpected source evidence")
+                else:
+                    require(not facts and len(sources) == (9 if mode == "full_context" else 0),
+                            "unexpected history")
+                output = data["output"]
+                cited = sorted({i for h in output["hypotheses"] for i in h["supporting_incident_ids"]})
+                require(set(cited) <= set(sources), "unsupported hypothesis")
+                journal.save("diagnosis_saved", mode=mode, sources=sources, fact_count=len(facts),
+                             cited=cited, confidence=output["confidence"], latency_ms=data["latency_ms"],
+                             summary=output["summary"], leading_cause=output["hypotheses"][0]["cause"])
+                valid.append(mode)
+    require(len(valid) == 3, "incomplete comparison")
+
+
+def verify(client, journal, engine, *, compare=False):
     bank = "scartissue-verify-" + uuid.uuid4().hex
     marker = "verification-" + uuid.uuid4().hex
     memory = MeasuredMemory(bank, journal)
@@ -129,7 +175,9 @@ def verify(client, journal, engine):
         owned = profile.get("bank_id") == bank and profile.get("name") == marker
         require(owned, "bank identity mismatch")
         with patch.dict(os.environ, SCARTISSUE_APPROVED_BANK=bank):
-            check_learning(memory, engine, journal)
+            doc, listed_ids = check_learning(memory, engine, journal)
+            if compare:
+                compare_modes(memory, engine, journal, doc, listed_ids)
     finally:
         # Recover a lost creation response only if the unique name also matches.
         if not owned:
@@ -152,10 +200,12 @@ def main():
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--yes-delete-temporary", action="store_true")
     parser.add_argument("--journal", type=Path)
+    parser.add_argument("--compare-groq", action="store_true")
     args = parser.parse_args()
     if not args.live:
         print("Offline preview. Live verification needs explicit approval for up to 10 Hindsight "
-              "requests including cleanup of one new temporary bank. Zero Groq requests.")
+              "requests including cleanup of one new temporary bank."
+              + (" Up to 6 Groq requests." if args.compare_groq else " Zero Groq requests."))
         return 0
     if not args.yes_delete_temporary or not args.journal:
         parser.error("Live use requires --yes-delete-temporary and a new --journal path")
@@ -171,13 +221,22 @@ def main():
         }, "check Part A interpreter and Hindsight settings")
         with args.journal.open("x", encoding="utf-8") as stream, tempfile.TemporaryDirectory() as tmp:
             journal = Journal(stream)
+            model_env = {}
+            if args.compare_groq:
+                from app.services.groq_diagnosis import MODEL
+                token = os.environ.get("LLM_API_KEY") or config.get("LLM_API_KEY")
+                require(token and token.strip(), "missing model configuration")
+                ledger = Path(str(args.journal.resolve()) + ".groq.jsonl")
+                ledger.touch(exist_ok=False)
+                model_env = dict(LLM_API_KEY=token, SCARTISSUE_APPROVED_MODEL=MODEL,
+                                 SCARTISSUE_GROQ_JOURNAL=str(ledger))
             db = create_engine("sqlite:///" + (Path(tmp) / "verification.db").as_posix())
             try:
                 SQLModel.metadata.create_all(db)
-                with patch.dict(os.environ, HINDSIGHT_API_URL=url.rstrip("/"), HINDSIGHT_API_KEY=key), \
+                with patch.dict(os.environ, HINDSIGHT_API_URL=url.rstrip("/"), HINDSIGHT_API_KEY=key, **model_env), \
                         httpx.Client(base_url=url, headers={"Authorization": "Bearer " + key},
                                      timeout=18, follow_redirects=False, trust_env=False) as client:
-                    verify(client, journal, db)
+                    verify(client, journal, db, compare=args.compare_groq)
                 journal.save("verified")
             finally:
                 db.dispose()

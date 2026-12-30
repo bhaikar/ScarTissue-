@@ -12,7 +12,7 @@ Follow the [local development instructions](../docs/PROJECT_GUIDE.md#local-devel
 
 ## Current checkpoint
 
-Phase 6.3. The isolated diagnosis app passed offline tests in all three modes. The normal web app remains local. Obtain separate approval before live verification.
+Phase 6.3 live comparison passed in all three modes after two retries. The temporary bank was removed. The web app stays local. Wait for Phase 6.4 approval.
 
 The backend demonstrates learning through SQLite-backed simulated memory. The optional hindsight_offline mode uses Part A's SDK in a separate process with a synthetic transport. It loads the pure Part A renderer without importing the other app package. The frontend guide covers browser setup, the editable correction and resolution forms, saved-record retry and the Deployment checks dialog for backtesting and rule review.
 

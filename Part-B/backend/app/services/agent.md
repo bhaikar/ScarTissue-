@@ -12,9 +12,9 @@ Use [an isolated database](../../../../docs/PROJECT_GUIDE.md#part-b-tests) for `
 
 ## Current checkpoint
 
-Phase 6.3. The isolated diagnosis app passed offline tests in all three modes. The normal web app remains local. Obtain separate approval before live verification.
+Phase 6.3 live comparison passed in all three modes after two retries. The temporary bank was removed. The web app stays local. Wait for Phase 6.4 approval.
 
-`groq_diagnosis.py` selects linked facts and sends current observations to `diagnosis_worker.py` under Part A. The worker receives no bank credentials. Keep provider calls out of web startup.
+`groq_diagnosis.py` selects linked facts and sends current observations to `diagnosis_worker.py` under Part A. The worker receives no bank credentials. The worker journals Groq attempts during comparisons and escapes Unicode for Windows pipes. Keep provider calls out of web startup.
 
 Same-key retries reuse a committed record. Full context uses the four fixed summaries excluding the current incident. The fake projects only retained rows from SQLite and matches related deployments in memory-on mode. Both project directories must be present for the standalone renderer.
 

@@ -12,7 +12,7 @@ Compare registered paths with `/openapi.json` on a running test instance and the
 
 ## Current checkpoint
 
-Phase 6.3. The isolated diagnosis app passed offline tests in all three modes. The normal web app remains local. Obtain separate approval before live verification.
+Phase 6.3 live comparison passed in all three modes after two retries. The temporary bank was removed. The web app stays local. Wait for Phase 6.4 approval.
 
 All seven routers use the local package. DEMO_MODE defaults to fake. The hindsight_offline option loads Part A's memory adapter only in a network-blocked worker. Other values stop startup.
 

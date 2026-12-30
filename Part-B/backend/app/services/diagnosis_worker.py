@@ -25,14 +25,41 @@ def main():
     from app.integrations.llm_client import GroqDiagnosisClient
     from app.services.diagnosis_service import DiagnosisService
 
+    class CountedClient(GroqDiagnosisClient):
+        def _request(self, prompt):
+            path = os.environ.get("SCARTISSUE_GROQ_JOURNAL")
+            if not path:
+                return super()._request(prompt)
+            # The verifier runs one worker at a time. Charge uncertain attempts too.
+            with open(path, "r+", encoding="utf-8") as stream:
+                attempts = sum(json.loads(line)["event"] == "started" for line in stream)
+                if attempts >= 6 or self.requests >= 2:
+                    raise ModelUnavailable("Request limit reached")
+
+                def record(event, status=None):
+                    entry = dict(event=event, mode=mode.value, attempt=attempts + 1,
+                                 format=self.response_mode, status=status)
+                    print(json.dumps(entry), file=stream, flush=True)
+                    os.fsync(stream.fileno())
+
+                record("started")
+                try:
+                    response = super()._request(prompt)
+                except Exception as exc:
+                    record("failed", getattr(exc, "status_code", None))
+                    raise
+                record("returned")
+                return response
+
     incident = Incident.model_validate(request["incident"])
     mode = MemoryMode(request["mode"])
     memory = Snapshot([MemoryEvidence.model_validate(row) for row in request["facts"]])
     try:
-        client = GroqDiagnosisClient(model=model, max_retries=0)
+        client = CountedClient(model=model, max_retries=0)
         try:
             result = DiagnosisService(memory, client).diagnose(incident, mode)
-            print(result.model_dump_json())
+            # Windows pipes may use a legacy code page even when the parent reads UTF-8.
+            print(json.dumps(result.model_dump(mode="json"), ensure_ascii=True))
         finally:
             client.client.close()
     except MemoryUnavailable:

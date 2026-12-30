@@ -45,7 +45,7 @@ class GroqDiagnosisService:
             facts = linked_facts(self.memory.recall(incident), exclude_incident=incident.incident_id)
         request = dict(incident=current_observations(incident), mode=mode.value,
                        facts=[f.model_dump(mode="json") for f in facts])
-        env = {k: os.environ[k] for k in ("SYSTEMROOT", "WINDIR", "TEMP", "TMP") if k in os.environ}
+        env = {k: os.environ[k] for k in ("SYSTEMROOT", "WINDIR", "TEMP", "TMP", "SCARTISSUE_GROQ_JOURNAL") if k in os.environ}
         env.update(LLM_API_KEY=key, SCARTISSUE_APPROVED_MODEL=self.model)
         try:
             proc = subprocess.run(

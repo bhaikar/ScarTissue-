@@ -34,7 +34,14 @@ class Client:
 
     def create(self, **kwargs):
         assert kwargs['model'] == 'openai/gpt-oss-120b'
-        assert kwargs['response_format']['type'] == 'json_schema'
+        if sys.argv[3] == 'fallback':
+            if kwargs['response_format']['type'] == 'json_schema':
+                err = RuntimeError('response_format rejected')
+                err.status_code = 400
+                raise err
+            assert kwargs['response_format']['type'] == 'json_object'
+        else:
+            assert kwargs['response_format']['type'] == 'json_schema'
         prompt = kwargs['messages'][0]['content']
         current, history = [json.loads(x) for x in re.findall(r'<DATA [^>]+>(.*?)</DATA>', prompt, re.S)]
         assert 'connection acquisition' in current['logs']
@@ -48,7 +55,7 @@ class Client:
         ids = ['INC-017'] if history else []
         if case == 'self':
             ids = ['INC-101']
-        data = dict(summary='INC-998' if case == 'unknown' else 'Check retry volume',
+        data = dict(summary='INC-998' if case == 'unknown' else 'Check retry volume → saturation',
                     confidence='medium', recommended_actions=[], approaches_to_avoid=[],
                     missing_evidence=[], hypotheses=[dict(cause='Retries', current_evidence=[],
                     supporting_incident_ids=ids, contradicting_evidence=[])])
@@ -99,6 +106,7 @@ def test_mode_and_persisted_sources(trial, mode):
     response = submit(mode)
     assert response.status_code == 200, response.text
     data = response.json()
+    assert chr(0x2192) in data["output"]["summary"]
     assert data["mode"] == mode and data["model_id"] == MODEL
     assert transport.call_count == int(mode == "on")
     assert data["recalled_fact_ids"] == (["fact-1"] if mode == "on" else [])
@@ -128,3 +136,49 @@ def test_reject_before_persistence(trial, monkeypatch, case, status, code):
         assert session.exec(select(DiagnosisRecord.id)).all() == before
     if case == "disabled":
         transport.assert_not_called()
+
+
+def test_comparison_round_trip(monkeypatch, tmp_path):
+    import verify_hindsight as verifier
+    from sqlmodel import create_engine
+    from app.services.live_hindsight import LiveHindsightMemory
+
+    ledger = tmp_path / "groq.jsonl"
+    ledger.touch()
+    monkeypatch.setenv("SCARTISSUE_GROQ_JOURNAL", str(ledger))
+    monkeypatch.setenv("SCARTISSUE_APPROVED_MODEL", MODEL)
+    monkeypatch.setenv("LLM_API_KEY", "dummy")
+    original = subprocess.run
+
+    def offline(cmd, **kwargs):
+        mode = json.loads(kwargs["input"])["mode"]
+        size = {"on": "1", "off": "0", "full_context": "9"}[mode]
+        return original([*cmd[:-1], "-c", STUB, cmd[-1], size, "fallback"], **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", offline)
+    doc = "incident:INC-017:resolution:123"
+    fact = dict(fact_id="source", document_id=doc, incident_id="INC-017",
+                text="Retry amplification saturated the database.", type="world")
+    monkeypatch.setattr(LiveHindsightMemory, "_request", lambda *a, **kw: [fact])
+    db = create_engine("sqlite:///" + (tmp_path / "comparison.db").as_posix())
+    with (tmp_path / "journal").open("w+") as stream:
+        journal = verifier.Journal(stream)
+        memory = verifier.MeasuredMemory("scartissue-verify-" + "a" * 32, journal)
+        verifier.compare_modes(memory, db, journal, doc, {"source"})
+        stream.seek(0)
+        rows = [json.loads(line) for line in stream]
+        assert [row["mode"] for row in rows if row["event"] == "diagnosis_saved"] == [
+            "off", "on", "full_context"]
+        assert journal.calls == 1
+    db.dispose()
+    calls = [json.loads(line) for line in ledger.read_text().splitlines()]
+    assert [row["event"] for row in calls] == ["started", "failed", "started", "returned"] * 3
+    assert [row["attempt"] for row in calls[::2]] == list(range(1, 7))
+    from app.services.groq_diagnosis import GroqDiagnosisService
+    from app.services.diagnosis_service import load_incidents
+    from app.contracts import MemoryMode, ModelUnavailable
+    service = GroqDiagnosisService(memory, approved_model=MODEL)
+    target = next(i for i in load_incidents() if i.incident_id == "INC-101")
+    with pytest.raises(ModelUnavailable):
+        service.diagnose(target, MemoryMode.off)
+    assert len(ledger.read_text().splitlines()) == 12

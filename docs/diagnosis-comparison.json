@@ -1,0 +1,303 @@
+{
+  "phase": "6.3",
+  "incident": "INC-101",
+  "synthetic": true,
+  "groq_attempts": 5,
+  "hindsight_attempts": 9,
+  "events": [
+    {
+      "event": "scope",
+      "attempts": 0,
+      "limit": 10
+    },
+    {
+      "event": "started",
+      "attempts": 1,
+      "operation": "check_unused"
+    },
+    {
+      "event": "returned",
+      "attempts": 1,
+      "operation": "check_unused",
+      "elapsed_ms": 594
+    },
+    {
+      "event": "started",
+      "attempts": 2,
+      "operation": "create"
+    },
+    {
+      "event": "returned",
+      "attempts": 2,
+      "operation": "create",
+      "elapsed_ms": 734
+    },
+    {
+      "event": "started",
+      "attempts": 3,
+      "operation": "recall"
+    },
+    {
+      "event": "returned",
+      "attempts": 3,
+      "operation": "recall",
+      "elapsed_ms": 10031
+    },
+    {
+      "event": "empty_baseline",
+      "attempts": 3
+    },
+    {
+      "event": "started",
+      "attempts": 4,
+      "operation": "retain"
+    },
+    {
+      "event": "returned",
+      "attempts": 4,
+      "operation": "retain",
+      "elapsed_ms": 11906
+    },
+    {
+      "event": "receipt_reused",
+      "attempts": 4,
+      "document_sha256": "e7ae4ad79071b45b2c612fcf3a0bcfa7ac29b2b9aa7695825e8a665f38b6b4a4"
+    },
+    {
+      "event": "started",
+      "attempts": 5,
+      "operation": "list"
+    },
+    {
+      "event": "returned",
+      "attempts": 5,
+      "operation": "list",
+      "elapsed_ms": 7437
+    },
+    {
+      "event": "started",
+      "attempts": 6,
+      "operation": "recall"
+    },
+    {
+      "event": "returned",
+      "attempts": 6,
+      "operation": "recall",
+      "elapsed_ms": 6875
+    },
+    {
+      "event": "linked",
+      "attempts": 6,
+      "listed": 3,
+      "recalled": 3,
+      "shared": 3
+    },
+    {
+      "event": "diagnosis_started",
+      "attempts": 6,
+      "mode": "off",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "event": "diagnosis_failed",
+      "attempts": 6,
+      "mode": "off",
+      "status": 503,
+      "code": "MODEL_UNAVAILABLE"
+    },
+    {
+      "event": "diagnosis_started",
+      "attempts": 6,
+      "mode": "on",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "event": "started",
+      "attempts": 7,
+      "operation": "recall"
+    },
+    {
+      "event": "returned",
+      "attempts": 7,
+      "operation": "recall",
+      "elapsed_ms": 6453
+    },
+    {
+      "event": "diagnosis_saved",
+      "attempts": 7,
+      "mode": "on",
+      "sources": [
+        "INC-017"
+      ],
+      "fact_count": 3,
+      "cited": [
+        "INC-017"
+      ],
+      "confidence": "medium",
+      "latency_ms": 10797,
+      "summary": "Aggressive payment retry policy introduced in the checkout deployment is likely amplifying load, saturating the database and causing high latency and connection timeouts.",
+      "leading_cause": "Aggressive payment retries causing database saturation"
+    },
+    {
+      "event": "diagnosis_started",
+      "attempts": 7,
+      "mode": "full_context",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "event": "diagnosis_failed",
+      "attempts": 7,
+      "mode": "full_context",
+      "status": 503,
+      "code": "MODEL_UNAVAILABLE"
+    },
+    {
+      "event": "started",
+      "attempts": 8,
+      "operation": "delete"
+    },
+    {
+      "event": "returned",
+      "attempts": 8,
+      "operation": "delete",
+      "elapsed_ms": 2344
+    },
+    {
+      "event": "started",
+      "attempts": 9,
+      "operation": "check_absent"
+    },
+    {
+      "event": "returned",
+      "attempts": 9,
+      "operation": "check_absent",
+      "elapsed_ms": 1235
+    },
+    {
+      "event": "absent",
+      "attempts": 9
+    },
+    {
+      "event": "retry_started",
+      "attempts": 9,
+      "mode": "off",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "event": "diagnosis_saved",
+      "attempts": 9,
+      "mode": "off",
+      "sources": [],
+      "fact_count": 0,
+      "cited": [],
+      "confidence": "low",
+      "latency_ms": 3469,
+      "summary": "Aggressive payment retry configuration introduced in deployment deploy-901 caused a surge in retry attempts, leading to database connection saturation and severe checkout latency in production.",
+      "leading_cause": "Aggressive payment retries increased load on the database, exhausting connection pools and causing timeouts, which manifested as high checkout latency."
+    },
+    {
+      "event": "retry_started",
+      "attempts": 9,
+      "mode": "full_context",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "event": "diagnosis_saved",
+      "attempts": 9,
+      "mode": "full_context",
+      "sources": [
+        "INC-017",
+        "INC-023",
+        "INC-024",
+        "INC-029",
+        "INC-030",
+        "INC-031",
+        "INC-032",
+        "INC-034",
+        "INC-040"
+      ],
+      "fact_count": 0,
+      "cited": [
+        "INC-017",
+        "INC-024",
+        "INC-031"
+      ],
+      "confidence": "medium",
+      "latency_ms": 4672,
+      "summary": "The deployment enabled aggressive payment retries, causing a sharp increase in retry attempts (from 3 to 20) and driving database connection utilization to 98%, which in turn raised checkout p99 latency to 8\u202fseconds. This pattern matches historical retry\u2011amplification incidents (INC\u2011017, INC\u2011024, INC\u2011031) where disabling retries resolved the issue. No lock\u2011wait or other unrelated symptoms are present, supporting retry amplification as the primary cause.",
+      "leading_cause": "Retry amplification due to aggressive payment retries"
+    }
+  ],
+  "groq": [
+    {
+      "event": "started",
+      "mode": "off",
+      "attempt": 1,
+      "format": "json_schema",
+      "status": null
+    },
+    {
+      "event": "returned",
+      "mode": "off",
+      "attempt": 1,
+      "format": "json_schema",
+      "status": null
+    },
+    {
+      "event": "started",
+      "mode": "on",
+      "attempt": 2,
+      "format": "json_schema",
+      "status": null
+    },
+    {
+      "event": "returned",
+      "mode": "on",
+      "attempt": 2,
+      "format": "json_schema",
+      "status": null
+    },
+    {
+      "event": "started",
+      "mode": "full_context",
+      "attempt": 3,
+      "format": "json_schema",
+      "status": null
+    },
+    {
+      "event": "returned",
+      "mode": "full_context",
+      "attempt": 3,
+      "format": "json_schema",
+      "status": null
+    },
+    {
+      "event": "started",
+      "mode": "off",
+      "attempt": 4,
+      "format": "json_schema",
+      "status": null
+    },
+    {
+      "event": "returned",
+      "mode": "off",
+      "attempt": 4,
+      "format": "json_schema",
+      "status": null
+    },
+    {
+      "event": "started",
+      "mode": "full_context",
+      "attempt": 5,
+      "format": "json_schema",
+      "status": null
+    },
+    {
+      "event": "returned",
+      "mode": "full_context",
+      "attempt": 5,
+      "format": "json_schema",
+      "status": null
+    }
+  ]
+}

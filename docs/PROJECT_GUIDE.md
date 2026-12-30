@@ -2,7 +2,7 @@
 
 For PowerShell setup and local startup, see the repository-root [run guide](../run.md).
 
-For the Phase 6.3 offline results, resumption instructions and approval boundaries, see the [agent handoff](../handoff.md).
+For the Phase 6.3 results, resumption instructions and approval boundaries, see the [agent handoff](../handoff.md).
 
 Before starting work, follow the [main guide](../agent.md) and the `agent.md` files along the affected path. Work on one part at a time. Update affected guides, commit and push every checkpoint, then confirm the remote commit. Both parts now live in the working branch. Shared guidance stays at the root.
 
@@ -531,7 +531,21 @@ The [diagnosis route](../Part-B/backend/app/routes/diagnosis.py) exposes `create
 
 The [bridge](../Part-B/backend/app/services/groq_diagnosis.py) checks the pinned model against SCARTISSUE_APPROVED_MODEL and requires LLM_API_KEY before recall. It passes current observations and linked facts to the [worker](../Part-B/backend/app/services/diagnosis_worker.py) without forwarding database or Hindsight credentials. Only memory-on requests recall. Part A builds the prompt, limits ranked history, supplies the reviewed corpus for full context and validates citations. Invalid responses fail before the API saves a diagnosis. The worker deadline is 70 seconds. The pinned Groq client disables SDK retries but may issue a second request on explicit format rejection. Budget for both attempts per diagnosis.
 
-The [offline tests](../Part-B/backend/tests/test_groq_diagnosis.py) use synthetic SDK responses and replace Hindsight transport. For INC-101 they exercise zero, one and nine history entries in off, on and full context respectively. They also check invalid citations, malformed output, provider failures and SQLite round trips. All 134 Part B tests passed with three deprecation warnings. Live diagnosis quality, latency and charges remain unmeasured for this bridge.
+The [offline tests](../Part-B/backend/tests/test_groq_diagnosis.py) use synthetic SDK responses and replace Hindsight transport. For INC-101 they exercise zero, one and nine history entries in off, on and full context respectively. They also check invalid citations, malformed output, provider failures and SQLite round trips. All 134 Part B tests passed with three deprecation warnings. See the live comparison below for the subsequent single-case check.
+
+### Phase 6.3 live comparison
+
+The [redacted comparison](diagnosis-comparison.json) covers one synthetic INC-101 case through the isolated Part B API with openai/gpt-oss-120b. All three saved diagnoses identified aggressive retries as the leading cause. Each response matched its SQLite snapshot. The source sets differ, so this run checks integration and provenance only. It cannot establish an accuracy gain.
+
+| Mode | History presented | Hypothesis citations | Confidence | Successful request time |
+|---|---|---|---|---|
+| Off | None | None | Low | 3.469 s |
+| On | Three facts from one verified resolution | INC-017 | Medium | 10.797 s |
+| Full context | Nine reviewed fixture summaries | INC-017, INC-024, INC-031 | Medium | 4.672 s |
+
+Times include worker startup and any recall. The first off and full-context attempts returned HTTP 503 in Part B after Groq returned responses. A Unicode arrow reproduced this error on Windows offline. The worker now escapes Unicode in JSON. The original failure cause remains uncertain. Only the two failed modes were repeated, using fresh disposable SQLite after bank cleanup and the same Groq attempt ledger. Both passed. Five Groq and nine Hindsight attempts included deletion and verified absence of the temporary bank. Billing was not measured.
+
+From Part B's backend, `python -m verify_hindsight --compare-groq` previews the plan offline. Live runs require fresh approval, both existing live and temporary cleanup flags and a new private journal path. The verifier writes a separate .groq.jsonl ledger beside the main journal. Keep both outside the repository. Workers run sequentially and count each request before sending, including format fallbacks. Never restart a partial run with a fresh budget. The regular web app remains offline. All 135 Part B tests passed with three deprecation warnings.
 
 ## Integration priorities
 
@@ -539,7 +553,7 @@ These are suggested next steps based on the observed implementation and the team
 
 1. **Review the shared boundary.** The feature branch now preserves both source trees. Align the incident and service contracts jointly. Preserve the UI's structured evidence and the renderer's outcome fields.
 2. **Protect the evaluation boundary.** Review new fixture IDs, runbook outcomes and log cutoffs before adding examples to history.
-3. **Connect real services behind the agreed interfaces.** The Phase 6.3 bridge needs a separately authorized live comparison. Validate citations against extracted facts and keep any new live use separately authorized. Keep a clearly labeled offline path.
+3. **Connect real services behind the agreed interfaces.** The Phase 6.3 bridge passed a single-case live comparison. Validate citations against extracted facts and keep any new live use separately authorized. Keep a clearly labeled offline path.
 4. **Verify learning after integration.** Exercise remote retries and coordinate local reset with the intended bank reset. Add authenticated reviewer identities before deployment beyond the demo.
 5. **Demonstrate the result.** Run the same unseen incident before and after a verified correction, independently check the recalled document, and compare all three modes. Verify the lock, TLS, sparse and injected-log controls. Repeat the three deployment checks after connecting real providers.
 6. **Extend live verification when authorized.** Record additional independent model responses across scenarios, verify live reset and report measured provider latency and cost separately from the offline baseline.
