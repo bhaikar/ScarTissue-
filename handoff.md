@@ -1,8 +1,8 @@
 # ScarTissue agent handoff
 
-**Resume after the Phase 6.4 learning check on `origin/feat/a-contracts`.** Wait for explicit approval before Phase 6.5 and any new live calls. Check the current branch, status and recent commits before making changes. The last working tree also contained a modified `.claude/settings.json` and untracked `CONTINUE.txt`. Preserve both outside your commits.
+**Resume after the Phase 6.5 disposable reset experiment on `origin/feat/a-contracts`.** Wait for explicit approval before any shared-bank change, new live calls or Phase 7. Check the current branch, status and recent commits before making changes. The last working tree also contained a modified `.claude/settings.json` and untracked `CONTINUE.txt`. Preserve both outside your commits.
 
-**The Phase 6.4 live run has ended. Stay offline until the user approves new live calls.** No Hindsight or Groq requests, credential probes, provider health checks, bank operations or remote resets. Previous bounded approvals were for earlier experiments only. Routine checkpoint pushes to GitHub remain authorized.
+**The Phase 6.5 live run has ended. Stay offline until the user approves new live calls.** No Hindsight or Groq requests, credential probes, provider health checks, bank operations or remote resets. Previous bounded approvals were for earlier experiments only. Routine checkpoint pushes to GitHub remain authorized.
 
 ## Start here
 
@@ -49,7 +49,9 @@ $env:DATABASE_URL = "sqlite:///" + $db.Replace('\', '/')
 
 **Checkpoint 6.4** The [live learning comparison](docs/PROJECT_GUIDE.md#phase-64) passed. INC-105 moved from a general query slowdown to lock contention with an INC-103 citation. Two Groq and eight Hindsight attempts included confirmed cleanup. All 139 Part B tests passed. The regular web app remains local.
 
+**Checkpoint 6.5.1** The [disposable reset report](docs/reset-verification.json) shows two fresh copies matched nine documents. A deleted ID still returned HTTP 400 after 15 seconds. All temporary banks were removed within 22 Hindsight operations with no Groq use. Shared banks were untouched.
+
 ## Proposed next checkpoints
 
-1. **6.5 — Reset.** The first temporary clone matched nine documents. Immediate reuse of its deleted ID returned HTTP 400. Repeated remote reset is unresolved. Leave local reset independent and protect golden and shared banks.
+1. **6.5 - Shared reset.** Do not delete demo to reuse its ID. Review how to select a verified fresh copy before changing the fixed bank policy. Keep Part B local reset independent.
 2. **Later** — Authorized live evaluation, end-to-end verification, deployment decisions and final submission materials. The earlier 12–20 hour estimate was provisional and depends on provider behavior and hosting scope.

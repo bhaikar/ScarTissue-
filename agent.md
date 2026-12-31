@@ -41,4 +41,4 @@ Use synthetic incidents only. Keep keys in the server environment. Do not read o
 
 Read the [agent handoff](handoff.md) for the verified baseline, offline checks and pending approval before resuming integration.
 
-Phase 6.4. INC-105 newly identified lock contention and cited the INC-103 correction in one live comparison. Cleanup confirmed. Wait for Phase 6.5 approval.
+Phase 6.5.1. Delayed ID reuse returned HTTP 400. Two fresh clones matched all nine document hashes. Cleanup was confirmed. Do not run the delete-first demo reset.

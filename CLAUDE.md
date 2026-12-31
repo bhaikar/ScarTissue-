@@ -56,7 +56,7 @@ Part A paths below are relative to `Part-A/`. Shared documentation is at the rep
 
 **Measured so far**
 
-The smoke and INC-101 checks preserved failed outcomes. The first temporary clone matched nine document hashes. Immediate reuse of the deleted ID returned HTTP 400. Check [the findings](docs/hindsight-findings.md) before any live reset. Use `DEMO_MODE=replay` and `python -m scripts.diagnose --mode on` from Part A for a provider-free demonstration.
+The smoke and INC-101 checks preserved failed outcomes. The first temporary clone matched nine document hashes. Immediate reuse and a separate 15-second delayed reuse both returned HTTP 400. A fresh ID restored the nine original hashes. Check [the findings](docs/hindsight-findings.md) before any live reset. Use `DEMO_MODE=replay` and `python -m scripts.diagnose --mode on` from Part A for a provider-free demonstration.
 
 **Still to test**
 
@@ -64,7 +64,7 @@ The smoke and INC-101 checks preserved failed outcomes. The first temporary clon
 2. Does tagging by service fragment observations across services (`observation_scopes`)?
 3. Retain and recall latency; does a 30s timeout suffice?
 4. Does a bank `retain_mission` / directive help preserve failure outcomes?
-5. Can a delayed second clone reuse the same ID and restore the original document hashes?
+5. What shared-bank cutover should the team approve given that deleted IDs failed twice?
 
 ## Environment and commands
 

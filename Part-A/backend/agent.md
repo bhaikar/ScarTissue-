@@ -12,7 +12,7 @@ From `Part-A/backend/` in its own environment, install `requirements.txt` and ru
 
 ## Current checkpoint
 
-Phase 5.1. The offline evaluator covers six diagnostic scenarios in three modes plus archived INC-101 replay, a learning curve and prompt size checks. All 107 Part A tests passed.
+Phase 6.5.1. Delayed ID reuse returned HTTP 400. Two fresh clones matched all nine document hashes. Cleanup was confirmed. Do not run the delete-first demo reset.
 
 The library has its own contracts, provider clients and offline fakes. The Part B API constructs independent implementations.
 

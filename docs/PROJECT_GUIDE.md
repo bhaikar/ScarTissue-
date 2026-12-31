@@ -2,7 +2,7 @@
 
 For PowerShell setup and local startup, see the repository-root [run guide](../run.md).
 
-For the Phase 6.4 results, resumption instructions and approval boundaries, see the [agent handoff](../handoff.md).
+For the Phase 6.5 reset findings, resumption instructions and approval boundaries, see the [agent handoff](../handoff.md).
 
 Before starting work, follow the [main guide](../agent.md) and the `agent.md` files along the affected path. Work on one part at a time. Update affected guides, commit and push every checkpoint, then confirm the remote commit. Both parts now live in the working branch. Shared guidance stays at the root.
 
@@ -389,8 +389,8 @@ Paths below are relative to [`Part-A/backend/scripts/`](../Part-A/backend/script
 | [`hindsight_smoke.py`](../Part-A/backend/scripts/hindsight_smoke.py) | Live by default. Exercises duplicate writes, preservation of failed outcomes, tag filters, timing and bank instructions on two banks. Writes `_smoke_output.json`. Optional cleanup deletes banks created by this run. |
 | [`seed.py`](../Part-A/backend/scripts/seed.py) | Defaults to a local plan in `_seed_output.json`. Renders **nine reviewed** incidents with stable IDs. Accepts only the golden bank. Live mode requires a client supplied by a caller. |
 | [`diagnose.py`](../Part-A/backend/scripts/diagnose.py) | Replays a recorded INC-101 mode by default. Explicit live use enables the fallback client and reads Hindsight only in memory-on mode. |
-| [`reset_check.py`](../Part-A/backend/scripts/reset_check.py) | Prints a plan by default. With separate approval, checks two clones, a test marker and cleanup in disposable banks. Up to 16 operations. |
-| [`reset_memory.py`](../Part-A/backend/scripts/reset_memory.py) | Defaults to a local plan in `_reset_output.json`. Live operation needs an injected client and deletion confirmation. Restricts source to golden and target to demo. Deletes demo before cloning. |
+| [`reset_check.py`](../Part-A/backend/scripts/reset_check.py) | Prints a plan by default. With separate approval, checks two clones, a test marker and cleanup in disposable banks. Up to 24 operations including cleanup. Requires a private journal and reports same-ID rejection separately from fresh-ID restoration. |
+| [`reset_memory.py`](../Part-A/backend/scripts/reset_memory.py) | Defaults to a local plan in `_reset_output.json`. Live operation needs an injected client and deletion confirmation. Restricts source to golden and target to demo. Deletes demo before cloning. Avoid live use because the ID may be rejected. |
 | [`live_gate.py`](../Part-A/backend/scripts/live_gate.py) | Requires `--stage` with `bake_off`, `smoke`, `seed` or `diagnose`. Defaults to a printed plan with zero provider calls. Live stages write to `Part-A/eval/results/`. The smoke and seed reports use `live_gate_<stage>.json`. |
 
 The staged seed creates golden, retains nine historical documents and repeats the first two IDs. The staged smoke test creates a fresh bank, checks document count after two writes and checks failed-fix evidence. Deletion requires explicit `--cleanup` authorization. The [model comparison](../Part-A/backend/scripts/model_comparison.py) rotates INC-101 through INC-104 in memory-off mode for 20 attempts per model. The 42-request ceiling includes at most one format switch per candidate. Run `python -m scripts.live_gate --stage bake_off --models openai/gpt-oss-120b qwen/qwen3.8-27b --pause 1` to inspect the plan. A live comparison writes `model_comparison.json` separately from the original failure. The [diagnosis check](../Part-A/backend/scripts/diagnosis_check.py) runs INC-101 through DiagnosisService in three modes, with a pinned model and no SDK retries. Preview the disposable-bank run with `python -m scripts.live_gate --stage diagnose --temporary --cap 10 --pause 36`. Live use needs provider and deletion approval. This option creates a fresh bank, seeds twice by batch, checks document IDs, recalls once and cleans up. Omitting `--temporary` reads the configured bank without modifying it.
@@ -563,6 +563,10 @@ The leading hypothesis newly identified locks and cited INC-103, meeting the cri
 
 The run used two of four Groq requests and eight of ten Hindsight requests including verified removal of the fresh bank. Billing was not measured. From Part B's backend, `python -m verify_hindsight --check-correction` previews the plan offline. Live use requires new approval for the requests and cleanup. The two diagnoses each allow one format fallback. Keep both private journals outside the repository. The [offline tests](../Part-B/backend/tests/test_verify_hindsight.py) cover missing citations, a baseline already mentioning locks, mismatched fact IDs and cleanup. All 139 Part B tests passed with three deprecation warnings.
 
+### Phase 6.5
+
+The [disposable reset experiment](hindsight-findings.md#disposable-reset) verified two copies under different IDs. Both matched all nine baseline document hashes. The second excluded the test marker. The [attempt report](reset-verification.json) shows that a deleted ID was rejected even after a delay and an empty lookup. Do not delete the shared demo bank to reuse its name. The team must review how a verified replacement would be selected and how SQLite receipts would remain scoped. The local Part B reset remains independent.
+
 ## Integration priorities
 
 These are suggested next steps based on the observed implementation and the team's acceptance criteria. They describe remaining work.
@@ -572,6 +576,6 @@ These are suggested next steps based on the observed implementation and the team
 3. **Connect real services behind the agreed interfaces.** The Phase 6.3 bridge passed a single-case live comparison. Validate citations against extracted facts and keep any new live use separately authorized. Keep a clearly labeled offline path.
 4. **Verify learning after integration.** Exercise remote retries and coordinate local reset with the intended bank reset. Add authenticated reviewer identities before deployment beyond the demo.
 5. **Demonstrate the result.** Rehearse the verified INC-105 comparison and INC-101 modes in the demo workspace. Verify the lock, TLS, sparse and injected-log controls. Repeat the three deployment checks after connecting real providers.
-6. **Extend live verification when authorized.** Record additional independent model responses across scenarios, verify live reset and report measured provider latency and cost separately from the offline baseline.
+6. **Extend live verification when authorized.** Record additional independent model responses across scenarios, verify shared-bank selection and report measured provider latency and cost separately from the offline baseline.
 
 The team brief also lists a live demo, repository, Hindsight explanation, Band AI desktop usage and individual article, post and video deliverables. The [team's open-items list](TEAM_PROMPT.md#19-open-items-to-resolve-before-building) leaves the deadline, official content guide and hosting decisions open. Their current status cannot be inferred from the source tree.

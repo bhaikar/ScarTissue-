@@ -30,7 +30,7 @@ def manifest(client, bank):
     page = _run(client.documents.list_documents, bank, limit=100)
     docs = {item.id: item.content_hash for item in page.items}
     if (not docs or len(docs) != page.total or len(docs) != len(page.items)
-            or not all(docs.values()) or getattr(page, "total_is_estimate", False)):
+            or not all(isinstance(v, str) and v.strip() for v in docs.values()) or getattr(page, "total_is_estimate", False)):
         raise MemoryUnavailable("Incomplete document manifest")
     return docs
 
@@ -57,6 +57,26 @@ def wait_for_clone(client, source, target, operation, expected, *, polls=15, int
     raise MemoryUnavailable("Clone completion was not confirmed in time")
 
 
+def matching_banks(client, query):
+    page = _run(client.banks.list_banks, q=query, limit=100)
+    if len(page.banks) != page.total:
+        raise MemoryUnavailable("Incomplete bank search")
+    return [item.bank_id for item in page.banks]
+
+
+def require_absent(client, target):
+    if matching_banks(client, target):
+        raise MemoryUnavailable("Bank name still visible after deletion")
+
+
+def clone_verified(client, source, target, expected, *, polls=15, interval=2):
+    operation = client.clone_bank(source, target, include_data=True,
+                                  include_bank_config=True, include_history=False)
+    wait_for_clone(client, source, target, operation, expected, polls=polls, interval=interval)
+    if manifest(client, source) != expected:
+        raise MemoryUnavailable("Source changed during clone")
+
+
 def reset_demo(client, *, golden, target, confirmed):
     if not confirmed or golden != GOLDEN or target != DEMO:
         raise MemoryUnavailable("Only a confirmed golden-to-demo reset is allowed")
@@ -70,12 +90,9 @@ def reset_demo(client, *, golden, target, confirmed):
         else:
             if deletion.success is not True:
                 raise MemoryUnavailable("Demo deletion was not confirmed")
-            # Immediate reuse was rejected during the disposable bank test.
-            # A delay is a precaution. Only the final manifest proves success.
             time.sleep(15)
-        operation = client.clone_bank(golden, target, include_data=True,
-                                      include_bank_config=True, include_history=False)
-        wait_for_clone(client, golden, target, operation, expected)
+        require_absent(client, target)
+        clone_verified(client, golden, target, expected)
     except MemoryUnavailable:
         raise
     except Exception as exc:

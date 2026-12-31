@@ -1,0 +1,56 @@
+{
+  "phase": "6.5",
+  "live": true,
+  "synthetic": true,
+  "groq_calls": 0,
+  "stage": "disposable_reset",
+  "operations": [
+    "list_banks",
+    "create_source",
+    "retain_batch",
+    "list_documents",
+    "clone_bank",
+    "get_operation_status",
+    "list_documents",
+    "list_documents",
+    "retain_marker",
+    "list_documents",
+    "list_documents",
+    "delete-copy",
+    "list_banks",
+    "clone_bank",
+    "clone_bank",
+    "get_operation_status",
+    "get_operation_status",
+    "list_documents",
+    "list_documents",
+    "delete-spare",
+    "delete-base",
+    "list_banks"
+  ],
+  "calls": 22,
+  "errors": [
+    {
+      "operation": "clone_bank",
+      "kind": "BadRequestException",
+      "status": 400
+    }
+  ],
+  "verified_clones": 2,
+  "reuse_delay_seconds": 15,
+  "statuses": [
+    "completed",
+    "processing",
+    "completed"
+  ],
+  "elapsed_ms": [
+    6750,
+    15813
+  ],
+  "cleanup_complete": true,
+  "same_id_verified": false,
+  "baseline_documents": 9,
+  "manifest_sha256": "92e9ba29202223d9bce6a54997c01ab5c75ccab39e1d129db41b732b4c5a409d",
+  "modified_documents": 10,
+  "fresh_id_fallback": true
+}
