@@ -1,0 +1,259 @@
+{
+  "phase": "6.4",
+  "synthetic": true,
+  "groq_attempts": 2,
+  "hindsight_attempts": 8,
+  "events": [
+    {
+      "event": "scope",
+      "attempts": 0,
+      "limit": 10
+    },
+    {
+      "event": "started",
+      "attempts": 1,
+      "operation": "check_unused"
+    },
+    {
+      "event": "returned",
+      "attempts": 1,
+      "operation": "check_unused",
+      "elapsed_ms": 1688
+    },
+    {
+      "event": "started",
+      "attempts": 2,
+      "operation": "create"
+    },
+    {
+      "event": "returned",
+      "attempts": 2,
+      "operation": "create",
+      "elapsed_ms": 953
+    },
+    {
+      "event": "scenario",
+      "attempts": 2,
+      "model": "openai/gpt-oss-120b",
+      "target": {
+        "incident_id": "INC-105",
+        "service": "orders-worker",
+        "environment": "prod",
+        "severity": "SEV2",
+        "status": "OPEN",
+        "started_at": "2026-01-14T10:00:00Z",
+        "resolved_at": null,
+        "summary": "Slow order updates",
+        "symptoms": [
+          "timeouts",
+          "retries",
+          "slow order updates"
+        ],
+        "metrics": [
+          {
+            "name": "retry_attempts",
+            "before": null,
+            "during": 8,
+            "unit": null
+          }
+        ],
+        "logs": [
+          {
+            "timestamp": "2026-01-14T10:00:00Z",
+            "level": "WARN",
+            "message": "timeouts began"
+          },
+          {
+            "timestamp": "2026-01-14T10:01:00Z",
+            "level": "WARN",
+            "message": "retry count rose"
+          },
+          {
+            "timestamp": "2026-01-14T10:02:00Z",
+            "level": "WARN",
+            "message": "slow order updates"
+          }
+        ],
+        "deployment": {
+          "deployment_id": "deploy-905",
+          "service": "orders-worker",
+          "retry_attempts": null,
+          "retry_budget": null,
+          "timeout_seconds": null,
+          "connection_pool_size": null,
+          "feature_flags": {},
+          "previous_retry_attempts": null,
+          "change_summary": "shared orders query optimization"
+        }
+      },
+      "criterion": "New leading lock hypothesis citing INC-103"
+    },
+    {
+      "event": "diagnosis_started",
+      "attempts": 2,
+      "stage": "before"
+    },
+    {
+      "event": "started",
+      "attempts": 3,
+      "operation": "recall"
+    },
+    {
+      "event": "returned",
+      "attempts": 3,
+      "operation": "recall",
+      "elapsed_ms": 6188
+    },
+    {
+      "event": "snapshot",
+      "attempts": 3,
+      "stage": "before",
+      "latency_ms": 10812,
+      "sources": [],
+      "confidence": "low",
+      "causes": [
+        "The recent shared orders query optimization introduced latency regressions causing timeouts and retries in the orders-worker service."
+      ],
+      "leading_citations": [],
+      "actions": [
+        "Conduct a detailed performance analysis of the shared orders query (e.g., execution plans, latency metrics).",
+        "Enable fine\u2011grained tracing/logging for orders\u2011worker to capture request latency and database interaction details.",
+        "Prepare a rollback of deployment deploy-905 pending approval, to be executed only after analysis confirms the query change is the root cause."
+      ]
+    },
+    {
+      "event": "started",
+      "attempts": 4,
+      "operation": "retain"
+    },
+    {
+      "event": "returned",
+      "attempts": 4,
+      "operation": "retain",
+      "elapsed_ms": 9078
+    },
+    {
+      "event": "started",
+      "attempts": 5,
+      "operation": "list"
+    },
+    {
+      "event": "returned",
+      "attempts": 5,
+      "operation": "list",
+      "elapsed_ms": 7328
+    },
+    {
+      "event": "listed",
+      "attempts": 5,
+      "facts": 3,
+      "document_sha256": "a37f8bad5d23ded25d8d0bf5e9d64c208dacb4c6fcaae0c502478e6ab1930acc"
+    },
+    {
+      "event": "diagnosis_started",
+      "attempts": 5,
+      "stage": "after"
+    },
+    {
+      "event": "started",
+      "attempts": 6,
+      "operation": "recall"
+    },
+    {
+      "event": "returned",
+      "attempts": 6,
+      "operation": "recall",
+      "elapsed_ms": 8547
+    },
+    {
+      "event": "snapshot",
+      "attempts": 6,
+      "stage": "after",
+      "latency_ms": 15250,
+      "sources": [
+        "INC-103"
+      ],
+      "confidence": "medium",
+      "causes": [
+        "Lock contention in the shared orders query after recent optimization",
+        "Excessive retry attempts causing overload"
+      ],
+      "leading_citations": [
+        "INC-103"
+      ],
+      "actions": [
+        "Collect and analyze database lock wait statistics for the shared orders query",
+        "Rollback or modify the recent shared orders query optimization (deploy-905)"
+      ]
+    },
+    {
+      "event": "comparison",
+      "attempts": 6,
+      "linked_facts": 3,
+      "cited": true,
+      "lock_before": false,
+      "lock_after": true,
+      "improved": true
+    },
+    {
+      "event": "started",
+      "attempts": 7,
+      "operation": "delete"
+    },
+    {
+      "event": "returned",
+      "attempts": 7,
+      "operation": "delete",
+      "elapsed_ms": 1563
+    },
+    {
+      "event": "started",
+      "attempts": 8,
+      "operation": "check_absent"
+    },
+    {
+      "event": "returned",
+      "attempts": 8,
+      "operation": "check_absent",
+      "elapsed_ms": 1187
+    },
+    {
+      "event": "absent",
+      "attempts": 8
+    },
+    {
+      "event": "verified",
+      "attempts": 8
+    }
+  ],
+  "groq": [
+    {
+      "event": "started",
+      "mode": "on",
+      "attempt": 1,
+      "format": "json_schema",
+      "status": null
+    },
+    {
+      "event": "returned",
+      "mode": "on",
+      "attempt": 1,
+      "format": "json_schema",
+      "status": null
+    },
+    {
+      "event": "started",
+      "mode": "on",
+      "attempt": 2,
+      "format": "json_schema",
+      "status": null
+    },
+    {
+      "event": "returned",
+      "mode": "on",
+      "attempt": 2,
+      "format": "json_schema",
+      "status": null
+    }
+  ]
+}

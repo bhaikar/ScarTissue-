@@ -12,7 +12,7 @@ Follow the [local development instructions](../docs/PROJECT_GUIDE.md#local-devel
 
 ## Current checkpoint
 
-Phase 6.3 live comparison passed in all three modes after two retries. The temporary bank was removed. The web app stays local. Wait for Phase 6.4 approval.
+Phase 6.4. INC-105 newly identified lock contention and cited the INC-103 correction in one live comparison. Cleanup confirmed. Wait for Phase 6.5 approval.
 
 The backend demonstrates learning through SQLite-backed simulated memory. The optional hindsight_offline mode uses Part A's SDK in a separate process with a synthetic transport. It loads the pure Part A renderer without importing the other app package. The frontend guide covers browser setup, the editable correction and resolution forms, saved-record retry and the Deployment checks dialog for backtesting and rule review.
 

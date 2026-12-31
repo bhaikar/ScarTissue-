@@ -12,9 +12,9 @@ From `Part-B/backend/`, install `python -m pip install -e ".[test]"` in a dedica
 
 ## Current checkpoint
 
-Phase 6.3 live comparison passed in all three modes after two retries. The temporary bank was removed. The web app stays local. Wait for Phase 6.4 approval.
+Phase 6.4. INC-105 newly identified lock contention and cited the INC-103 correction in one live comparison. Cleanup confirmed. Wait for Phase 6.5 approval.
 
-Preview the standalone verification plan with `python -m verify_hindsight`. Add `--compare-groq` to preview the three-mode comparison. See the [comparison results](../../docs/PROJECT_GUIDE.md#phase-63-live-comparison). The [live findings](../../docs/hindsight-findings.md) record a single authorized run. Keep journals outside the repository. New live operations require separate approval.
+Preview the standalone verification plan with `python -m verify_hindsight`. Use `--check-correction` for the [INC-105 learning preview](../../docs/PROJECT_GUIDE.md#phase-64). Add `--compare-groq` to preview the three-mode comparison. See the [comparison results](../../docs/PROJECT_GUIDE.md#phase-63-live-comparison). The [live findings](../../docs/hindsight-findings.md) record a single authorized run. Keep journals outside the repository. New live operations require separate approval.
 
 Part B creates SQLModel tables on import and startup. The health check reports API liveness only. The workflow suite clears its configured database. Prepare Part A's .venv for the [offline Hindsight integration](../../docs/PROJECT_GUIDE.md#offline-hindsight-integration) and full backend suite.
 

@@ -14,7 +14,7 @@ from app.contracts import MemoryUnavailable
 @pytest.fixture
 def trial(monkeypatch, tmp_path):
     path = tmp_path / "attempts.jsonl"
-    db = create_engine("sqlite://")
+    db = create_engine("sqlite:///" + (tmp_path / "fixture.db").as_posix())
     SQLModel.metadata.create_all(db)
     calls = []
     banks = {}
@@ -61,16 +61,16 @@ def trial(monkeypatch, tmp_path):
         if not document:
             return []
         fact = "different" if state.get("mismatch") and operation == "recall" else "source"
-        return [dict(fact_id=fact, incident_id="INC-017", document_id=document["document_id"],
+        return [dict(fact_id=fact, incident_id=document["metadata"]["incident_id"], document_id=document["document_id"],
                      type="world", text="private message")]
 
     monkeypatch.setattr(run.LiveHindsightMemory, "_request", send)
 
-    def execute(**options):
+    def execute(correction=False, **options):
         state.update(options)
         with httpx.Client(transport=httpx.MockTransport(admin), base_url="https://test.invalid") as client:
             with path.open("x") as stream:
-                run.verify(client, run.Journal(stream), db)
+                run.verify(client, run.Journal(stream), db, correction=correction)
 
     yield execute, calls, banks, events
     assert "private message" not in path.read_text()
@@ -131,3 +131,40 @@ def test_preview_and_incomplete_flags_never_run(monkeypatch):
     monkeypatch.setattr(sys, "argv", ["verify_hindsight", "--live"])
     with pytest.raises(SystemExit):
         run.main()
+
+
+@pytest.mark.parametrize("baseline,cite,mismatch", [
+    ("Retry storm", True, False), ("Lock waits", True, False),
+    ("Retry storm", False, False), ("Retry storm", True, True),
+])
+def test_correction_comparison(trial, monkeypatch, baseline, cite, mismatch):
+    from app.services.groq_diagnosis import GroqDiagnosisService, MODEL
+    from app.contracts import DiagnosisResult
+
+    seen = []
+
+    def simulate(self, incident, mode):
+        seen.append(incident.model_dump_json())
+        facts = self.memory.recall(incident)
+        ids = ["INC-103"] if facts else []
+        return DiagnosisResult(
+            output=dict(summary="Check telemetry", confidence="low", hypotheses=[
+                dict(cause="Lock contention" if facts else baseline,
+                     supporting_incident_ids=ids if cite else [])]),
+            memory_evidence=facts, source_incident_ids=ids,
+            recalled_fact_ids=[f.fact_id for f in facts], mode=mode, model_id=MODEL,
+            validation_status="valid", latency_ms=1,
+        )
+
+    monkeypatch.setattr(GroqDiagnosisService, "diagnose", simulate)
+    execute, calls, banks, events = trial
+    if mismatch:
+        with pytest.raises(run.VerificationError, match="provenance"):
+            execute(correction=True, mismatch=True)
+    else:
+        execute(correction=True)
+        result, = [e for e in events() if e["event"] == "comparison"]
+        assert result["improved"] == (cite and baseline == "Retry storm")
+    assert len(seen) == 2 and seen[0] == seen[1] and "lock" not in seen[0].lower()
+    assert calls == ["GET", "PUT", "recall", "retain", "list", "recall", "DELETE", "GET"]
+    assert not banks

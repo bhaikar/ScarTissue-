@@ -2,7 +2,7 @@
 
 For PowerShell setup and local startup, see the repository-root [run guide](../run.md).
 
-For the Phase 6.3 results, resumption instructions and approval boundaries, see the [agent handoff](../handoff.md).
+For the Phase 6.4 results, resumption instructions and approval boundaries, see the [agent handoff](../handoff.md).
 
 Before starting work, follow the [main guide](../agent.md) and the `agent.md` files along the affected path. Work on one part at a time. Update affected guides, commit and push every checkpoint, then confirm the remote commit. Both parts now live in the working branch. Shared guidance stays at the root.
 
@@ -547,6 +547,22 @@ Times include worker startup and any recall. The first off and full-context atte
 
 From Part B's backend, `python -m verify_hindsight --compare-groq` previews the plan offline. Live runs require fresh approval, both existing live and temporary cleanup flags and a new private journal path. The verifier writes a separate .groq.jsonl ledger beside the main journal. Keep both outside the repository. Workers run sequentially and count each request before sending, including format fallbacks. Never restart a partial run with a fresh budget. The regular web app remains offline. All 135 Part B tests passed with three deprecation warnings.
 
+### Phase 6.4
+
+The [redacted live journal](learning-comparison.json) records one synthetic before-and-after comparison. The [Part B verifier](../Part-B/backend/verify_hindsight.py) adapted Part A's INC-103 and INC-105 scenario for its isolated API. Both memory-on diagnoses used the same INC-105 observations and openai/gpt-oss-120b. Between requests the verifier submitted an engineer correction through the INC-103 corrections endpoint. It recorded that retry tuning failed and lock contention was resolved by an index fix. Neither incident was added to the regular demo.
+
+| INC-105 result | Before correction | After correction |
+|---|---|---|
+| Leading hypothesis | Query performance regression | Lock contention in the shared query |
+| First recommended check | Examine query performance | Collect database lock wait statistics |
+| History | Empty | Three linked facts from INC-103 |
+| Confidence | Low | Medium |
+| Diagnosis latency including recall | 10.812 s | 15.250 s |
+
+The leading hypothesis newly identified locks and cited INC-103, meeting the criterion recorded before the first request. All three fact IDs matched an independent listing for the retained correction document. The original SQLite snapshot remained unchanged. The automated check matches lock terminology and a citation. Review the actual causes and actions for context. One pair cannot establish a general accuracy gain or rule out model variability.
+
+The run used two of four Groq requests and eight of ten Hindsight requests including verified removal of the fresh bank. Billing was not measured. From Part B's backend, `python -m verify_hindsight --check-correction` previews the plan offline. Live use requires new approval for the requests and cleanup. The two diagnoses each allow one format fallback. Keep both private journals outside the repository. The [offline tests](../Part-B/backend/tests/test_verify_hindsight.py) cover missing citations, a baseline already mentioning locks, mismatched fact IDs and cleanup. All 139 Part B tests passed with three deprecation warnings.
+
 ## Integration priorities
 
 These are suggested next steps based on the observed implementation and the team's acceptance criteria. They describe remaining work.
@@ -555,7 +571,7 @@ These are suggested next steps based on the observed implementation and the team
 2. **Protect the evaluation boundary.** Review new fixture IDs, runbook outcomes and log cutoffs before adding examples to history.
 3. **Connect real services behind the agreed interfaces.** The Phase 6.3 bridge passed a single-case live comparison. Validate citations against extracted facts and keep any new live use separately authorized. Keep a clearly labeled offline path.
 4. **Verify learning after integration.** Exercise remote retries and coordinate local reset with the intended bank reset. Add authenticated reviewer identities before deployment beyond the demo.
-5. **Demonstrate the result.** Run the same unseen incident before and after a verified correction, independently check the recalled document, and compare all three modes. Verify the lock, TLS, sparse and injected-log controls. Repeat the three deployment checks after connecting real providers.
+5. **Demonstrate the result.** Rehearse the verified INC-105 comparison and INC-101 modes in the demo workspace. Verify the lock, TLS, sparse and injected-log controls. Repeat the three deployment checks after connecting real providers.
 6. **Extend live verification when authorized.** Record additional independent model responses across scenarios, verify live reset and report measured provider latency and cost separately from the offline baseline.
 
 The team brief also lists a live demo, repository, Hindsight explanation, Band AI desktop usage and individual article, post and video deliverables. The [team's open-items list](TEAM_PROMPT.md#19-open-items-to-resolve-before-building) leaves the deadline, official content guide and hosting decisions open. Their current status cannot be inferred from the source tree.

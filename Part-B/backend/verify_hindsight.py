@@ -152,7 +152,106 @@ def compare_modes(memory, engine, journal, doc, listed_ids):
     require(len(valid) == 3, "incomplete comparison")
 
 
-def verify(client, journal, engine, *, compare=False):
+def learning_cases():
+    """Part B equivalents of Part A's learning_check scenario, verifier only."""
+    from app.contracts import Incident
+
+    source = Incident(incident_id="INC-103", service="orders", environment="prod",
+                      severity="SEV2", started_at="2026-01-12T10:00:00Z",
+                      summary="Orders timeouts after query optimization")
+    target = Incident(
+        incident_id="INC-105", service="orders-worker", environment="prod",
+        severity="SEV2", started_at="2026-01-14T10:00:00Z", summary="Slow order updates",
+        symptoms=["timeouts", "retries", "slow order updates"],
+        metrics=[dict(name="retry_attempts", during=8)],
+        deployment=dict(deployment_id="deploy-905", service="orders-worker",
+                        change_summary="shared orders query optimization"),
+        logs=[dict(timestamp=f"2026-01-14T10:0{i}:00Z", level="WARN", message=line)
+              for i, line in enumerate(["timeouts began", "retry count rose", "slow order updates"])],
+    )
+    return source, target
+
+
+def lock_signal(hypothesis):
+    import re
+    return bool(re.search(r"\b(?:locks?|locking|deadlocks?|locked)\b", hypothesis["cause"], re.I))
+
+
+def check_correction(memory, engine, journal):
+    from fastapi.testclient import TestClient
+    from app import database
+    from app.routes import diagnosis, learning
+    from app.services.groq_diagnosis import MODEL
+
+    source, target = learning_cases()
+    path = "/api/incidents/INC-105/diagnoses"
+    original = target.model_dump_json()
+    journal.save("scenario", model=MODEL, target=target.model_dump(mode="json"),
+                 criterion="New leading lock hypothesis citing INC-103")
+
+    def diagnose(client, stage):
+        require(target.model_dump_json() == original, "target changed")
+        journal.save("diagnosis_started", stage=stage)
+        response = client.post(path, json={"mode": "on"})
+        if response.status_code != 200:
+            journal.save("diagnosis_failed", stage=stage, status=response.status_code)
+            raise VerificationError("diagnosis failed")
+        data = response.json()
+        require(data["model_id"] == MODEL and data["mode"] == "on"
+                and data["validation_status"] == "valid" and data["incident_id"] == target.incident_id
+                and client.get(path + "/" + data["diagnosis_id"]).json() == data, "invalid snapshot")
+        output = data["output"]
+        journal.save("snapshot", stage=stage, latency_ms=data["latency_ms"],
+                     sources=data["source_incident_ids"], confidence=output["confidence"],
+                     causes=[h["cause"] for h in output["hypotheses"]],
+                     leading_citations=output["hypotheses"][0]["supporting_incident_ids"],
+                     actions=[a["action"] for a in output["recommended_actions"]])
+        return data
+
+    # Route globals are scoped to this standalone process and restored on errors.
+    with (patch.object(database, "engine", engine), patch.object(diagnosis, "engine", engine),
+          patch.object(learning, "engine", engine), patch.object(learning, "memory_service", memory),
+          patch.object(diagnosis, "load_incidents", return_value=[target]),
+          patch.object(learning, "load_incidents", return_value=[source])):
+        app = diagnosis.create_verification_app(memory, approved_model=MODEL)
+        app.include_router(learning.router)
+        with TestClient(app) as client:
+            before = diagnose(client, "before")
+            require(not before["memory_evidence"] and not before["source_incident_ids"], "nonempty baseline")
+            correction = dict(
+                idempotency_key="synthetic-correction-103",
+                wrong_hypothesis="Retry tuning fixes timeouts after the orders query optimization.",
+                corrected_fact="The shared orders query suffered lock contention. Check lock waits first.",
+                supporting_evidence=["Tuning retries failed. Timeouts remained until the lock index fix."],
+                engineer_confidence="high", supersedes=True,
+            )
+            response = client.post("/api/incidents/INC-103/corrections", json=correction)
+            require(response.status_code == 200, "correction failed")
+            receipt = response.json()
+            doc = "incident:INC-103:correction:" + receipt["learning_record_id"]
+            require(receipt["memory_status"] == "retained" and receipt["hindsight_document_id"] == doc
+                    and (receipt["memory_provider"], receipt["memory_bank_id"]) == memory.scope,
+                    "incorrect receipt")
+            listed = memory.list_memories(source.incident_id)
+            require(listed and all(f.document_id == doc for f in listed), "missing correction")
+            ids = {f.fact_id for f in listed}
+            journal.save("listed", facts=len(ids), document_sha256=hashlib.sha256(doc.encode()).hexdigest())
+            after = diagnose(client, "after")
+            require(client.get(path + "/" + before["diagnosis_id"]).json() == before
+                    and after["diagnosis_id"] != before["diagnosis_id"], "baseline overwritten")
+            facts = after["memory_evidence"]
+            require(facts and after["source_incident_ids"] == ["INC-103"] and all(
+                f["document_id"] == doc and f["fact_id"] in ids for f in facts
+            ), "correction provenance failed")
+            first = before["output"]["hypotheses"][0]
+            last = after["output"]["hypotheses"][0]
+            cited = source.incident_id in last["supporting_incident_ids"]
+            journal.save("comparison", linked_facts=len(facts), cited=cited,
+                         lock_before=lock_signal(first), lock_after=lock_signal(last),
+                         improved=not lock_signal(first) and lock_signal(last) and cited)
+
+
+def verify(client, journal, engine, *, compare=False, correction=False):
     bank = "scartissue-verify-" + uuid.uuid4().hex
     marker = "verification-" + uuid.uuid4().hex
     memory = MeasuredMemory(bank, journal)
@@ -175,9 +274,12 @@ def verify(client, journal, engine, *, compare=False):
         owned = profile.get("bank_id") == bank and profile.get("name") == marker
         require(owned, "bank identity mismatch")
         with patch.dict(os.environ, SCARTISSUE_APPROVED_BANK=bank):
-            doc, listed_ids = check_learning(memory, engine, journal)
-            if compare:
-                compare_modes(memory, engine, journal, doc, listed_ids)
+            if correction:
+                check_correction(memory, engine, journal)
+            else:
+                doc, listed_ids = check_learning(memory, engine, journal)
+                if compare:
+                    compare_modes(memory, engine, journal, doc, listed_ids)
     finally:
         # Recover a lost creation response only if the unique name also matches.
         if not owned:
@@ -200,12 +302,15 @@ def main():
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--yes-delete-temporary", action="store_true")
     parser.add_argument("--journal", type=Path)
-    parser.add_argument("--compare-groq", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--compare-groq", action="store_true")
+    modes.add_argument("--check-correction", action="store_true")
     args = parser.parse_args()
     if not args.live:
         print("Offline preview. Live verification needs explicit approval for up to 10 Hindsight "
               "requests including cleanup of one new temporary bank."
-              + (" Up to 6 Groq requests." if args.compare_groq else " Zero Groq requests."))
+              + (" Up to 4 Groq requests for INC-105." if args.check_correction else
+                 " Up to 6 Groq requests." if args.compare_groq else " Zero Groq requests."))
         return 0
     if not args.yes_delete_temporary or not args.journal:
         parser.error("Live use requires --yes-delete-temporary and a new --journal path")
@@ -222,7 +327,7 @@ def main():
         with args.journal.open("x", encoding="utf-8") as stream, tempfile.TemporaryDirectory() as tmp:
             journal = Journal(stream)
             model_env = {}
-            if args.compare_groq:
+            if args.compare_groq or args.check_correction:
                 from app.services.groq_diagnosis import MODEL
                 token = os.environ.get("LLM_API_KEY") or config.get("LLM_API_KEY")
                 require(token and token.strip(), "missing model configuration")
@@ -236,7 +341,7 @@ def main():
                 with patch.dict(os.environ, HINDSIGHT_API_URL=url.rstrip("/"), HINDSIGHT_API_KEY=key, **model_env), \
                         httpx.Client(base_url=url, headers={"Authorization": "Bearer " + key},
                                      timeout=18, follow_redirects=False, trust_env=False) as client:
-                    verify(client, journal, db, compare=args.compare_groq)
+                    verify(client, journal, db, compare=args.compare_groq, correction=args.check_correction)
                 journal.save("verified")
             finally:
                 db.dispose()
